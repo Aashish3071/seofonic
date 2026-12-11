@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import type { AuditReport } from "@/lib/types";
 
 export function LandingAuditHero() {
-  const [url, setUrl] = useState("https://example.com");
+  const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<AuditReport | null>(null);
@@ -20,7 +20,7 @@ export function LandingAuditHero() {
       const res = await fetch("/api/audit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url, saveToWorkspace: false }),
+        body: JSON.stringify({ url: /^https?:\/\//i.test(url.trim()) ? url.trim() : "https://" + url.trim(), saveToWorkspace: false }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -43,22 +43,22 @@ export function LandingAuditHero() {
         className="flex flex-col gap-2 rounded-2xl border border-indigo-200/80 bg-white p-2 shadow-[0_12px_40px_-10px_rgba(79,70,229,0.16)] sm:flex-row sm:items-center focus-within:border-violet-500 transition"
       >
         <input
-          type="text"
+          type="text" required
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           placeholder="Enter your website URL (e.g. https://yourdomain.com)"
           aria-label="Website URL for free audit"
-          className="flex-1 bg-transparent px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none font-mono"
+          className="flex-1 bg-transparent px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none "
         />
         <Button type="submit" disabled={loading} size="lg" className="rounded-xl">
           {loading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              Auditing...
+              Checking...
             </>
           ) : (
             <>
-              Run Free Audit
+              Check my website
               <ArrowRight className="h-4 w-4" />
             </>
           )}
@@ -68,10 +68,10 @@ export function LandingAuditHero() {
       <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-500">
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck className="h-4 w-4 text-emerald-600" />
-          SSRF-protected live crawl
+          Checks publicly accessible pages
         </span>
         <span>No credit card required</span>
-        <span>Google Ads Explorer + Search Console ready</span>
+        <span>See what needs attention</span>
       </div>
 
       {error && (
@@ -85,7 +85,7 @@ export function LandingAuditHero() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-wider text-violet-600">
-                Live Audit Result
+                Your website check
               </p>
               <p className="mt-0.5 font-mono text-xs text-slate-700 truncate max-w-sm">
                 {report.url}
@@ -115,19 +115,19 @@ export function LandingAuditHero() {
               </p>
             </div>
             <div className="rounded-xl bg-violet-50/50 p-3">
-              <span className="text-slate-500">H1 / H2</span>
+              <span className="text-slate-500">Page headings</span>
               <p className="mt-0.5 font-mono font-semibold tabular-nums text-slate-900">
                 {report.pageSummary.h1Count} / {report.pageSummary.h2Count}
               </p>
             </div>
             <div className="rounded-xl bg-cyan-50/50 p-3">
-              <span className="text-slate-500">Missing Alt</span>
+              <span className="text-slate-500">Missing image descriptions</span>
               <p className="mt-0.5 font-mono font-semibold tabular-nums text-slate-900">
                 {report.pageSummary.imagesMissingAlt}/{report.pageSummary.imagesTotal}
               </p>
             </div>
             <div className="rounded-xl bg-emerald-50/50 p-3">
-              <span className="text-slate-500">Latency</span>
+              <span className="text-slate-500">Response time</span>
               <p className="mt-0.5 font-mono font-semibold tabular-nums text-slate-900">
                 {report.pageSummary.loadTimeMs}ms
               </p>
@@ -138,7 +138,7 @@ export function LandingAuditHero() {
             {report.issues.length === 0 ? (
               <div className="flex items-center gap-2 text-xs font-medium text-emerald-700">
                 <CheckCircle2 className="h-4 w-4" />
-                All {report.knownChecksCount} deterministic on-page checks passed.
+                All {report.knownChecksCount} available checks passed.
               </div>
             ) : (
               report.issues.slice(0, 3).map((issue) => (
