@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, AlertTriangle, Loader2, ShieldCheck } from "lucide-react";
+import { ArrowRight, CheckCircle2, AlertTriangle, Loader2 } from "lucide-react";
 import type { AuditReport } from "@/lib/types";
 
 export function LandingAuditHero() {
@@ -36,23 +36,23 @@ export function LandingAuditHero() {
   }
 
   return (
-    <div className="mx-auto mt-8 w-full max-w-2xl">
+    <div className="mx-auto mt-8 w-full max-w-xl">
       <form
         onSubmit={handleRunAudit}
-        className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_8px_30px_rgb(15,23,42,0.06)] sm:flex-row sm:items-center focus-within:border-indigo-500 transition"
+        className="flex flex-col gap-2 rounded-xl border border-[#E5E7EB] bg-white p-1.5 shadow-sm sm:flex-row sm:items-center focus-within:border-[#5B46F6] transition"
       >
         <input
           type="text"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
-          placeholder="Enter your website URL (e.g. https://yourdomain.com)"
+          placeholder="https://yourdomain.com"
           aria-label="Website URL for free audit"
-          className="flex-1 bg-transparent px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none font-mono"
+          className="flex-1 bg-transparent px-3.5 py-2.5 text-sm text-[#0D1117] placeholder:text-[#9CA3AF] focus:outline-none font-mono"
         />
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#5B46F6] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4F46E5] disabled:opacity-60 cursor-pointer"
         >
           {loading ? (
             <>
@@ -61,99 +61,83 @@ export function LandingAuditHero() {
             </>
           ) : (
             <>
-              Run Free Audit
+              Audit my site
               <ArrowRight className="h-4 w-4" />
             </>
           )}
         </button>
       </form>
 
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-slate-500">
-        <span className="inline-flex items-center gap-1.5">
-          <ShieldCheck className="h-4 w-4 text-emerald-600" />
-          SSRF-protected live crawl
-        </span>
-        <span>No credit card required</span>
-        <span>Google Ads Explorer + GSC ready</span>
-      </div>
+      <p className="mt-3 text-xs text-[#6B7280]">
+        Free live technical check. No credit card required.
+      </p>
 
       {error && (
-        <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 text-left">
+        <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 text-left">
           {error}
         </div>
       )}
 
       {report && (
-        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-lg">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-600">
-                Live Audit Result
-              </p>
-              <p className="mt-0.5 font-mono text-xs text-slate-700 truncate max-w-sm">
-                {report.url}
-              </p>
-            </div>
+        <div className="mt-5 rounded-xl border border-[#E5E7EB] bg-white p-5 text-left shadow-md">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F3F4F6] pb-3.5">
+            <p className="font-mono text-xs text-[#4B5563] truncate max-w-xs">
+              {report.url}
+            </p>
             <div className="flex items-center gap-4">
-              <div className="text-right">
-                <span className="block text-[11px] text-slate-500">Health Score</span>
-                <span className="font-mono text-xl font-bold tabular-nums text-slate-900">
-                  {report.healthScore}/100
-                </span>
-              </div>
+              <span className="font-mono text-base font-bold tabular-nums text-[#0D1117]">
+                {report.healthScore}/100
+              </span>
               <Link
                 href="/app"
-                className="rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                className="text-xs font-semibold text-[#5B46F6] hover:underline"
               >
-                Open Workspace →
+                Open workspace →
               </Link>
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 text-xs">
-            <div className="rounded-lg bg-slate-50 p-3">
-              <span className="text-slate-500">Words</span>
-              <p className="mt-0.5 font-mono font-semibold tabular-nums text-slate-900">
+          <div className="mt-3.5 grid grid-cols-4 gap-3 text-[11px]">
+            <div>
+              <span className="text-[#6B7280]">Words</span>
+              <p className="font-mono font-semibold tabular-nums text-[#0D1117]">
                 {report.pageSummary.wordCount}
               </p>
             </div>
-            <div className="rounded-lg bg-slate-50 p-3">
-              <span className="text-slate-500">H1 / H2</span>
-              <p className="mt-0.5 font-mono font-semibold tabular-nums text-slate-900">
+            <div>
+              <span className="text-[#6B7280]">H1 / H2</span>
+              <p className="font-mono font-semibold tabular-nums text-[#0D1117]">
                 {report.pageSummary.h1Count} / {report.pageSummary.h2Count}
               </p>
             </div>
-            <div className="rounded-lg bg-slate-50 p-3">
-              <span className="text-slate-500">Missing Alt</span>
-              <p className="mt-0.5 font-mono font-semibold tabular-nums text-slate-900">
+            <div>
+              <span className="text-[#6B7280]">Missing alt</span>
+              <p className="font-mono font-semibold tabular-nums text-[#0D1117]">
                 {report.pageSummary.imagesMissingAlt}/{report.pageSummary.imagesTotal}
               </p>
             </div>
-            <div className="rounded-lg bg-slate-50 p-3">
-              <span className="text-slate-500">Latency</span>
-              <p className="mt-0.5 font-mono font-semibold tabular-nums text-slate-900">
+            <div>
+              <span className="text-[#6B7280]">Latency</span>
+              <p className="font-mono font-semibold tabular-nums text-[#0D1117]">
                 {report.pageSummary.loadTimeMs}ms
               </p>
             </div>
           </div>
 
-          <div className="mt-4 space-y-2">
+          <div className="mt-3.5 border-t border-[#F3F4F6] pt-3.5 space-y-1.5">
             {report.issues.length === 0 ? (
-              <div className="flex items-center gap-2 text-xs font-medium text-emerald-700">
-                <CheckCircle2 className="h-4 w-4" />
-                All {report.knownChecksCount} deterministic on-page checks passed.
+              <div className="flex items-center gap-2 text-xs text-emerald-700">
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                All {report.knownChecksCount} on-page checks passed.
               </div>
             ) : (
               report.issues.slice(0, 3).map((issue) => (
-                <div
-                  key={issue.id}
-                  className="flex items-start gap-2.5 rounded-lg border border-amber-200/70 bg-amber-50/50 p-3 text-xs"
-                >
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-                  <div>
-                    <p className="font-semibold text-slate-900">{issue.title}</p>
-                    <p className="mt-0.5 text-slate-600">{issue.fix}</p>
-                  </div>
+                <div key={issue.id} className="flex items-start gap-2 text-xs text-[#4B5563]">
+                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+                  <span>
+                    <strong className="font-medium text-[#0D1117]">{issue.title}:</strong>{" "}
+                    {issue.fix}
+                  </span>
                 </div>
               ))
             )}
