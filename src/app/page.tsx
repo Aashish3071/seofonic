@@ -1,342 +1,235 @@
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { LandingAuditHero } from "@/components/LandingAuditHero";
 import {
+  ComparisonMatrix,
   LandingFaq,
-  ProductShowcase,
-  RoiCalculator,
-} from "@/components/ProductShowcase";
-
-const PRICING_TIERS = [
-  {
-    name: "Free",
-    price: "$0",
-    period: "/mo",
-    note: "Validation",
-    description: "Run an evidence-backed audit and test one trial article.",
-    features: [
-      "1 website workspace",
-      "Basic technical audit (< 5 min)",
-      "Limited keyword discovery",
-      "1 trial SEO article with QA report",
-    ],
-    cta: "Start free audit",
-    featured: false,
-  },
-  {
-    name: "Starter",
-    price: "$19",
-    period: "/mo",
-    note: "MVP Core",
-    description: "Consistent monthly publishing with Search Console sync.",
-    features: [
-      "1 website workspace",
-      "4 QA-verified articles / month",
-      "Google Search Console sync",
-      "Supervised WordPress publishing",
-      "Monthly performance reporting",
-    ],
-    cta: "Select Starter",
-    featured: false,
-  },
-  {
-    name: "Growth",
-    price: "$39",
-    period: "/mo",
-    note: "Recommended",
-    description: "Full strategic execution, competitor gaps, and refresh loops.",
-    features: [
-      "1 website workspace",
-      "12 QA-verified articles / month",
-      "Advanced competitor gap analysis",
-      "Content decay & refresh triggers",
-      "Weekly Search Console reporting",
-    ],
-    cta: "Select Growth",
-    featured: true,
-  },
-  {
-    name: "Agency",
-    price: "$99",
-    period: "/mo",
-    note: "Roadmap V2.1",
-    description: "Multi-client workspaces and consolidated team approvals.",
-    features: [
-      "5 website workspaces",
-      "30 QA-verified articles / month",
-      "Multi-client reporting",
-      "Owner / editor / viewer roles",
-    ],
-    cta: "Join waitlist",
-    featured: false,
-  },
-];
+  PlatformPillarHub,
+  PricingSection,
+  SolutionsByRole,
+} from "@/components/SeofonicShowcase";
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-white text-[#0A0A0B]">
-      {/* Dark Obsidian Header & Hero */}
-      <div className="relative bg-[#0A0A0B] text-white overflow-hidden">
-        {/* Subtle radial ambient glow */}
-        <div
-          className="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[860px] -translate-x-1/2 rounded-full opacity-25 blur-[120px]"
-          style={{
-            background: "radial-gradient(circle, #10B981 0%, transparent 70%)",
-          }}
-        />
-
-        <header className="relative z-40 border-b border-white/10 bg-[#0A0A0B]/80 backdrop-blur-md">
-          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-            <Link href="/" aria-label="Seofonic Home">
-              <BrandLogo theme="dark" />
-            </Link>
-            <nav className="hidden items-center gap-8 text-xs font-medium text-zinc-400 md:flex">
-              <a href="#inspector" className="hover:text-white transition">
-                Inspector
-              </a>
-              <a href="#architecture" className="hover:text-white transition">
-                Architecture
-              </a>
-              <a href="#pricing" className="hover:text-white transition">
-                Pricing
-              </a>
-              <a href="#faq" className="hover:text-white transition">
-                FAQ
-              </a>
-            </nav>
-            <div className="flex items-center gap-4">
-              <Link
-                href="/app"
-                className="text-xs font-medium text-zinc-300 hover:text-white transition"
-              >
-                Workspace
-              </Link>
-              <Link
-                href="/app"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-[#0A0A0B] hover:bg-zinc-200 transition"
-              >
-                Open Demo
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-          </div>
-        </header>
-
-        {/* Hero */}
-        <section className="relative z-10 mx-auto max-w-6xl px-4 pt-16 pb-20 sm:px-6 sm:pt-24 sm:pb-24">
-          <div className="grid gap-12 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-8">
-              <p className="font-mono text-xs uppercase tracking-widest text-emerald-400">
-                Autonomous, Supervised SEO Platform
-              </p>
-              <h1 className="mt-4 text-4xl font-semibold tracking-[-0.03em] text-white sm:text-[54px] sm:leading-[1.06]">
-                Your AI SEO employee—grounded in real search data, not guesswork.
-              </h1>
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
-                Seofonic connects technical crawling, Google Ads keyword demand, 30-day
-                planning, an 85/100 independent QA gate, idempotent WordPress publishing, and
-                Search Console analytics into one accountable system.
-              </p>
-              <LandingAuditHero />
-            </div>
-
-            <div className="lg:col-span-4 border-t pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8 border-white/10 space-y-6">
-              <div>
-                <p className="font-mono text-xs text-zinc-500">QA PASS THRESHOLD</p>
-                <p className="mt-1 text-2xl font-semibold tabular-nums text-white">85 / 100</p>
-                <p className="mt-0.5 text-xs text-zinc-400">
-                  Hard-fail blocks fabricated sources and unverified claims.
-                </p>
-              </div>
-              <div className="border-t border-white/10 pt-5">
-                <p className="font-mono text-xs text-zinc-500">PUBLISHING SAFETY</p>
-                <p className="mt-1 text-2xl font-semibold tabular-nums text-white">Supervised</p>
-                <p className="mt-0.5 text-xs text-zinc-400">
-                  Idempotency keys, pre-write snapshots, and read-back verification.
-                </p>
-              </div>
-              <div className="border-t border-white/10 pt-5">
-                <p className="font-mono text-xs text-zinc-500">WORKSPACE MODULES</p>
-                <p className="mt-1 text-2xl font-semibold tabular-nums text-white">11 Views</p>
-                <p className="mt-0.5 text-xs text-zinc-400">
-                  Audit, Keywords, Competitors, Content, Calendar, Tasks & GSC.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Live Dark Inspector */}
-          <div id="inspector" className="mt-16">
-            <ProductShowcase />
-          </div>
-        </section>
+    <div className="min-h-screen bg-white text-slate-900">
+      {/* Top Announcement Strip */}
+      <div className="bg-slate-950 px-4 py-2 text-center text-xs text-slate-300">
+        <span>Seofonic V1.0 • </span>
+        <Link href="/app" className="font-medium text-white underline underline-offset-4 hover:text-indigo-300">
+          Explore the 11-module supervised AI SEO workspace →
+        </Link>
       </div>
 
-      {/* Architectural Narrative Sections */}
-      <section id="architecture" className="border-b border-[#E4E4E7] bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <div className="grid gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-4">
-              <p className="font-mono text-xs uppercase tracking-wider text-[#059669]">
-                System Architecture
-              </p>
-              <h2 className="mt-2 text-3xl font-semibold tracking-[-0.02em] text-[#0A0A0B]">
-                Deterministic where precision matters. AI where synthesis helps.
-              </h2>
-            </div>
-
-            <div className="lg:col-span-8 divide-y divide-[#E4E4E7] border-t border-[#E4E4E7]">
-              {[
-                {
-                  num: "01",
-                  title: "SSRF-Protected Crawling & Business Profile",
-                  body: "Validates resolved DNS and IPv4/IPv6 ranges before every fetch and redirect. Separates verified HTML facts from unconfirmed business assumptions.",
-                },
-                {
-                  num: "02",
-                  title: "Verified Demand & Opportunity Scoring",
-                  body: "Queries Google Ads KeywordPlanIdeaService behind an Explorer-quota cache. Computes a 0–100 Opportunity Score without ever substituting advertiser competition for organic difficulty.",
-                },
-                {
-                  num: "03",
-                  title: "30-Day Strategy & Independent QA Gate",
-                  body: "Maps technical fixes, topic clusters, and content refreshes to Search Console baselines. Every article is scored across 6 weighted dimensions before entering the approval queue.",
-                },
-                {
-                  num: "04",
-                  title: "Idempotent WordPress & Search Console Loop",
-                  body: "Publishes drafts and Yoast/Rank Math metadata safely with rollback support, then monitors equivalent-period CTR, striking-distance ranks (11–20), and decay.",
-                },
-              ].map((item) => (
-                <div key={item.num} className="grid gap-4 py-6 sm:grid-cols-12">
-                  <span className="font-mono text-xs text-[#71717A] sm:col-span-2">
-                    {item.num}
-                  </span>
-                  <div className="sm:col-span-10">
-                    <h3 className="text-base font-semibold text-[#0A0A0B]">{item.title}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[#52525B]">{item.body}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ROI Calculator */}
-      <section className="mx-auto max-w-6xl px-4 pt-20 sm:px-6">
-        <RoiCalculator />
-      </section>
-
-      {/* Pricing Matrix */}
-      <section id="pricing" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end mb-12">
-          <div>
-            <p className="font-mono text-xs uppercase tracking-wider text-[#059669]">
+      {/* Header */}
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <Link href="/" aria-label="Seofonic Home">
+            <BrandLogo />
+          </Link>
+          <nav className="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex">
+            <a href="#platform" className="hover:text-slate-900 transition">
+              Platform
+            </a>
+            <a href="#solutions" className="hover:text-slate-900 transition">
+              Solutions
+            </a>
+            <a href="#compare" className="hover:text-slate-900 transition">
+              Compare
+            </a>
+            <a href="#pricing" className="hover:text-slate-900 transition">
               Pricing
-            </p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-[-0.02em]">
-              Predictable tiers with atomic quota protection
-            </h2>
-          </div>
-          <p className="text-xs text-[#52525B] max-w-xs">
-            No guaranteed rankings or traffic claims. Cancel or adjust tiers at any time.
-          </p>
-        </div>
-
-        <div className="grid gap-5 lg:grid-cols-4">
-          {PRICING_TIERS.map((tier) => (
-            <div
-              key={tier.name}
-              className={`flex flex-col justify-between rounded-2xl border p-6 transition ${
-                tier.featured
-                  ? "border-[#0A0A0B] bg-[#0A0A0B] text-white shadow-xl"
-                  : "border-[#E4E4E7] bg-white text-[#0A0A0B]"
-              }`}
+            </a>
+            <a href="#faq" className="hover:text-slate-900 transition">
+              FAQ
+            </a>
+          </nav>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/app"
+              className="rounded-lg px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 transition"
             >
-              <div>
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold">{tier.name}</h3>
-                  <span
-                    className={`font-mono text-[10px] uppercase tracking-wider ${
-                      tier.featured ? "text-emerald-400 font-semibold" : "text-[#71717A]"
-                    }`}
-                  >
-                    {tier.note}
-                  </span>
-                </div>
+              Open Workspace
+            </Link>
+            <Link
+              href="/app"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-700 transition"
+            >
+              Get Started Free
+            </Link>
+          </div>
+        </div>
+      </header>
 
-                <div className="mt-4 flex items-baseline gap-0.5">
-                  <span className="text-3xl font-semibold tracking-tight tabular-nums">
-                    {tier.price}
-                  </span>
-                  <span className={`text-xs ${tier.featured ? "text-zinc-400" : "text-[#71717A]"}`}>
-                    {tier.period}
-                  </span>
-                </div>
+      {/* Centered High-Clarity Hero */}
+      <section className="border-b border-slate-200/80 bg-gradient-to-b from-slate-50 to-white">
+        <div className="mx-auto max-w-6xl px-4 pt-16 pb-16 sm:px-6 sm:pt-20 sm:pb-20 text-center">
+          <p className="font-mono text-xs font-semibold uppercase tracking-widest text-indigo-600">
+            AI SEO Employee • Built for Organic Growth
+          </p>
+          <h1 className="mx-auto mt-4 max-w-4xl text-4xl font-bold tracking-tight text-slate-950 sm:text-6xl sm:leading-[1.08]">
+            Turn search intent into verified rankings—without the agency retainer.
+          </h1>
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+            Seofonic unifies technical crawling, Google Ads keyword demand, 30-day
+            strategy, an 85/100 independent QA gate, WordPress publishing, and Search
+            Console optimization in one supervised platform.
+          </p>
 
-                <p
-                  className={`mt-2.5 text-xs leading-relaxed ${
-                    tier.featured ? "text-zinc-400" : "text-[#52525B]"
-                  }`}
-                >
-                  {tier.description}
-                </p>
+          <LandingAuditHero />
 
-                <ul
-                  className={`mt-6 space-y-2.5 border-t pt-5 ${
-                    tier.featured ? "border-white/10" : "border-[#E4E4E7]"
-                  }`}
-                >
-                  {tier.features.map((feat) => (
-                    <li key={feat} className="flex items-start gap-2 text-xs">
-                      <Check
-                        className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
-                          tier.featured ? "text-emerald-400" : "text-[#059669]"
-                        }`}
-                      />
-                      <span>{feat}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+          {/* Platform 5-Pillar Interactive Hub */}
+          <div id="platform" className="mt-16 text-left">
+            <PlatformPillarHub />
+          </div>
+        </div>
+      </section>
 
-              <Link
-                href="/app"
-                className={`mt-8 inline-flex w-full items-center justify-center rounded-lg px-4 py-2.5 text-xs font-semibold transition ${
-                  tier.featured
-                    ? "bg-emerald-500 text-[#0A0A0B] hover:bg-emerald-400"
-                    : "border border-[#E4E4E7] bg-[#FAFAFA] text-[#0A0A0B] hover:bg-[#F4F4F5]"
-                }`}
-              >
-                {tier.cta}
-              </Link>
+      {/* 3-Step Workflow Strip */}
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        <div className="text-center max-w-2xl mx-auto mb-12">
+          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-indigo-600">
+            How Seofonic Works
+          </p>
+          <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">
+            From raw domain to compounding traffic in three steps
+          </h2>
+        </div>
+        <div className="grid gap-6 md:grid-cols-3">
+          {[
+            {
+              step: "STEP 01",
+              title: "Audit & Verify Profile",
+              desc: "Crawl your website safely, score technical health transparently, and confirm your business positioning and audience.",
+            },
+            {
+              step: "STEP 02",
+              title: "Approve 30-Day Strategy",
+              desc: "Review Opportunity-Scored keyword clusters, competitor gaps, and 85/100 QA-verified article drafts in your queue.",
+            },
+            {
+              step: "STEP 03",
+              title: "Publish & Optimize Loop",
+              desc: "Push idempotent drafts to WordPress and let Search Console triggers surface CTR and striking-distance wins.",
+            },
+          ].map((s) => (
+            <div key={s.step} className="rounded-2xl border border-slate-200 bg-slate-50/70 p-6">
+              <span className="font-mono text-xs font-bold text-indigo-600">{s.step}</span>
+              <h3 className="mt-2 text-lg font-bold text-slate-900">{s.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">{s.desc}</p>
             </div>
           ))}
         </div>
       </section>
 
+      {/* Solutions by Role */}
+      <section id="solutions" className="border-y border-slate-200 bg-slate-50">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          <div className="max-w-2xl mb-8">
+            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-indigo-600">
+              Built for Teams
+            </p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">
+              Structured workflows for every growth stage
+            </h2>
+          </div>
+          <SolutionsByRole />
+        </div>
+      </section>
+
+      {/* Comparison Matrix */}
+      <section id="compare" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+        <div className="text-center max-w-2xl mx-auto mb-10">
+          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-indigo-600">
+            Why Seofonic
+          </p>
+          <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">
+            Accountable execution vs. generic AI writers
+          </h2>
+        </div>
+        <ComparisonMatrix />
+      </section>
+
+      {/* Pricing */}
+      <section id="pricing" className="border-t border-slate-200 bg-slate-50">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          <div className="text-center max-w-2xl mx-auto mb-8">
+            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-indigo-600">
+              Pricing
+            </p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">
+              Simple, transparent plans with atomic quotas
+            </h2>
+            <p className="mt-2 text-sm text-slate-600">
+              Start free with a live technical audit and trial article. No guaranteed rankings claims.
+            </p>
+          </div>
+          <PricingSection />
+        </div>
+      </section>
+
       {/* FAQ */}
-      <section id="faq" className="mx-auto max-w-4xl px-4 pb-24 sm:px-6">
-        <p className="font-mono text-xs uppercase tracking-wider text-[#71717A] mb-6">
+      <section id="faq" className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
+        <h2 className="text-center text-2xl font-bold tracking-tight text-slate-950 mb-8">
           Frequently Asked Questions
-        </p>
+        </h2>
         <LandingFaq />
       </section>
 
-      {/* Dark Footer */}
-      <footer className="border-t border-white/10 bg-[#0A0A0B] text-zinc-400">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-10 text-xs sm:flex-row sm:px-6">
-          <BrandLogo size="sm" theme="dark" />
-          <div className="flex items-center gap-6">
-            <Link href="/app" className="hover:text-white transition">
-              Workspace
+      {/* Final Conversion Banner */}
+      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+        <div className="rounded-3xl bg-slate-950 px-6 py-12 text-center text-white sm:px-12 sm:py-16">
+          <h2 className="text-2xl font-bold tracking-tight sm:text-4xl">
+            Put your organic search on supervised autopilot.
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-sm text-slate-300">
+            Explore the 11-module workspace, run a live SSRF-safe website audit, or test the
+            85/100 independent QA gate right now.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/app"
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-500 transition"
+            >
+              Launch Workspace
+              <ArrowRight className="h-4 w-4" />
             </Link>
-            <a href="#pricing" className="hover:text-white transition">
-              Pricing
+            <a
+              href="#pricing"
+              className="rounded-xl border border-slate-700 px-6 py-3 text-sm font-semibold text-slate-200 hover:bg-slate-900 transition"
+            >
+              View Pricing
             </a>
-            <span>Seofonic V1.0</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Structured Multi-Column SaaS Footer */}
+      <footer className="border-t border-slate-200 bg-white">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 text-xs text-slate-600 sm:grid-cols-2 lg:grid-cols-5 sm:px-6">
+          <div className="lg:col-span-2 space-y-3">
+            <BrandLogo size="sm" />
+            <p className="max-w-xs leading-relaxed text-slate-500">
+              Evidence-backed AI SEO Employee for SMBs, startups, and content teams.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <p className="font-semibold text-slate-900">Platform</p>
+            <a href="#platform" className="block hover:text-slate-900">Site Audit & Profile</a>
+            <a href="#platform" className="block hover:text-slate-900">Keyword Engine</a>
+            <a href="#platform" className="block hover:text-slate-900">85/100 QA Gate</a>
+          </div>
+          <div className="space-y-2">
+            <p className="font-semibold text-slate-900">Solutions</p>
+            <a href="#solutions" className="block hover:text-slate-900">SaaS & Startups</a>
+            <a href="#solutions" className="block hover:text-slate-900">Content Teams</a>
+            <a href="#compare" className="block hover:text-slate-900">Compare</a>
+          </div>
+          <div className="space-y-2">
+            <p className="font-semibold text-slate-900">Product</p>
+            <Link href="/app" className="block hover:text-slate-900">Live Workspace</Link>
+            <a href="#pricing" className="block hover:text-slate-900">Pricing</a>
+            <a href="#faq" className="block hover:text-slate-900">FAQ</a>
           </div>
         </div>
       </footer>
