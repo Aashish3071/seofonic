@@ -125,13 +125,13 @@ export function WorkspaceShell({ initialState }: { initialState: WorkspaceState 
     }
   }
 
-  async function handleRerunQa(articleId: string) {
+  async function handleRerunQa(articleId: string, bodyMarkdown?: string) {
     setBusy(true);
     try {
       const res = await fetch("/api/content/qa", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ articleId }),
+        body: JSON.stringify({ articleId, bodyMarkdown }),
       });
       const data = await res.json();
       if (!res.ok) {

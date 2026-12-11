@@ -31,7 +31,7 @@ interface ModuleProps {
     organicDifficultyEstimate: number | null;
     cluster: string;
   }) => Promise<void>;
-  onRerunQa: (articleId: string) => Promise<void>;
+  onRerunQa: (articleId: string, bodyMarkdown?: string) => Promise<void>;
 }
 
 function StatusPill({
@@ -523,6 +523,11 @@ export function CompetitorsModule({ state }: { state: WorkspaceState }) {
 export function ContentModule({ state, busy, onPatch, onRerunQa }: ModuleProps) {
   const [selectedId, setSelectedId] = useState(state.articles[0]?.id ?? "");
   const article = state.articles.find((a) => a.id === selectedId) ?? state.articles[0];
+  const [draftBody, setDraftBody] = useState(article?.bodyMarkdown ?? "");
+
+  React.useEffect(() => {
+    if (article) setDraftBody(article.bodyMarkdown);
+  }, [article?.id]);
 
   if (!article) {
     return <p className="text-sm text-[#52525B]">No articles in pipeline.</p>;
@@ -577,11 +582,11 @@ export function ContentModule({ state, busy, onPatch, onRerunQa }: ModuleProps) 
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => onRerunQa(article.id)}
+                onClick={() => onRerunQa(article.id, draftBody)}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E7] px-3 py-1.5 text-xs font-medium hover:bg-[#F4F4F5] cursor-pointer"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
-                Re-run QA
+                Save & Re-run QA
               </button>
               <button
                 type="button"
@@ -599,6 +604,22 @@ export function ContentModule({ state, busy, onPatch, onRerunQa }: ModuleProps) 
                 Approve & Publish
               </button>
             </div>
+          </div>
+
+          {/* Live Google SERP Preview */}
+          <div className="mt-4 rounded-lg border border-[#E4E4E7] bg-white p-4">
+            <p className="font-mono text-[10px] uppercase tracking-wider text-[#71717A]">
+              SERP Snippet Preview
+            </p>
+            <p className="mt-1.5 text-xs text-[#059669] font-mono">
+              {state.websiteDomain}/blog/{article.slug}
+            </p>
+            <p className="mt-0.5 text-base font-medium text-[#1D4ED8] hover:underline">
+              {article.seoTitle}
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-[#52525B]">
+              {article.metaDescription}
+            </p>
           </div>
 
           {/* QA Gate Breakdown (FR-010) */}
@@ -631,10 +652,13 @@ export function ContentModule({ state, busy, onPatch, onRerunQa }: ModuleProps) 
           </div>
 
           <div className="mt-4">
-            <p className="text-xs font-semibold text-[#52525B]">Draft Preview</p>
-            <pre className="mt-2 max-h-64 overflow-y-auto rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] p-4 text-xs leading-relaxed whitespace-pre-wrap font-sans text-[#27272A]">
-              {article.bodyMarkdown}
-            </pre>
+            <p className="text-xs font-semibold text-[#52525B]">Editable Markdown Draft</p>
+            <textarea
+              value={draftBody}
+              onChange={(e) => setDraftBody(e.target.value)}
+              rows={12}
+              className="mt-2 w-full rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] p-4 text-xs leading-relaxed font-mono text-[#27272A] focus:outline-none focus:border-[#1D4ED8]"
+            />
           </div>
         </div>
       </div>

@@ -8,10 +8,16 @@ import {
   LineChart,
   Lock,
   Search,
+  ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { LandingAuditHero } from "@/components/LandingAuditHero";
+import {
+  LandingFaq,
+  ProductShowcase,
+  RoiCalculator,
+} from "@/components/ProductShowcase";
 
 const PRICING_TIERS = [
   {
@@ -131,14 +137,20 @@ export default function HomePage() {
             <BrandLogo />
           </Link>
           <nav className="hidden items-center gap-7 text-sm font-medium text-[#52525B] md:flex">
+            <a href="#showcase" className="hover:text-[#09090B] transition">
+              Product
+            </a>
             <a href="#pipeline" className="hover:text-[#09090B] transition">
               Pipeline
             </a>
-            <a href="#differentiation" className="hover:text-[#09090B] transition">
-              Architecture
+            <a href="#roi" className="hover:text-[#09090B] transition">
+              ROI
             </a>
             <a href="#pricing" className="hover:text-[#09090B] transition">
               Pricing
+            </a>
+            <a href="#faq" className="hover:text-[#09090B] transition">
+              FAQ
             </a>
           </nav>
           <div className="flex items-center gap-3">
@@ -159,15 +171,23 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="border-b border-[#E4E4E7] bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+      {/* Hero + Interactive Audit */}
+      <section className="relative border-b border-[#E4E4E7] bg-white">
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.35]"
+          style={{
+            backgroundImage:
+              "radial-gradient(#D4D4D8 1px, transparent 1px)",
+            backgroundSize: "24px 24px",
+          }}
+        />
+        <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#E4E4E7] bg-[#FAFAFA] px-3 py-1 text-xs font-medium text-[#52525B]">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#E4E4E7] bg-white px-3 py-1 text-xs font-medium text-[#52525B] shadow-xs">
               <Sparkles className="h-3.5 w-3.5 text-[#1D4ED8]" />
-              AI SEO Employee • Supervised V1.0
+              AI SEO Employee • Standalone B2B SaaS V1.0
             </div>
-            <h1 className="mt-5 text-4xl font-semibold tracking-tight text-[#09090B] sm:text-5xl sm:leading-[1.1]">
+            <h1 className="mt-5 text-4xl font-semibold tracking-tight text-[#09090B] sm:text-5xl sm:leading-[1.08]">
               Evidence-backed SEO execution, from technical audit to published rank.
             </h1>
             <p className="mt-5 text-lg leading-relaxed text-[#52525B]">
@@ -178,6 +198,25 @@ export default function HomePage() {
             </p>
             <LandingAuditHero />
           </div>
+
+          {/* Interactive Product Showcase */}
+          <div id="showcase" className="mt-14">
+            <ProductShowcase />
+          </div>
+        </div>
+      </section>
+
+      {/* Security & Governance Strip */}
+      <section className="border-b border-[#E4E4E7] bg-[#FAFAFA]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-5 text-xs text-[#52525B] sm:px-6">
+          <span className="inline-flex items-center gap-2 font-medium text-[#09090B]">
+            <ShieldCheck className="h-4 w-4 text-[#059669]" />
+            Enterprise-grade guardrails built in:
+          </span>
+          <span>• SSRF & DNS redirect protection</span>
+          <span>• Row-level tenant isolation</span>
+          <span>• Atomic quota reservation</span>
+          <span>• Idempotent WordPress rollback</span>
         </div>
       </section>
 
@@ -278,6 +317,11 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ROI Calculator */}
+      <section id="roi" className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
+        <RoiCalculator />
+      </section>
+
       {/* Pricing */}
       <section id="pricing" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <div className="text-center max-w-2xl mx-auto">
@@ -355,6 +399,19 @@ export default function HomePage() {
           traffic improvements are never guaranteed; all recommendations distinguish
           observed facts from hypotheses.
         </p>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="mx-auto max-w-4xl px-4 pb-20 sm:px-6">
+        <div className="mb-8 text-center">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
+            FAQ
+          </p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight">
+            Operational & Compliance Questions
+          </h2>
+        </div>
+        <LandingFaq />
       </section>
 
       {/* Footer */}
