@@ -33,15 +33,15 @@ import type { WorkspaceState } from "@/lib/types";
 
 const NAV_ITEMS = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "agent", label: "AI Agent", icon: Bot },
-  { id: "audit", label: "Audit", icon: Search },
-  { id: "keywords", label: "Keywords", icon: Globe },
+  { id: "agent", label: "SEO assistant", icon: Bot },
+  { id: "audit", label: "Website health", icon: Search },
+  { id: "keywords", label: "Search topics", icon: Globe },
   { id: "competitors", label: "Competitors", icon: Users },
   { id: "content", label: "Content", icon: FileText },
   { id: "calendar", label: "Calendar", icon: Calendar },
   { id: "tasks", label: "Tasks", icon: CheckSquare },
-  { id: "analytics", label: "Analytics", icon: BarChart3 },
-  { id: "integrations", label: "Integrations", icon: Plug },
+  { id: "analytics", label: "Performance", icon: BarChart3 },
+  { id: "integrations", label: "Connections", icon: Plug },
   { id: "settings", label: "Settings", icon: Settings },
 ] as const;
 
@@ -178,7 +178,7 @@ export function WorkspaceShell({ initialState }: { initialState: WorkspaceState 
                 onClick={() => setActiveTab(item.id)}
                 className={`flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition cursor-pointer ${
                   active
-                    ? "bg-[#09090B] text-white"
+                    ? "bg-[#603bc0] text-white"
                     : "text-[#52525B] hover:bg-[#F4F4F5] hover:text-[#09090B]"
                 }`}
               >

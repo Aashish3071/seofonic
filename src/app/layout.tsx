@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./customer.css";
 
 export const metadata: Metadata = {
-  title: "Seofonic — Evidence-Backed AI SEO Employee",
+  title: "Seofonic | Make your business easier to find",
   description:
-    "Standalone B2B SaaS that researches, plans, drafts, QA-verifies, publishes, and monitors organic search optimization with human oversight.",
+    "Check your website, discover what customers search for and plan useful content with Seofonic.",
 };
 
 export default function RootLayout({
