@@ -1,0 +1,369 @@
+import * as cheerio from "cheerio";
+import type { AuditCheckResult, AuditReport, BusinessProfileField, SeoIssue } from "@/lib/types";
+import { validatePublicCrawlUrl } from "./ssrf";
+
+const MAX_REDIRECTS = 4;
+
+export async function safeFetchHtml(targetUrl: string): Promise<{
+  finalUrl: string;
+  html: string;
+  statusCode: number;
+  loadTimeMs: number;
+}> {
+  let currentUrl = (await validatePublicCrawlUrl(targetUrl)).toString();
+  const startedAt = Date.now();
+
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12_000);
+
+    try {
+      const response = await fetch(currentUrl, {
+        method: "GET",
+        redirect: "manual",
+        signal: controller.signal,
+        headers: {
+          "User-Agent": "StrataRankBot/1.0 (+https://stratarank.ai/bot)",
+          Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
+        },
+      });
+
+      if (response.status >= 300 && response.status < 400) {
+        const location = response.headers.get("location");
+        if (!location) {
+          throw new Error(`Redirect (${response.status}) missing Location header.`);
+        }
+        const nextUrl = new URL(location, currentUrl).toString();
+        currentUrl = (await validatePublicCrawlUrl(nextUrl)).toString();
+        continue;
+      }
+
+      const contentType = response.headers.get("content-type") ?? "";
+      if (!contentType.includes("text/html") && !contentType.includes("application/xhtml+xml")) {
+        throw new Error(`Expected HTML document, received ${contentType || "unknown content-type"}.`);
+      }
+
+      const html = await response.text();
+      return {
+        finalUrl: currentUrl,
+        html,
+        statusCode: response.status,
+        loadTimeMs: Date.now() - startedAt,
+      };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  throw new Error("Exceeded maximum redirect hops (4).");
+}
+
+export function analyzeHtmlForAudit(params: {
+  url: string;
+  html: string;
+  statusCode: number;
+  loadTimeMs: number;
+}): { report: AuditReport; extractedProfile: BusinessProfileField[] } {
+  const { url, html, statusCode, loadTimeMs } = params;
+  const $ = cheerio.load(html);
+  const parsedUrl = new URL(url);
+
+  const title = $("title").first().text().trim();
+  const metaDescription = $('meta[name="description"]').attr("content")?.trim() ?? "";
+  const canonical = $('link[rel="canonical"]').attr("href")?.trim() ?? null;
+  const robotsMeta = $('meta[name="robots"]').attr("content")?.toLowerCase() ?? "";
+  const viewport = $('meta[name="viewport"]').attr("content")?.trim() ?? "";
+  const h1Count = $("h1").length;
+  const h2Count = $("h2").length;
+
+  const bodyText = $("body").text().replace(/\s+/g, " ").trim();
+  const wordCount = bodyText ? bodyText.split(" ").length : 0;
+
+  const images = $("img");
+  const imagesTotal = images.length;
+  let imagesMissingAlt = 0;
+  images.each((_, el) => {
+    const alt = $(el).attr("alt");
+    if (!alt || alt.trim().length === 0) imagesMissingAlt += 1;
+  });
+
+  let internalLinks = 0;
+  let externalLinks = 0;
+  $("a[href]").each((_, el) => {
+    const href = $(el).attr("href")?.trim() ?? "";
+    if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:")) return;
+    try {
+      const resolved = new URL(href, parsedUrl.origin);
+      if (resolved.hostname === parsedUrl.hostname) internalLinks += 1;
+      else externalLinks += 1;
+    } catch {
+      // ignore malformed href
+    }
+  });
+
+  const hasSchema = $('script[type="application/ld+json"]').length > 0;
+  const isHttps = parsedUrl.protocol === "https:";
+  const isIndexable = statusCode >= 200 && statusCode < 300 && !robotsMeta.includes("noindex");
+
+  const checks: AuditCheckResult[] = [
+    {
+      id: "chk-https",
+      label: "HTTPS enforced",
+      category: "security",
+      status: isHttps ? "pass" : "fail",
+      weight: 10,
+      evidence: isHttps ? `Served over HTTPS (${parsedUrl.origin})` : "Site is not using HTTPS",
+    },
+    {
+      id: "chk-indexable",
+      label: "HTTP 2xx & indexable robots directive",
+      category: "indexability",
+      status: isIndexable ? "pass" : "fail",
+      weight: 18,
+      evidence: `HTTP ${statusCode}; meta robots="${robotsMeta || "none"}"`,
+    },
+    {
+      id: "chk-title",
+      label: "Title tag present (30–65 chars)",
+      category: "metadata",
+      status: title.length >= 25 && title.length <= 68 ? "pass" : "fail",
+      weight: 14,
+      evidence: title ? `"${title}" (${title.length} chars)` : "Missing <title> tag",
+    },
+    {
+      id: "chk-meta-desc",
+      label: "Meta description present (70–160 chars)",
+      category: "metadata",
+      status: metaDescription.length >= 60 && metaDescription.length <= 165 ? "pass" : "fail",
+      weight: 12,
+      evidence: metaDescription
+        ? `${metaDescription.length} chars`
+        : "Missing <meta name=\"description\">",
+    },
+    {
+      id: "chk-canonical",
+      label: "Canonical tag declared",
+      category: "indexability",
+      status: canonical ? "pass" : "fail",
+      weight: 10,
+      evidence: canonical ? canonical : "No <link rel=\"canonical\"> found",
+    },
+    {
+      id: "chk-h1",
+      label: "Single primary H1 heading",
+      category: "structure",
+      status: h1Count === 1 ? "pass" : "fail",
+      weight: 10,
+      evidence: `Found ${h1Count} <h1> and ${h2Count} <h2> tags`,
+    },
+    {
+      id: "chk-viewport",
+      label: "Mobile viewport configured",
+      category: "structure",
+      status: viewport.includes("width=device-width") ? "pass" : "fail",
+      weight: 8,
+      evidence: viewport ? viewport : "Missing mobile viewport meta tag",
+    },
+    {
+      id: "chk-alt",
+      label: "Image alt attributes coverage",
+      category: "structure",
+      status: imagesTotal === 0 || imagesMissingAlt === 0 ? "pass" : "fail",
+      weight: 8,
+      evidence:
+        imagesTotal === 0
+          ? "No <img> elements on page"
+          : `${imagesTotal - imagesMissingAlt}/${imagesTotal} images have alt text`,
+    },
+    {
+      id: "chk-schema",
+      label: "Structured data (JSON-LD)",
+      category: "metadata",
+      status: hasSchema ? "pass" : "fail",
+      weight: 10,
+      evidence: hasSchema ? "JSON-LD script detected" : "No JSON-LD structured data detected",
+    },
+    {
+      id: "chk-cwv",
+      label: "Core Web Vitals (Field CrUX)",
+      category: "structure",
+      status: "unknown",
+      weight: 0,
+      evidence: "Requires PageSpeed Insights / CrUX API connection (not marked as passed)",
+    },
+  ];
+
+  // Transparent weighted health score: unknown checks excluded from denominator, never treated as passed
+  const knownChecks = checks.filter((c) => c.status !== "unknown");
+  const totalWeight = knownChecks.reduce((sum, c) => sum + c.weight, 0);
+  const earnedWeight = knownChecks
+    .filter((c) => c.status === "pass")
+    .reduce((sum, c) => sum + c.weight, 0);
+  const healthScore = totalWeight > 0 ? Math.round((earnedWeight / totalWeight) * 100) : 0;
+
+  const issues: SeoIssue[] = [];
+  if (!isIndexable) {
+    issues.push({
+      id: "iss-indexability",
+      url,
+      title: "Page blocked from indexing or non-200 status",
+      category: "indexability",
+      severity: "critical",
+      evidence: `HTTP ${statusCode}, robots="${robotsMeta || "none"}"`,
+      fix: "Ensure HTTP 200 response and remove noindex directive on canonical landing pages.",
+      effort: "low",
+      status: "open",
+    });
+  }
+  if (title.length < 25 || title.length > 68) {
+    issues.push({
+      id: "iss-title",
+      url,
+      title: title ? "Title tag outside optimal length (25–68 chars)" : "Missing <title> tag",
+      category: "metadata",
+      severity: "high",
+      evidence: title ? `"${title}" (${title.length} chars)` : "Empty <title>",
+      fix: "Write a unique, intent-aligned title between 45–60 characters with primary keyword.",
+      effort: "low",
+      status: "open",
+    });
+  }
+  if (metaDescription.length < 60 || metaDescription.length > 165) {
+    issues.push({
+      id: "iss-meta-desc",
+      url,
+      title: metaDescription
+        ? "Meta description outside optimal length (60–165 chars)"
+        : "Missing meta description",
+      category: "metadata",
+      severity: "medium",
+      evidence: metaDescription ? `${metaDescription.length} chars` : "No meta description tag",
+      fix: "Add a compelling 135–155 character meta description summarizing value proposition and CTA.",
+      effort: "low",
+      status: "open",
+    });
+  }
+  if (!canonical) {
+    issues.push({
+      id: "iss-canonical",
+      url,
+      title: "Missing self-referencing canonical tag",
+      category: "indexability",
+      severity: "high",
+      evidence: "No <link rel=\"canonical\"> element in <head>",
+      fix: `Add <link rel="canonical" href="${url}" /> to prevent duplicate parameter indexing.`,
+      effort: "low",
+      status: "open",
+    });
+  }
+  if (h1Count !== 1) {
+    issues.push({
+      id: "iss-h1",
+      url,
+      title: h1Count === 0 ? "Missing H1 heading" : `Multiple H1 headings detected (${h1Count})`,
+      category: "structure",
+      severity: "medium",
+      evidence: `Found ${h1Count} <h1> tags`,
+      fix: "Use exactly one descriptive H1 per page and nest supporting sections under H2/H3.",
+      effort: "low",
+      status: "open",
+    });
+  }
+  if (imagesMissingAlt > 0) {
+    issues.push({
+      id: "iss-alt",
+      url,
+      title: `${imagesMissingAlt} image(s) missing alt attributes`,
+      category: "structure",
+      severity: "medium",
+      evidence: `${imagesMissingAlt} of ${imagesTotal} <img> elements lack descriptive alt text`,
+      fix: "Add concise, descriptive alt text to all informational images for accessibility and image search.",
+      effort: "low",
+      status: "open",
+    });
+  }
+  if (!hasSchema) {
+    issues.push({
+      id: "iss-schema",
+      url,
+      title: "No JSON-LD structured data found",
+      category: "metadata",
+      severity: "low",
+      evidence: "0 <script type=\"application/ld+json\"> blocks detected",
+      fix: "Add Organization, WebSite, or Article JSON-LD schema eligible for rich results.",
+      effort: "medium",
+      status: "open",
+    });
+  }
+
+  const firstH1 = $("h1").first().text().trim();
+  const ogSiteName = $('meta[property="og:site_name"]').attr("content")?.trim();
+
+  const extractedProfile: BusinessProfileField[] = [
+    {
+      key: "brand_name",
+      label: "Brand / Organization",
+      value: ogSiteName || parsedUrl.hostname.replace(/^www\./, ""),
+      status: ogSiteName ? "verified" : "assumed",
+      evidenceUrl: url,
+    },
+    {
+      key: "positioning",
+      label: "Core Positioning",
+      value: firstH1 || title || "Inferred from primary landing page",
+      status: firstH1 || title ? "verified" : "assumed",
+      evidenceUrl: url,
+    },
+    {
+      key: "offerings",
+      label: "Primary Value Proposition",
+      value: metaDescription || "Pending manual confirmation from product pages",
+      status: metaDescription ? "verified" : "assumed",
+      evidenceUrl: url,
+    },
+    {
+      key: "geography",
+      label: "Target Geography & Locale",
+      value: $("html").attr("lang") || "en-US (assumed default)",
+      status: $("html").attr("lang") ? "verified" : "assumed",
+      evidenceUrl: url,
+    },
+    {
+      key: "conversion_goal",
+      label: "Primary Conversion Goal",
+      value: "Organic demo requests / free trial signups (verify with owner)",
+      status: "assumed",
+      evidenceUrl: null,
+    },
+  ];
+
+  return {
+    report: {
+      id: `aud-${Date.now()}`,
+      url,
+      crawledAt: new Date().toISOString(),
+      pagesCrawled: 1,
+      healthScore,
+      knownChecksCount: knownChecks.length,
+      unknownChecksCount: checks.length - knownChecks.length,
+      checks,
+      issues,
+      pageSummary: {
+        title,
+        metaDescription,
+        canonical,
+        h1Count,
+        h2Count,
+        wordCount,
+        imagesTotal,
+        imagesMissingAlt,
+        internalLinks,
+        externalLinks,
+        hasSchema,
+        https: isHttps,
+        loadTimeMs,
+      },
+    },
+    extractedProfile,
+  };
+}

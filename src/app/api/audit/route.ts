@@ -1,0 +1,44 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { analyzeHtmlForAudit, safeFetchHtml } from "@/lib/crawler/audit";
+import { getWorkspaceState, saveWorkspaceState } from "@/lib/store/workspace";
+
+const AuditRequestSchema = z.object({
+  url: z.string().min(3).max(2048),
+  saveToWorkspace: z.boolean().optional().default(true),
+});
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
+    const parsed = AuditRequestSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Please provide a valid website URL." },
+        { status: 400 }
+      );
+    }
+
+    const fetched = await safeFetchHtml(parsed.data.url);
+    const { report, extractedProfile } = analyzeHtmlForAudit({
+      url: fetched.finalUrl,
+      html: fetched.html,
+      statusCode: fetched.statusCode,
+      loadTimeMs: fetched.loadTimeMs,
+    });
+
+    if (parsed.data.saveToWorkspace) {
+      const state = await getWorkspaceState();
+      state.websiteDomain = new URL(fetched.finalUrl).origin;
+      state.latestAudit = report;
+      state.businessProfile = extractedProfile;
+      await saveWorkspaceState(state);
+    }
+
+    return NextResponse.json({ report, extractedProfile });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Failed to crawl and audit the target URL.";
+    return NextResponse.json({ error: message }, { status: 422 });
+  }
+}

@@ -1,0 +1,215 @@
+export type PlanTier = "free" | "starter" | "growth" | "agency";
+
+export type AgentMode = "advisory" | "supervised" | "autonomous";
+
+export type ArticleState =
+  | "discovered"
+  | "researched"
+  | "drafting"
+  | "QA"
+  | "pending approval"
+  | "scheduled"
+  | "published"
+  | "failed"
+  | "archived";
+
+export type TaskLifecycleState =
+  | "discovered"
+  | "analyzed"
+  | "awaiting_approval"
+  | "queued"
+  | "executed_verified"
+  | "monitoring"
+  | "rejected"
+  | "failed_retry"
+  | "cancelled"
+  | "rollback";
+
+export type IssueSeverity = "critical" | "high" | "medium" | "low";
+
+export interface AuditCheckResult {
+  id: string;
+  label: string;
+  category: "indexability" | "metadata" | "structure" | "links" | "security";
+  status: "pass" | "fail" | "unknown";
+  weight: number;
+  evidence: string;
+}
+
+export interface SeoIssue {
+  id: string;
+  url: string;
+  title: string;
+  category: AuditCheckResult["category"];
+  severity: IssueSeverity;
+  evidence: string;
+  fix: string;
+  effort: "low" | "medium" | "high";
+  status: "open" | "in_progress" | "resolved";
+}
+
+export interface AuditReport {
+  id: string;
+  url: string;
+  crawledAt: string;
+  pagesCrawled: number;
+  healthScore: number;
+  knownChecksCount: number;
+  unknownChecksCount: number;
+  checks: AuditCheckResult[];
+  issues: SeoIssue[];
+  pageSummary: {
+    title: string;
+    metaDescription: string;
+    canonical: string | null;
+    h1Count: number;
+    h2Count: number;
+    wordCount: number;
+    imagesTotal: number;
+    imagesMissingAlt: number;
+    internalLinks: number;
+    externalLinks: number;
+    hasSchema: boolean;
+    https: boolean;
+    loadTimeMs: number;
+  };
+}
+
+export interface BusinessProfileField {
+  key: string;
+  label: string;
+  value: string;
+  status: "verified" | "assumed";
+  evidenceUrl: string | null;
+}
+
+export interface KeywordRecord {
+  id: string;
+  keyword: string;
+  avgMonthlySearches: number | null;
+  advertiserCompetition: "LOW" | "MEDIUM" | "HIGH" | "UNKNOWN";
+  organicDifficultyEstimate: number | null;
+  tailType: "short-tail" | "mid-tail" | "long-tail";
+  intent: "informational" | "commercial" | "transactional" | "navigational";
+  branded: boolean;
+  cluster: string;
+  mappedUrl: string | null;
+  currentGscPosition: number | null;
+  opportunityScore: number;
+  confidence: "high" | "medium" | "reduced";
+  source: "google_ads_explorer" | "gsc" | "seed_analysis";
+  refreshedAt: string;
+}
+
+export interface CompetitorGap {
+  id: string;
+  domain: string;
+  type: "business" | "serp";
+  overlapPercent: number;
+  topicGapCount: number;
+  topMissingTopics: string[];
+  observableSchema: string[];
+}
+
+export interface QaBreakdown {
+  factualEvidence: number; // 25%
+  intent: number; // 20%
+  originality: number; // 20%
+  relevance: number; // 15%
+  readability: number; // 10%
+  onPageSeo: number; // 10%
+  weightedScore: number;
+  passed: boolean;
+  hardFailures: string[];
+  ymylReviewRequired: boolean;
+}
+
+export interface ArticleRecord {
+  id: string;
+  title: string;
+  seoTitle: string;
+  metaDescription: string;
+  slug: string;
+  primaryKeyword: string;
+  secondaryKeywords: string[];
+  intent: KeywordRecord["intent"];
+  state: ArticleState;
+  wordCount: number;
+  scheduledDate: string | null;
+  wordpressPostId: number | null;
+  wordpressStatus: "none" | "draft" | "scheduled" | "publish";
+  qa: QaBreakdown;
+  sources: string[];
+  bodyMarkdown: string;
+  updatedAt: string;
+}
+
+export interface SeoTaskRecord {
+  id: string;
+  title: string;
+  category: "technical" | "content" | "internal_links" | "refresh" | "metadata";
+  lifecycle: TaskLifecycleState;
+  evidence: string;
+  expectedBenefit: string;
+  effort: "low" | "medium" | "high";
+  riskLevel: "low" | "high";
+  requiresApproval: boolean;
+  targetUrl: string | null;
+  createdAt: string;
+}
+
+export interface GscMetricRow {
+  date: string;
+  query: string;
+  page: string;
+  clicks: number;
+  impressions: number;
+  ctr: number;
+  position: number;
+  branded: boolean;
+}
+
+export interface OptimizationRecommendation {
+  id: string;
+  triggerType:
+    | "high_impressions_low_ctr"
+    | "striking_distance_11_20"
+    | "sustained_decay"
+    | "cannibalization"
+    | "unindexed_page";
+  page: string;
+  query: string | null;
+  evidence: string;
+  recommendedAction: string;
+  confidence: "high" | "medium";
+  cooldownUntil: string;
+}
+
+export interface IntegrationStatus {
+  id: "google_ads" | "search_console" | "wordpress" | "ga4" | "llm_gateway";
+  name: string;
+  connected: boolean;
+  accessLevel: string;
+  lastSyncedAt: string | null;
+  quotaUsedToday?: number;
+  quotaDailyLimit?: number;
+}
+
+export interface WorkspaceState {
+  organizationName: string;
+  websiteDomain: string;
+  marketLocale: string;
+  plan: PlanTier;
+  agentMode: AgentMode;
+  monthlyArticlesUsed: number;
+  monthlyArticlesLimit: number;
+  businessProfile: BusinessProfileField[];
+  latestAudit: AuditReport;
+  keywords: KeywordRecord[];
+  competitors: CompetitorGap[];
+  articles: ArticleRecord[];
+  tasks: SeoTaskRecord[];
+  gscMetrics: GscMetricRow[];
+  recommendations: OptimizationRecommendation[];
+  integrations: IntegrationStatus[];
+}
