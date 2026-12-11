@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, AlertTriangle, Loader2, ShieldCheck } from "lucide-react";
+import { ArrowRight, CheckCircle2, AlertTriangle, Loader2 } from "lucide-react";
 import type { AuditReport } from "@/lib/types";
 
 export function LandingAuditHero() {
@@ -36,127 +36,106 @@ export function LandingAuditHero() {
   }
 
   return (
-    <div className="mt-8 w-full max-w-2xl">
+    <div className="mt-8 w-full max-w-xl">
       <form
         onSubmit={handleRunAudit}
-        className="flex flex-col gap-2 rounded-xl border border-[#E4E4E7] bg-white p-2 shadow-sm sm:flex-row sm:items-center"
+        className="flex flex-col gap-2 rounded-lg border border-[#D6D3CD] bg-white p-1.5 shadow-xs sm:flex-row sm:items-center focus-within:border-[#111110] transition"
       >
         <input
           type="text"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
-          placeholder="Enter your website URL (e.g. https://yourdomain.com)"
+          placeholder="https://yourdomain.com"
           aria-label="Website URL for free audit"
-          className="flex-1 bg-transparent px-3 py-2 text-sm text-[#09090B] placeholder:text-[#71717A] focus:outline-none font-mono"
+          className="flex-1 bg-transparent px-3 py-2 text-sm text-[#111110] placeholder:text-[#78716C] focus:outline-none font-mono"
         />
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#09090B] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#18181B] disabled:opacity-60 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 rounded-md bg-[#111110] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#292524] disabled:opacity-60 cursor-pointer"
         >
           {loading ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Auditing...
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              Auditing
             </>
           ) : (
             <>
-              Run Free Audit
-              <ArrowRight className="h-4 w-4" />
+              Run live audit
+              <ArrowRight className="h-3.5 w-3.5" />
             </>
           )}
         </button>
       </form>
 
-      <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-[#52525B]">
-        <span className="inline-flex items-center gap-1.5">
-          <ShieldCheck className="h-3.5 w-3.5 text-[#059669]" />
-          SSRF-protected live crawler
-        </span>
-        <span>•</span>
-        <span>Unknown checks excluded, never marked passed</span>
-        <span>•</span>
-        <span>Results in under 5s</span>
-      </div>
+      <p className="mt-2.5 text-xs text-[#78716C]">
+        SSRF-verified live crawl. Unchecked signals (e.g. CrUX) are excluded rather than marked passed.
+      </p>
 
       {error && (
-        <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div className="mt-4 rounded-md border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
           {error}
         </div>
       )}
 
       {report && (
-        <div className="mt-5 rounded-xl border border-[#E4E4E7] bg-white p-5 shadow-sm text-left">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E4E7] pb-4">
+        <div className="mt-5 rounded-lg border border-[#E2E0D8] bg-white p-4 text-left">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E0D8] pb-3">
             <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-[#71717A]">
-                Live Technical Audit
-              </p>
-              <p className="mt-0.5 font-mono text-sm font-medium text-[#09090B] truncate max-w-md">
+              <p className="font-mono text-[11px] text-[#78716C] truncate max-w-xs">
                 {report.url}
               </p>
             </div>
             <div className="flex items-center gap-4">
-              <div className="text-right">
-                <span className="block text-xs text-[#71717A]">Health Score</span>
-                <span className="text-2xl font-semibold tabular-nums text-[#09090B]">
-                  {report.healthScore}
-                  <span className="text-sm font-normal text-[#71717A]">/100</span>
-                </span>
-              </div>
+              <span className="font-mono text-sm font-semibold tabular-nums text-[#111110]">
+                {report.healthScore}/100
+              </span>
               <Link
                 href="/app"
-                className="rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] px-3 py-2 text-xs font-medium text-[#09090B] hover:bg-[#F4F4F5]"
+                className="text-xs font-medium text-[#14532D] hover:underline"
               >
-                Open Full Workspace
+                Open in workspace →
               </Link>
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 text-xs">
-            <div className="rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] p-2.5">
-              <span className="text-[#71717A]">Word Count</span>
-              <p className="mt-0.5 font-mono font-semibold tabular-nums text-[#09090B]">
-                {report.pageSummary.wordCount}
-              </p>
+          <div className="mt-3 grid grid-cols-4 gap-2 text-[11px]">
+            <div>
+              <span className="text-[#78716C]">Words</span>
+              <p className="font-mono font-medium tabular-nums">{report.pageSummary.wordCount}</p>
             </div>
-            <div className="rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] p-2.5">
-              <span className="text-[#71717A]">H1 / H2 Tags</span>
-              <p className="mt-0.5 font-mono font-semibold tabular-nums text-[#09090B]">
+            <div>
+              <span className="text-[#78716C]">H1 / H2</span>
+              <p className="font-mono font-medium tabular-nums">
                 {report.pageSummary.h1Count} / {report.pageSummary.h2Count}
               </p>
             </div>
-            <div className="rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] p-2.5">
-              <span className="text-[#71717A]">Images Missing Alt</span>
-              <p className="mt-0.5 font-mono font-semibold tabular-nums text-[#09090B]">
-                {report.pageSummary.imagesMissingAlt} / {report.pageSummary.imagesTotal}
+            <div>
+              <span className="text-[#78716C]">Missing alt</span>
+              <p className="font-mono font-medium tabular-nums">
+                {report.pageSummary.imagesMissingAlt}/{report.pageSummary.imagesTotal}
               </p>
             </div>
-            <div className="rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] p-2.5">
-              <span className="text-[#71717A]">Load Time</span>
-              <p className="mt-0.5 font-mono font-semibold tabular-nums text-[#09090B]">
-                {report.pageSummary.loadTimeMs} ms
-              </p>
+            <div>
+              <span className="text-[#78716C]">Latency</span>
+              <p className="font-mono font-medium tabular-nums">{report.pageSummary.loadTimeMs}ms</p>
             </div>
           </div>
 
-          <div className="mt-4 space-y-2">
+          <div className="mt-3 border-t border-[#E2E0D8] pt-3 space-y-1.5">
             {report.issues.length === 0 ? (
-              <div className="flex items-center gap-2 text-sm text-[#059669]">
-                <CheckCircle2 className="h-4 w-4" />
+              <div className="flex items-center gap-2 text-xs text-[#14532D]">
+                <CheckCircle2 className="h-3.5 w-3.5" />
                 All {report.knownChecksCount} deterministic on-page checks passed.
               </div>
             ) : (
               report.issues.slice(0, 3).map((issue) => (
-                <div
-                  key={issue.id}
-                  className="flex items-start gap-2.5 rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] p-3 text-xs"
-                >
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-                  <div>
-                    <p className="font-medium text-[#09090B]">{issue.title}</p>
-                    <p className="mt-0.5 text-[#52525B]">{issue.fix}</p>
-                  </div>
+                <div key={issue.id} className="flex items-start gap-2 text-xs text-[#57534E]">
+                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
+                  <span>
+                    <strong className="font-medium text-[#111110]">{issue.title}:</strong>{" "}
+                    {issue.fix}
+                  </span>
                 </div>
               ))
             )}

@@ -1,16 +1,5 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  Check,
-  Database,
-  FileCheck2,
-  GitBranch,
-  LineChart,
-  Lock,
-  Search,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { LandingAuditHero } from "@/components/LandingAuditHero";
 import {
@@ -23,357 +12,264 @@ const PRICING_TIERS = [
   {
     name: "Free",
     price: "$0",
-    period: "/month",
-    badge: "Validation",
-    description: "Run an evidence-backed site audit and test the supervised pipeline.",
+    period: "/mo",
+    note: "Validation",
+    description: "Run an evidence-backed audit and test one trial article.",
     features: [
       "1 website workspace",
       "Basic technical audit (< 5 min)",
       "Limited keyword discovery",
       "1 trial SEO article with QA report",
     ],
-    cta: "Start Free Audit",
-    href: "/app",
-    highlighted: false,
+    cta: "Start free audit",
+    featured: false,
   },
   {
     name: "Starter",
     price: "$19",
-    period: "/month",
-    badge: "MVP Core",
-    description: "Consistent monthly publishing with Search Console verification.",
+    period: "/mo",
+    note: "MVP Core",
+    description: "Consistent monthly publishing with Search Console sync.",
     features: [
       "1 website workspace",
-      "4 QA-verified SEO articles / month",
+      "4 QA-verified articles / month",
       "Google Search Console sync",
-      "Approved WordPress publishing + rollback",
+      "Supervised WordPress publishing",
       "Monthly performance reporting",
     ],
-    cta: "Get Started",
-    href: "/app",
-    highlighted: false,
+    cta: "Select Starter",
+    featured: false,
   },
   {
     name: "Growth",
     price: "$39",
-    period: "/month",
-    badge: "Most Popular",
-    description: "Full strategic execution, competitor gaps, and content refresh loops.",
+    period: "/mo",
+    note: "Recommended",
+    description: "Full strategic execution, competitor gaps, and refresh loops.",
     features: [
       "1 website workspace",
-      "12 QA-verified SEO articles / month",
-      "Advanced competitor & SERP gap analysis",
-      "Content decay & refresh recommendations",
+      "12 QA-verified articles / month",
+      "Advanced competitor gap analysis",
+      "Content decay & refresh triggers",
       "Weekly Search Console reporting",
     ],
-    cta: "Launch Growth",
-    href: "/app",
-    highlighted: true,
+    cta: "Select Growth",
+    featured: true,
   },
   {
     name: "Agency",
     price: "$99",
-    period: "/month",
-    badge: "Roadmap V2.1",
-    description: "Multi-client workspaces and consolidated reporting for teams.",
+    period: "/mo",
+    note: "Roadmap V2.1",
+    description: "Multi-client workspaces and consolidated team approvals.",
     features: [
       "5 website workspaces",
-      "30 QA-verified SEO articles / month",
-      "Multi-client reporting & approvals",
-      "Role-based owner / editor / viewer access",
+      "30 QA-verified articles / month",
+      "Multi-client reporting",
+      "Owner / editor / viewer roles",
     ],
-    cta: "Join Waitlist",
-    href: "/app",
-    highlighted: false,
-  },
-];
-
-const PIPELINE_STEPS = [
-  {
-    step: "01",
-    title: "Website Crawl & Business Profile",
-    desc: "SSRF-safe HTML & selective JS crawling builds a verified business profile, separating observed facts from assumptions.",
-    icon: Search,
-  },
-  {
-    step: "02",
-    title: "Verified Keyword & Opportunity Scoring",
-    desc: "Google Ads KeywordPlanIdeaService metrics enriched with intent, tail type, and transparent 0–100 Opportunity Scores.",
-    icon: Database,
-  },
-  {
-    step: "03",
-    title: "30-Day Prioritized Strategy",
-    desc: "Maps technical fixes, topic clusters, refreshes, and internal links to baseline Search Console metrics.",
-    icon: GitBranch,
-  },
-  {
-    step: "04",
-    title: "85/100 Independent QA Gate",
-    desc: "Every draft is scored across 6 weighted criteria. Fabricated citations, copied text, or unverified claims are blocked.",
-    icon: FileCheck2,
-  },
-  {
-    step: "05",
-    title: "Idempotent WordPress Publishing",
-    desc: "Publishes drafts, scheduled posts, and Yoast/Rank Math metadata with pre-write snapshots, read-back checks, and rollback.",
-    icon: Lock,
-  },
-  {
-    step: "06",
-    title: "Search Console Optimization Loop",
-    desc: "Equivalent-period analytics detect high-impression/low-CTR pages, striking-distance ranks (11–20), and content decay.",
-    icon: LineChart,
+    cta: "Join waitlist",
+    featured: false,
   },
 ];
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-[#09090B]">
+    <div className="min-h-screen bg-[#F8F7F4] text-[#111110]">
       {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-[#E4E4E7] bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <header className="sticky top-0 z-40 border-b border-[#E2E0D8] bg-[#F8F7F4]/90 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" aria-label="StrataRank Home">
             <BrandLogo />
           </Link>
-          <nav className="hidden items-center gap-7 text-sm font-medium text-[#52525B] md:flex">
-            <a href="#showcase" className="hover:text-[#09090B] transition">
-              Product
+          <nav className="hidden items-center gap-7 text-xs font-medium text-[#57534E] md:flex">
+            <a href="#inspector" className="hover:text-[#111110] transition">
+              Inspector
             </a>
-            <a href="#pipeline" className="hover:text-[#09090B] transition">
-              Pipeline
+            <a href="#architecture" className="hover:text-[#111110] transition">
+              Architecture
             </a>
-            <a href="#roi" className="hover:text-[#09090B] transition">
-              ROI
-            </a>
-            <a href="#pricing" className="hover:text-[#09090B] transition">
+            <a href="#pricing" className="hover:text-[#111110] transition">
               Pricing
             </a>
-            <a href="#faq" className="hover:text-[#09090B] transition">
+            <a href="#faq" className="hover:text-[#111110] transition">
               FAQ
             </a>
           </nav>
           <div className="flex items-center gap-3">
             <Link
               href="/app"
-              className="rounded-lg border border-[#E4E4E7] bg-white px-3.5 py-2 text-sm font-medium text-[#09090B] hover:bg-[#F4F4F5] transition"
+              className="text-xs font-medium text-[#57534E] hover:text-[#111110] transition"
             >
-              Open Workspace
+              Workspace
             </Link>
             <Link
               href="/app"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-3.5 py-2 text-sm font-medium text-white hover:bg-[#1E40AF] transition"
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#111110] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#292524] transition"
             >
-              Live Demo
-              <ArrowRight className="h-3.5 w-3.5" />
+              Open Demo
+              <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
         </div>
       </header>
 
-      {/* Hero + Interactive Audit */}
-      <section className="relative border-b border-[#E4E4E7] bg-white">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.35]"
-          style={{
-            backgroundImage:
-              "radial-gradient(#D4D4D8 1px, transparent 1px)",
-            backgroundSize: "24px 24px",
-          }}
-        />
-        <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#E4E4E7] bg-white px-3 py-1 text-xs font-medium text-[#52525B] shadow-xs">
-              <Sparkles className="h-3.5 w-3.5 text-[#1D4ED8]" />
-              AI SEO Employee • Standalone B2B SaaS V1.0
-            </div>
-            <h1 className="mt-5 text-4xl font-semibold tracking-tight text-[#09090B] sm:text-5xl sm:leading-[1.08]">
-              Evidence-backed SEO execution, from technical audit to published rank.
+      {/* Editorial Hero */}
+      <section className="mx-auto max-w-6xl px-4 pt-16 pb-14 sm:px-6 sm:pt-24 sm:pb-20">
+        <div className="grid gap-12 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-8">
+            <p className="font-mono text-xs uppercase tracking-widest text-[#14532D]">
+              Autonomous, Supervised SEO Platform
+            </p>
+            <h1 className="mt-4 text-4xl font-semibold tracking-[-0.03em] text-[#111110] sm:text-[52px] sm:leading-[1.06]">
+              Your AI SEO employee—grounded in real search data, not guesswork.
             </h1>
-            <p className="mt-5 text-lg leading-relaxed text-[#52525B]">
-              StrataRank replaces fragmented SEO tools and generic AI writers with one
-              structured system: verified keyword demand, 30-day strategy, an 85/100
-              independent QA gate, idempotent WordPress publishing, and Search Console
-              accountability.
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#57534E] sm:text-lg">
+              StrataRank connects technical crawling, Google Ads keyword demand, 30-day
+              planning, an 85/100 independent QA gate, idempotent WordPress publishing, and
+              Search Console analytics into one accountable system.
             </p>
             <LandingAuditHero />
           </div>
 
-          {/* Interactive Product Showcase */}
-          <div id="showcase" className="mt-14">
-            <ProductShowcase />
-          </div>
-        </div>
-      </section>
-
-      {/* Security & Governance Strip */}
-      <section className="border-b border-[#E4E4E7] bg-[#FAFAFA]">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-5 text-xs text-[#52525B] sm:px-6">
-          <span className="inline-flex items-center gap-2 font-medium text-[#09090B]">
-            <ShieldCheck className="h-4 w-4 text-[#059669]" />
-            Enterprise-grade guardrails built in:
-          </span>
-          <span>• SSRF & DNS redirect protection</span>
-          <span>• Row-level tenant isolation</span>
-          <span>• Atomic quota reservation</span>
-          <span>• Idempotent WordPress rollback</span>
-        </div>
-      </section>
-
-      {/* Problem & Differentiation */}
-      <section id="differentiation" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
-            Built for accountability
-          </p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-            Not another generic AI article spinner.
-          </h2>
-          <p className="mt-3 text-[#52525B]">
-            Every recommendation, keyword score, and article draft is grounded in
-            traceable sources and backend-enforced approval gates.
-          </p>
-        </div>
-
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          <div className="rounded-xl border border-[#E4E4E7] bg-white p-6">
-            <p className="font-mono text-xs font-medium text-[#71717A]">01 / VERIFIED DEMAND</p>
-            <h3 className="mt-2 text-base font-semibold">No fabricated metrics</h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#52525B]">
-              Pulls real search volume from Google Ads{" "}
-              <code className="rounded bg-[#F4F4F5] px-1 py-0.5 text-xs">
-                KeywordPlanIdeaService
-              </code>{" "}
-              and never substitutes advertiser competition for organic difficulty. Missing
-              signals are flagged as reduced confidence.
-            </p>
-          </div>
-          <div className="rounded-xl border border-[#E4E4E7] bg-white p-6">
-            <p className="font-mono text-xs font-medium text-[#71717A]">02 / INDEPENDENT QA</p>
-            <h3 className="mt-2 text-base font-semibold">85/100 mandatory pass gate</h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#52525B]">
-              A separate QA pass scores factual evidence (25%), intent (20%), originality
-              (20%), relevance (15%), readability (10%), and on-page SEO (10%). Drafts
-              without sources are blocked automatically.
-            </p>
-          </div>
-          <div className="rounded-xl border border-[#E4E4E7] bg-white p-6">
-            <p className="font-mono text-xs font-medium text-[#71717A]">03 / SUPERVISED CONTROL</p>
-            <h3 className="mt-2 text-base font-semibold">Safe publishing & rollback</h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#52525B]">
-              Supervised mode is the default. WordPress writes use idempotency keys,
-              pre-write snapshots, read-back verification, and conflict detection—never
-              unrestricted site changes.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* 6-Stage Pipeline */}
-      <section id="pipeline" className="border-y border-[#E4E4E7] bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="lg:col-span-4 border-t pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8 border-[#E2E0D8] space-y-6">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
-                System workflow
+              <p className="font-mono text-xs text-[#78716C]">QA PASS THRESHOLD</p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums">85 / 100</p>
+              <p className="mt-0.5 text-xs text-[#57534E]">
+                Hard-fail blocks fabricated sources and unverified claims.
               </p>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-                Six connected stages in one workspace
+            </div>
+            <div className="border-t border-[#E2E0D8] pt-5">
+              <p className="font-mono text-xs text-[#78716C]">PUBLISHING SAFETY</p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums">Supervised</p>
+              <p className="mt-0.5 text-xs text-[#57534E]">
+                Idempotency keys, pre-write snapshots, and read-back verification.
+              </p>
+            </div>
+            <div className="border-t border-[#E2E0D8] pt-5">
+              <p className="font-mono text-xs text-[#78716C]">WORKSPACE MODULES</p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums">11 Views</p>
+              <p className="mt-0.5 text-xs text-[#57534E]">
+                Audit, Keywords, Competitors, Content, Calendar, Tasks & GSC.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Live Inspector */}
+        <div id="inspector" className="mt-16">
+          <ProductShowcase />
+        </div>
+      </section>
+
+      {/* Architectural Narrative Sections */}
+      <section id="architecture" className="border-y border-[#E2E0D8] bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          <div className="grid gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-4">
+              <p className="font-mono text-xs uppercase tracking-wider text-[#78716C]">
+                System Architecture
+              </p>
+              <h2 className="mt-2 text-2xl font-semibold tracking-[-0.02em]">
+                Deterministic where precision matters. AI where synthesis helps.
               </h2>
             </div>
-            <Link
-              href="/app"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1D4ED8] hover:underline"
-            >
-              Explore the 11-module workspace
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
 
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {PIPELINE_STEPS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.step}
-                  className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-5"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-semibold text-[#71717A]">
-                      STAGE {item.step}
-                    </span>
-                    <Icon className="h-4 w-4 text-[#1D4ED8]" />
+            <div className="lg:col-span-8 divide-y divide-[#E2E0D8] border-t border-[#E2E0D8]">
+              {[
+                {
+                  num: "01",
+                  title: "SSRF-Protected Crawling & Business Profile",
+                  body: "Validates resolved DNS and IPv4/IPv6 ranges before every fetch and redirect. Separates verified HTML facts from unconfirmed business assumptions.",
+                },
+                {
+                  num: "02",
+                  title: "Verified Demand & Opportunity Scoring",
+                  body: "Queries Google Ads KeywordPlanIdeaService behind an Explorer-quota cache. Computes a 0–100 Opportunity Score without ever substituting advertiser competition for organic difficulty.",
+                },
+                {
+                  num: "03",
+                  title: "30-Day Strategy & Independent QA Gate",
+                  body: "Maps technical fixes, topic clusters, and content refreshes to Search Console baselines. Every article is scored across 6 weighted dimensions before entering the approval queue.",
+                },
+                {
+                  num: "04",
+                  title: "Idempotent WordPress & Search Console Loop",
+                  body: "Publishes drafts and Yoast/Rank Math metadata safely with rollback support, then monitors equivalent-period CTR, striking-distance ranks (11–20), and decay.",
+                },
+              ].map((item) => (
+                <div key={item.num} className="grid gap-4 py-6 sm:grid-cols-12">
+                  <span className="font-mono text-xs text-[#78716C] sm:col-span-2">
+                    {item.num}
+                  </span>
+                  <div className="sm:col-span-10">
+                    <h3 className="text-base font-semibold text-[#111110]">{item.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-[#57534E]">{item.body}</p>
                   </div>
-                  <h3 className="mt-3 text-base font-semibold text-[#09090B]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#52525B]">
-                    {item.desc}
-                  </p>
                 </div>
-              );
-            })}
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
       {/* ROI Calculator */}
-      <section id="roi" className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
+      <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
         <RoiCalculator />
       </section>
 
-      {/* Pricing */}
+      {/* Pricing Matrix */}
       <section id="pricing" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-        <div className="text-center max-w-2xl mx-auto">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
-            Transparent Pricing
-          </p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-            Predictable plans for SMBs, startups, and teams
-          </h2>
-          <p className="mt-3 text-sm text-[#52525B]">
-            Start with a free technical audit and one trial article. Atomic quota
-            enforcement prevents surprise AI overages.
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end mb-10">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-wider text-[#78716C]">
+              Pricing
+            </p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-[-0.02em]">
+              Predictable tiers with atomic quota protection
+            </h2>
+          </div>
+          <p className="text-xs text-[#57534E] max-w-xs">
+            No guaranteed rankings or traffic claims. Cancel or adjust tiers at any time.
           </p>
         </div>
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-4">
+        <div className="grid border border-[#E2E0D8] bg-white divide-y lg:divide-y-0 lg:divide-x divide-[#E2E0D8] lg:grid-cols-4">
           {PRICING_TIERS.map((tier) => (
             <div
               key={tier.name}
-              className={`flex flex-col justify-between rounded-xl border p-6 ${
-                tier.highlighted
-                  ? "border-[#1D4ED8] bg-white shadow-md ring-1 ring-[#1D4ED8]/20"
-                  : "border-[#E4E4E7] bg-white"
+              className={`flex flex-col justify-between p-6 ${
+                tier.featured ? "bg-[#FBFBF9]" : "bg-white"
               }`}
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <h3 className="text-base font-semibold text-[#09090B]">{tier.name}</h3>
+                  <h3 className="text-sm font-semibold text-[#111110]">{tier.name}</h3>
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
-                      tier.highlighted
-                        ? "bg-[#1D4ED8]/10 text-[#1D4ED8]"
-                        : "bg-[#F4F4F5] text-[#52525B]"
+                    className={`font-mono text-[10px] uppercase tracking-wider ${
+                      tier.featured ? "text-[#14532D] font-semibold" : "text-[#78716C]"
                     }`}
                   >
-                    {tier.badge}
+                    {tier.note}
                   </span>
                 </div>
-                <div className="mt-4 flex items-baseline gap-1">
-                  <span className="text-3xl font-semibold tabular-nums text-[#09090B]">
+
+                <div className="mt-4 flex items-baseline gap-0.5">
+                  <span className="text-3xl font-semibold tracking-tight tabular-nums">
                     {tier.price}
                   </span>
-                  <span className="text-sm text-[#71717A]">{tier.period}</span>
+                  <span className="text-xs text-[#78716C]">{tier.period}</span>
                 </div>
-                <p className="mt-3 text-xs leading-relaxed text-[#52525B]">
+
+                <p className="mt-2.5 text-xs leading-relaxed text-[#57534E]">
                   {tier.description}
                 </p>
 
-                <ul className="mt-6 space-y-2.5 border-t border-[#E4E4E7] pt-5">
+                <ul className="mt-6 space-y-2 border-t border-[#E2E0D8] pt-5">
                   {tier.features.map((feat) => (
-                    <li key={feat} className="flex items-start gap-2 text-xs text-[#27272A]">
-                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#059669]" />
+                    <li key={feat} className="flex items-start gap-2 text-xs text-[#292524]">
+                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#14532D]" />
                       <span>{feat}</span>
                     </li>
                   ))}
@@ -381,11 +277,11 @@ export default function HomePage() {
               </div>
 
               <Link
-                href={tier.href}
-                className={`mt-7 inline-flex w-full items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium transition ${
-                  tier.highlighted
-                    ? "bg-[#1D4ED8] text-white hover:bg-[#1E40AF]"
-                    : "border border-[#E4E4E7] bg-[#FAFAFA] text-[#09090B] hover:bg-[#F4F4F5]"
+                href="/app"
+                className={`mt-8 inline-flex w-full items-center justify-center rounded-md px-3.5 py-2 text-xs font-medium transition ${
+                  tier.featured
+                    ? "bg-[#14532D] text-white hover:bg-[#166534]"
+                    : "border border-[#D6D3CD] bg-white text-[#111110] hover:bg-[#F8F7F4]"
                 }`}
               >
                 {tier.cta}
@@ -393,34 +289,29 @@ export default function HomePage() {
             </div>
           ))}
         </div>
-
-        <p className="mt-8 text-center text-xs text-[#71717A]">
-          Note: Pricing and quotas reflect V1.0 commercial hypotheses. Organic rankings and
-          traffic improvements are never guaranteed; all recommendations distinguish
-          observed facts from hypotheses.
-        </p>
       </section>
 
       {/* FAQ */}
       <section id="faq" className="mx-auto max-w-4xl px-4 pb-20 sm:px-6">
-        <div className="mb-8 text-center">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
-            FAQ
-          </p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight">
-            Operational & Compliance Questions
-          </h2>
-        </div>
+        <p className="font-mono text-xs uppercase tracking-wider text-[#78716C] mb-6">
+          Frequently Asked Questions
+        </p>
         <LandingFaq />
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-[#E4E4E7] bg-white">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-xs text-[#71717A] sm:flex-row sm:px-6">
+      <footer className="border-t border-[#E2E0D8] bg-white">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-xs text-[#78716C] sm:flex-row sm:px-6">
           <BrandLogo size="sm" />
-          <p>
-            StrataRank V1.0 • Evidence-backed organic search execution with human oversight.
-          </p>
+          <div className="flex items-center gap-6">
+            <Link href="/app" className="hover:text-[#111110]">
+              Workspace
+            </Link>
+            <a href="#pricing" className="hover:text-[#111110]">
+              Pricing
+            </a>
+            <span>StrataRank V1.0</span>
+          </div>
         </div>
       </footer>
     </div>
