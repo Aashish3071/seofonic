@@ -19,9 +19,11 @@ export function HeroProductStage() {
         {/* Top Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div className="flex items-center gap-3">
-            <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white font-bold text-xs">
-              S
-            </div>
+            <img
+              src="/seofonic-logo.jpg"
+              alt="Seofonic logo"
+              className="h-8 w-8 rounded-lg object-cover"
+            />
             <div>
               <p className="text-xs font-bold text-slate-900">
                 Seofonic Command Center • acmecloudops.com
