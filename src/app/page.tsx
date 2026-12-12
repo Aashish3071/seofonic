@@ -1,8 +1,6 @@
-import { Solutions } from "@/components/Solutions";
 import { SearchExample } from "@/components/SearchExample";
 import Link from "next/link";
-import { SiteFrame, IndexList, Reading } from "@/components/CustomerSite";
-import { products } from "@/components/library";
+import { SiteFrame, IndexList } from "@/components/CustomerSite";
 import { LandingAuditHero } from "@/components/LandingAuditHero";
 
 export default function Home() {
@@ -17,8 +15,9 @@ export default function Home() {
             <em>AI answers.</em>
           </h1>
           <p className="lead">
-            Customers search Google and ask AI for recommendations. See where
-            your business gets overlooked and which pages to improve first.
+            Seofonic checks your web pages, helps you choose which searches to
+            target and shows whether an AI answer names your business or links
+            to your site.
           </p>
           <div className="buttons">
             <Link className="action" href="/app">
@@ -31,32 +30,88 @@ export default function Home() {
         </div>
         <SearchExample />
       </section>
-      <Solutions />
       <section className="wrap space">
         <div className="row">
-          <h2>Tools for your next edit</h2>
+          <h2>Where are you losing customers?</h2>
           <Link className="line" href="/products">
-            All products
+            Explore all tools
           </Link>
         </div>
         <IndexList
-          items={products.filter((p) =>
-            ["answers", "audit", "content"].includes(p.tab),
-          )}
+          items={[
+            {
+              slug: "keyword-research",
+              name: "The wrong visitors arrive",
+              summary:
+                "A search for instructions and a request for a quote can use almost the same words. Check which one your page serves.",
+              status: "Keyword research",
+            },
+            {
+              slug: "content-creation",
+              name: "People leave before booking",
+              summary:
+                "Read the offer from a buyer’s perspective. Check the price, conditions and details that would make someone hesitate.",
+              status: "Content review",
+            },
+            {
+              slug: "ai-seo",
+              name: "Another site gets the credit",
+              summary:
+                "Inspect an AI response to see which sources it uses, even when it names your business.",
+              status: "AI SEO",
+            },
+          ]}
         />
       </section>
       <section className="wash">
         <div className="wrap split space">
           <div>
-            <h2>Run a free website audit</h2>
+            <h2>Check a page you rely on</h2>
             <p className="lead">
-              Paste a public page link to see what’s missing and how to fix it.
+              Paste a public URL to see which checks passed, what needs
+              attention and how to investigate. The audit is free and separate
+              from the trial.
             </p>
           </div>
           <LandingAuditHero />
         </div>
       </section>
-      <Reading />
+      <section className="wrap space">
+        <div className="row">
+          <h2>Who manages your website?</h2>
+          <Link className="line" href="/resources">
+            30-day SEO guide
+          </Link>
+        </div>
+        <IndexList
+          items={[
+            {
+              slug: "small-business",
+              name: "Business owners",
+              summary:
+                "Match your service description to the jobs you actually want to take.",
+            },
+            {
+              slug: "marketing-teams",
+              name: "Marketing teams",
+              summary:
+                "Turn a sales objection into a brief with a named reviewer and a clear next step.",
+            },
+            {
+              slug: "agencies",
+              name: "Agencies",
+              summary:
+                "Bring a proposed edit, its supporting evidence and a way to measure it to your next client meeting.",
+            },
+            {
+              slug: "seo-professionals",
+              name: "SEO specialists",
+              summary:
+                "Investigate searches that send customers to two different pages.",
+            },
+          ]}
+        />
+      </section>
     </SiteFrame>
   );
 }

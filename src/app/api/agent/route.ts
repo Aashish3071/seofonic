@@ -34,7 +34,7 @@ export async function POST(request: Request) {
   };
 
   const llmResult = await generateWithGateway({
-    systemPrompt: `You are StrataRank's supervised AI SEO Agent. Only cite metrics and issues present in the provided tenant workspace snapshot. Never invent search volumes, rankings, or unverified facts. Respect the current mode (${state.agentMode}). Keep responses concise, structured, and actionable.`,
+    systemPrompt: `You are Seofonic’s SEO assistant for a shared demo. Only cite metrics and issues present in the provided tenant workspace snapshot. Never invent search volumes, rankings, or unverified facts. Respect the current mode (${state.agentMode}). Keep responses concise, structured, and actionable.`,
     userPrompt: `Workspace snapshot:\n${JSON.stringify(contextSnapshot, null, 2)}\n\nUser request: ${parsed.data.message}`,
   });
 
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
   const pendingCount = state.tasks.filter((t) => t.lifecycle === "awaiting_approval").length;
 
   const reply = [
-    `Grounded Workspace Summary for ${state.websiteDomain} (${state.agentMode} mode):`,
+    `Sample project for ${state.websiteDomain} (${state.agentMode} mode):`,
     `• Technical Health: ${state.latestAudit.healthScore}/100 across ${state.latestAudit.pagesCrawled} pages (${openCount} open issues).`,
     topKw
       ? `• Top Keyword Opportunity: "${topKw.keyword}" (Opportunity Score ${topKw.opportunityScore}/100, ${topKw.avgMonthlySearches ?? "unknown"} monthly searches).`
@@ -60,7 +60,7 @@ export async function POST(request: Request) {
     `• Approval Queue: ${pendingCount} task(s) awaiting your review in Tasks.`,
     `• Top Optimization Trigger: ${state.recommendations[0]?.recommendedAction ?? "None active"} (${state.recommendations[0]?.evidence ?? "N/A"}).`,
     "",
-    "Note: Add GEMINI_API_KEY, OPENAI_API_KEY, or ANTHROPIC_API_KEY in .env.local to enable live multi-turn LLM synthesis.",
+    "The assistant is offline. This summary uses the sample project. Open Tasks to review outstanding approvals.",
   ].join("\n");
 
   return NextResponse.json({

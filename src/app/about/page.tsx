@@ -1,39 +1,51 @@
 import Link from "next/link";
-import { SiteFrame, Intro, Reading } from "@/components/CustomerSite";
+import { SiteFrame, Intro } from "@/components/CustomerSite";
 export const metadata = {
-  title: "About Seofonic",
+  title: "About Seofonic | How we evaluate SEO work",
   description:
-    "Why we’re building practical SEO tools for businesses and agencies.",
+    "Learn what Seofonic checks on a public page, how it handles uncertain information and which decisions stay with your team.",
 };
 export default function About() {
   return (
     <SiteFrame>
-      <Intro tag="About Seofonic" title="SEO for the people behind the website">
-        Seofonic is an independent project for business owners, marketing teams
-        and agencies who want to know which page to improve next.
+      <Intro tag="About Seofonic" title="Why we start with a customer question">
+        A business owner wants to know why a service page gets visits but few
+        enquiries. A writer wants to know which details are missing. Both need a
+        reason to change the page before they spend time rewriting it.
       </Intro>
-      <div className="copy">
-        <h2>Why we started with a page</h2>
+      <article className="copy bottom">
+        <h2>What we look for</h2>
         <p>
-          A long report can leave a small team with an awkward question. What
-          should we change on Monday morning?
+          Seofonic helps small businesses and the teams that work with them
+          connect a search to a decision. If a visitor needs a delivery date, a
+          paragraph about great customer care won’t help. The useful change
+          might be a single sentence about order deadlines.
         </p>
+        <h2>Where the evidence comes from</h2>
         <p>
-          Our first tool checks one public page and pairs each finding with a
-          suggested fix. You decide what matters to your customers and what to
-          publish.
+          The public audit checks what a page returns when we request it. A
+          missing title is observable. A claim that the title cost you a sale is
+          a hypothesis. We keep those two kinds of information separate and show
+          which checks we couldn’t complete.
         </p>
-        <h2>What we’re building next</h2>
+        <h2>Who approves a change?</h2>
         <p>
-          We’re connecting search research, writing and reporting so you can
-          follow a question from the first customer enquiry to the finished
-          page. The demo shows how that work fits together.
+          The person responsible for the business should confirm its services,
+          prices and claims. The trial lets you practise reviewing sample drafts
+          and tasks. It has no permission to publish to your website. Authorised
+          WordPress publishing and private Search Console reporting are planned.
         </p>
-        <Link className="line" href="/products">
-          Explore our products
+        <h2>What counts as a result</h2>
+        <p>
+          A shop might measure orders for a specific service. An agency might
+          report enquiries that meet the client’s brief. Search clicks and AI
+          mentions help explain where customers find you, but neither guarantees
+          business or a particular ranking.
+        </p>
+        <Link className="line" href="/resources">
+          Plan your first month
         </Link>
-      </div>
-      <Reading />
+      </article>
     </SiteFrame>
   );
 }

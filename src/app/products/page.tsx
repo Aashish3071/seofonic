@@ -13,12 +13,12 @@ export default function Products() {
     <SiteFrame>
       <section className="wrap tourHead">
         <h1>
-          Why did they choose <em>someone else?</em>
+          Which page needs <em>your attention?</em>
         </h1>
         <p className="lead">
-          A customer searches for a service you offer. Another asks AI for a
-          recommendation. Both end up with a competitor. Where did you lose
-          them?
+          Choose a problem below, then follow Reed Cycles, a fictional repair
+          shop, through seven examples. Switch between the options to see how
+          each decision changes.
         </p>
       </section>
       <Solutions />
@@ -43,9 +43,9 @@ export default function Products() {
         <div className="wrap space">
           <h2>Try the tools together</h2>
           <p className="lead">
-            The website check runs on public pages. The shared workspace uses
-            sample data and may reset. Keep private client details out of the
-            demo.
+            In the sample project, pick a search topic, review the draft that
+            targets it and inspect the approval queue. Leave private customer
+            details out of this shared workspace.
           </p>
           <div className="walkLinks">
             <Link href="/app" className="action">

@@ -156,11 +156,36 @@ export function LandingAuditHero() {
             </div>
           </div>
 
+          <details className="mt-4 text-sm">
+            <summary className="cursor-pointer font-medium">
+              Review the evidence · {report.knownChecksCount} scored,{" "}
+              {report.unknownChecksCount} unavailable
+            </summary>
+            <p className="mt-2">
+              Unavailable checks carry no weight in the score.
+            </p>
+            <ul className="mt-3 space-y-2">
+              {report.checks.map((check) => (
+                <li key={check.id} className="break-words">
+                  <strong>
+                    {check.label} ·{" "}
+                    {check.status === "unknown"
+                      ? "Unavailable"
+                      : check.status === "pass"
+                        ? "Passed"
+                        : "Needs review"}
+                  </strong>
+                  <p>{check.evidence}</p>
+                </li>
+              ))}
+            </ul>
+          </details>
           <div className="mt-4 space-y-2">
             {report.issues.length === 0 ? (
               <div className="flex items-center gap-2 text-xs font-medium text-emerald-700">
                 <CheckCircle2 className="h-4 w-4" />
-                All {report.knownChecksCount} available checks passed.
+                No recommendations from the {report.knownChecksCount} checks we
+                could run.
               </div>
             ) : (
               report.issues.map((issue) => (

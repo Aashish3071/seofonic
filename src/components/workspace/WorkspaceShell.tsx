@@ -215,15 +215,16 @@ export function WorkspaceShell({
     audit:
       "Check one public page. Its report stays in this tab until you reload. The rest of the project uses sample data.",
     keywords:
-      "Enter a search phrase. Leave estimates blank if you don’t have them.",
+      "Enter a phrase and optional search estimates. When data is missing, the score uses default values and shows lower confidence.",
     competitors:
-      "Compare other businesses with publishers covering the same topics.",
+      "These sample domains illustrate topic overlap. No live competitor search runs here.",
     content:
       "Edit a draft, review the feedback and try approving it. Nothing goes live.",
     calendar: "See which articles have a date and which still need one.",
     tasks:
       "Review the reason for a proposed edit. Approvals here only change the demo.",
-    analytics: "Compare searches and landing pages in the sample report.",
+    analytics:
+      "These figures illustrate how to compare queries and landing pages. Your Search Console account is not connected.",
     integrations:
       "Explore sample connections. These switches do not link real accounts.",
     settings: "Preview how a team could review changes before publication.",
@@ -255,7 +256,7 @@ export function WorkspaceShell({
           <span>
             {activeTab === "answers" ? "AI search" : state.organizationName}
           </span>
-          <Link href="/resources">SEO guides</Link>
+          <Link href="/resources">30-day plan</Link>
         </header>
         <main>
           <div className="notice">

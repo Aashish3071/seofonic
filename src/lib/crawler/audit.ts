@@ -124,7 +124,7 @@ export function analyzeHtmlForAudit(params: {
     },
     {
       id: "chk-title",
-      label: "Title tag present (30–65 chars)",
+      label: "Page title length (25–68 characters)",
       category: "metadata",
       status: title.length >= 25 && title.length <= 68 ? "pass" : "fail",
       weight: 14,
@@ -132,7 +132,7 @@ export function analyzeHtmlForAudit(params: {
     },
     {
       id: "chk-meta-desc",
-      label: "Meta description present (70–160 chars)",
+      label: "Description length (60–165 characters)",
       category: "metadata",
       status: metaDescription.length >= 60 && metaDescription.length <= 165 ? "pass" : "fail",
       weight: 12,
@@ -223,7 +223,7 @@ export function analyzeHtmlForAudit(params: {
       category: "metadata",
       severity: "high",
       evidence: title ? `"${title}" (${title.length} chars)` : "Empty <title>",
-      fix: "Write a unique, intent-aligned title between 45–60 characters with primary keyword.",
+      fix: "Name the service or topic in a distinct page title. This check accepts 25–68 characters.",
       effort: "low",
       status: "open",
     });
@@ -238,7 +238,7 @@ export function analyzeHtmlForAudit(params: {
       category: "metadata",
       severity: "medium",
       evidence: metaDescription ? `${metaDescription.length} chars` : "No meta description tag",
-      fix: "Add a compelling 135–155 character meta description summarizing value proposition and CTA.",
+      fix: "Summarize what visitors can do on this page in 60–165 characters.",
       effort: "low",
       status: "open",
     });
@@ -277,7 +277,7 @@ export function analyzeHtmlForAudit(params: {
       category: "structure",
       severity: "medium",
       evidence: `${imagesMissingAlt} of ${imagesTotal} <img> elements lack descriptive alt text`,
-      fix: "Add concise, descriptive alt text to all informational images for accessibility and image search.",
+      fix: "Describe the meaning of informative images. Leave alt text empty for decorative images.",
       effort: "low",
       status: "open",
     });
@@ -290,7 +290,7 @@ export function analyzeHtmlForAudit(params: {
       category: "metadata",
       severity: "low",
       evidence: "0 <script type=\"application/ld+json\"> blocks detected",
-      fix: "Add Organization, WebSite, or Article JSON-LD schema eligible for rich results.",
+      fix: "Add JSON-LD that matches the visible content, such as Article on a blog post.",
       effort: "medium",
       status: "open",
     });
