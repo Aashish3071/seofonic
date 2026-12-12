@@ -1,5 +1,6 @@
 "use client";
 
+import { Dashboard } from "./Dashboard";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -34,8 +35,8 @@ import type { WorkspaceState } from "@/lib/types";
 const NAV_ITEMS = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "agent", label: "SEO assistant", icon: Bot },
-  { id: "audit", label: "Website health", icon: Search },
-  { id: "keywords", label: "Search topics", icon: Globe },
+  { id: "audit", label: "Website check", icon: Search },
+  { id: "keywords", label: "Keywords", icon: Globe },
   { id: "competitors", label: "Competitors", icon: Users },
   { id: "content", label: "Content", icon: FileText },
   { id: "calendar", label: "Calendar", icon: Calendar },
@@ -58,6 +59,20 @@ export function WorkspaceShell({
   const [activeTab, setActiveTab] = useState<NavId>(
     NAV_ITEMS.find((item) => item.id === view)?.id ?? "overview",
   );
+  function navigate(tab: NavId) {
+    if (tab === activeTab) return;
+    window.history.pushState(null, "", "/app?view=" + tab);
+    setActiveTab(tab);
+    window.scrollTo(0, 0);
+  }
+  useEffect(() => {
+    function restore() {
+      const tab = new URLSearchParams(location.search).get("view");
+      setActiveTab(NAV_ITEMS.find((item) => item.id === tab)?.id ?? "overview");
+    }
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -79,9 +94,11 @@ export function WorkspaceShell({
       if (!res.ok) {
         setToast(data.error ?? "Update failed");
       } else {
-        setState(data);
+        setState((prev) => ({ ...data, latestAudit: prev.latestAudit }));
         setToast("Workspace updated");
       }
+    } catch {
+      setToast("Could not reach the workspace. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -93,16 +110,22 @@ export function WorkspaceShell({
       const res = await fetch("/api/audit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url, saveToWorkspace: true }),
+        body: JSON.stringify({
+          url: /^https?:\/\//i.test(url.trim())
+            ? url.trim()
+            : "https://" + url.trim(),
+          saveToWorkspace: false,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
         setToast(data.error ?? "Audit failed");
       } else {
-        const refreshed = await fetch("/api/workspace").then((r) => r.json());
-        setState(refreshed);
+        setState((prev) => ({ ...prev, latestAudit: data.report }));
         setToast(`Audit complete: ${data.report.healthScore}/100`);
       }
+    } catch {
+      setToast("Could not reach the workspace. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -130,6 +153,8 @@ export function WorkspaceShell({
           `Scored "${data.keyword.keyword}" (${data.keyword.opportunityScore}/100)`,
         );
       }
+    } catch {
+      setToast("Could not reach the workspace. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -148,8 +173,10 @@ export function WorkspaceShell({
         setToast(data.error ?? "QA check failed");
       } else {
         setState((prev) => ({ ...prev, articles: data.articles }));
-        setToast(`QA evaluated: ${data.qa.weightedScore}/100`);
+        setToast(`Draft score: ${data.qa.weightedScore}/100`);
       }
+    } catch {
+      setToast("Could not reach the workspace. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -164,80 +191,101 @@ export function WorkspaceShell({
     onRerunQa: handleRerunQa,
   };
 
+  const current = NAV_ITEMS.find((item) => item.id === activeTab)!;
+  const descriptions: Record<NavId, string> = {
+    overview:
+      "Choose a page to improve or review a change that needs your approval.",
+    agent: "Ask about a finding or a topic in the sample project.",
+    audit:
+      "Check one public page. Its report stays in this tab until you reload. The rest of the project uses sample data.",
+    keywords:
+      "Enter a search phrase. Leave estimates blank if you don’t have them.",
+    competitors:
+      "Compare other businesses with publishers covering the same topics.",
+    content:
+      "Edit a draft, review the feedback and try approving it. Nothing goes live.",
+    calendar: "See which articles have a date and which still need one.",
+    tasks:
+      "Review the reason for a proposed edit. Approvals here only change the demo.",
+    analytics: "Compare searches and landing pages in the sample report.",
+    integrations:
+      "Explore sample connections. These switches do not link real accounts.",
+    settings: "Preview how a team could review changes before publication.",
+  };
   return (
-    <div className="min-h-screen bg-[#FAFAFA] flex flex-col lg:flex-row">
-      {/* Sidebar */}
-      <aside className="w-full border-b border-[#E4E4E7] bg-white lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r">
-        <div className="flex h-16 items-center justify-between border-b border-[#E4E4E7] px-5">
-          <Link href="/">
-            <BrandLogo size="sm" />
-          </Link>
-          <span className="rounded bg-[#F4F4F5] px-2 py-0.5 font-mono text-[10px] font-medium uppercase text-[#52525B]">
-            Shared demo
-          </span>
-        </div>
-
-        <nav className="flex gap-1 overflow-x-auto p-3 lg:flex-col">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveTab(item.id)}
-                className={`flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition cursor-pointer ${
-                  active
-                    ? "bg-[#bb3921] text-white"
-                    : "text-[#52525B] hover:bg-[#F4F4F5] hover:text-[#09090B]"
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-                {item.label}
-              </button>
-            );
-          })}
+    <div className="desk">
+      <aside>
+        <Link className="deskBrand" href="/">
+          <BrandLogo />
+        </Link>
+        <nav aria-label="Workspace">
+          {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              aria-current={id === activeTab ? "page" : undefined}
+              onClick={() => navigate(id)}
+            >
+              <Icon size={18} strokeWidth={1.7} />
+              {label}
+            </button>
+          ))}
         </nav>
+        <Link href="/products" className="backLink">
+          All products
+        </Link>
       </aside>
-
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="flex h-16 items-center justify-between border-b border-[#E4E4E7] bg-white px-6">
-          <div>
-            <h1 className="text-base font-semibold text-[#09090B] capitalize">
-              {NAV_ITEMS.find((n) => n.id === activeTab)?.label}
-            </h1>
-            <p className="font-mono text-xs text-[#71717A]">
-              {state.organizationName} • {state.websiteDomain}
-            </p>
+      <div className="work">
+        <header>
+          <span>{state.organizationName}</span>
+          <Link href="/resources">SEO guides</Link>
+        </header>
+        <main>
+          <div className="notice">
+            Shared demo · Use sample data only. Changes may reset.
+          </div>
+          <select
+            aria-label="Workspace section"
+            value={activeTab}
+            onChange={(e) => navigate(e.target.value as NavId)}
+          >
+            {NAV_ITEMS.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+          <div className="workTitle">
+            <div>
+              <h1>{current.label}</h1>
+              <p>{descriptions[activeTab]}</p>
+            </div>
+            {activeTab === "overview" && (
+              <button onClick={() => navigate("audit")}>Check a page</button>
+            )}
           </div>
           {toast && (
-            <div className="rounded-lg border border-[#E4E4E7] bg-[#09090B] px-3 py-1.5 text-xs font-medium text-white">
+            <div className="feedback" role="status">
               {toast}
             </div>
           )}
-        </header>
-
-        <main className="flex-1 p-6 max-w-6xl w-full">
-          <p className="mb-5 text-sm text-stone-700">
-            This shared demo may reset. Use sample data only.{" "}
-            <Link href="/products" className="underline">
-              Back to products
-            </Link>
-          </p>
-          {activeTab === "overview" && <OverviewModule {...moduleProps} />}
-          {activeTab === "agent" && <AgentModule state={state} />}
-          {activeTab === "audit" && <AuditModule {...moduleProps} />}
-          {activeTab === "keywords" && <KeywordsModule {...moduleProps} />}
-          {activeTab === "competitors" && <CompetitorsModule state={state} />}
-          {activeTab === "content" && <ContentModule {...moduleProps} />}
-          {activeTab === "calendar" && <CalendarModule state={state} />}
-          {activeTab === "tasks" && <TasksModule {...moduleProps} />}
-          {activeTab === "analytics" && <AnalyticsModule state={state} />}
-          {activeTab === "integrations" && (
-            <IntegrationsModule {...moduleProps} />
+          {activeTab === "overview" && (
+            <Dashboard state={state} open={navigate} />
           )}
-          {activeTab === "settings" && <SettingsModule {...moduleProps} />}
+          <div className="modules">
+            {activeTab === "overview" && <OverviewModule {...moduleProps} />}
+            {activeTab === "agent" && <AgentModule state={state} />}
+            {activeTab === "audit" && <AuditModule {...moduleProps} />}
+            {activeTab === "keywords" && <KeywordsModule {...moduleProps} />}
+            {activeTab === "competitors" && <CompetitorsModule state={state} />}
+            {activeTab === "content" && <ContentModule {...moduleProps} />}
+            {activeTab === "calendar" && <CalendarModule state={state} />}
+            {activeTab === "tasks" && <TasksModule {...moduleProps} />}
+            {activeTab === "analytics" && <AnalyticsModule state={state} />}
+            {activeTab === "integrations" && (
+              <IntegrationsModule {...moduleProps} />
+            )}
+            {activeTab === "settings" && <SettingsModule {...moduleProps} />}
+          </div>
         </main>
       </div>
     </div>

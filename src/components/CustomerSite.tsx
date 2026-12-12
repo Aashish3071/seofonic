@@ -9,6 +9,7 @@ const links = [
   ["For agencies", "agencies"],
   ["Blog", "blog"],
   ["About us", "about"],
+  ["Workspace", "app"],
 ];
 function Nav() {
   return (

@@ -99,23 +99,23 @@ export function LandingAuditHero() {
       {report && (
         <div
           aria-live="polite"
-          className="mt-6 rounded-2xl border border-indigo-100 bg-white p-5 text-left shadow-xl"
+          className="mt-6 rounded-2xl border border-stone-200 bg-white p-5 text-left shadow-sm"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-violet-600">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#ac361f]">
                 Your website check
               </p>
-              <p className="mt-0.5 font-mono text-xs text-slate-700 break-all">
+              <p className="mt-0.5 text-xs text-slate-700 break-all">
                 {report.url}
               </p>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4">
               <div className="text-right">
                 <span className="block text-[11px] text-slate-500">
                   Health Score
                 </span>
-                <span className="font-mono text-xl font-bold tabular-nums text-slate-900">
+                <span className="text-xl font-bold tabular-nums text-slate-900">
                   {report.healthScore}/100
                 </span>
               </div>
@@ -129,28 +129,28 @@ export function LandingAuditHero() {
           </div>
 
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 text-xs">
-            <div className="rounded-xl bg-indigo-50/50 p-3">
+            <div className="rounded-xl bg-stone-50 p-3">
               <span className="text-slate-500">Words</span>
-              <p className="mt-0.5 font-mono font-semibold tabular-nums text-slate-900">
+              <p className="mt-0.5 font-semibold tabular-nums text-slate-900">
                 {report.pageSummary.wordCount}
               </p>
             </div>
-            <div className="rounded-xl bg-violet-50/50 p-3">
-              <span className="text-slate-500">Page headings</span>
-              <p className="mt-0.5 font-mono font-semibold tabular-nums text-slate-900">
+            <div className="rounded-xl bg-stone-50 p-3">
+              <span className="text-slate-500">Main / subheadings</span>
+              <p className="mt-0.5 font-semibold tabular-nums text-slate-900">
                 {report.pageSummary.h1Count} / {report.pageSummary.h2Count}
               </p>
             </div>
-            <div className="rounded-xl bg-cyan-50/50 p-3">
+            <div className="rounded-xl bg-stone-50 p-3">
               <span className="text-slate-500">Missing image descriptions</span>
-              <p className="mt-0.5 font-mono font-semibold tabular-nums text-slate-900">
+              <p className="mt-0.5 font-semibold tabular-nums text-slate-900">
                 {report.pageSummary.imagesMissingAlt}/
                 {report.pageSummary.imagesTotal}
               </p>
             </div>
-            <div className="rounded-xl bg-emerald-50/50 p-3">
+            <div className="rounded-xl bg-stone-50 p-3">
               <span className="text-slate-500">Response time</span>
-              <p className="mt-0.5 font-mono font-semibold tabular-nums text-slate-900">
+              <p className="mt-0.5 font-semibold tabular-nums text-slate-900">
                 {report.pageSummary.loadTimeMs}ms
               </p>
             </div>
@@ -163,7 +163,7 @@ export function LandingAuditHero() {
                 All {report.knownChecksCount} available checks passed.
               </div>
             ) : (
-              report.issues.slice(0, 3).map((issue) => (
+              report.issues.map((issue) => (
                 <div
                   key={issue.id}
                   className="flex items-start gap-2.5 rounded-xl border border-amber-200/70 bg-amber-50/50 p-3 text-xs"

@@ -1,3 +1,8 @@
+import "./workspace.css";
+export const metadata = {
+  title: "Demo workspace | Seofonic",
+  robots: { index: false },
+};
 import { WorkspaceShell } from "@/components/workspace/WorkspaceShell";
 import { getWorkspaceState } from "@/lib/store/workspace";
 

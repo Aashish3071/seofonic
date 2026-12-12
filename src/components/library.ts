@@ -20,7 +20,7 @@ export const products = [
     title: "Which searches deserve a page?",
     example:
       "“How to bake sourdough” and “sourdough delivery near me” both mention bread. One reader needs a recipe. The other wants to place an order.",
-    tip: "Add a phrase in Search topics. Review the likely reason for the search and how closely it fits what you sell. Treat a score based on limited data as a starting point.",
+    tip: "Add a phrase in Keywords. Review the likely reason for the search and how closely it fits what you sell. Treat a score based on limited data as a starting point.",
     tab: "keywords",
   },
   {
