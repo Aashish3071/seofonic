@@ -6,9 +6,10 @@ export const products = [
       "Find missing page titles, confusing headings and images without descriptions.",
     status: "Free audit",
     title: "What’s missing from your page?",
+    caseTitle: "A wedding cake enquiry starts with the search result",
     example:
-      "A bakery’s wedding cake page might have a title that just says “Home”. A title like “Custom wedding cakes in Bristol | Olive Bakery” tells couples what the page offers before they click.",
-    tip: "Check the page where you want someone to book or buy. Review each suggestion against what you see on the page, then check again after you publish your changes.",
+      "A bakery labels its wedding cake page “Home”. A couple searching in Bristol has no way to tell whether the bakery serves their area.",
+    tip: "Try “Custom wedding cakes in Bristol | Olive Bakery” if the location is accurate. Publish the edit in your site editor, then check the same address again.",
     tab: "audit",
   },
   {
@@ -18,9 +19,10 @@ export const products = [
       "Compare the words customers use and decide which searches fit your business.",
     status: "7-day trial",
     title: "Which searches deserve a page?",
+    caseTitle: "One topic, two destinations",
     example:
-      "“How to bake sourdough” and “sourdough delivery near me” both mention bread. One reader needs a recipe. The other wants to place an order.",
-    tip: "Add a phrase in Keywords. Review the likely reason for the search and how closely it fits what you sell. Treat a score based on limited data as a starting point.",
+      "“How to bake sourdough” belongs in a recipe. “Order sourdough for delivery” belongs on a page with a delivery area, order deadline and checkout.",
+    tip: "Check whether either page already exists before adding a new one. In the trial, enter your own estimates in Keywords. The tool does not fetch live search volumes.",
     tab: "keywords",
   },
   {
@@ -30,9 +32,10 @@ export const products = [
       "Check a draft for unanswered questions and claims that need a source.",
     status: "7-day trial",
     title: "Would a customer have enough information to decide?",
+    caseTitle: "Check the promise behind a delivery offer",
     example:
       "A catering page promises “flexible delivery”. A customer organising lunch for 30 needs a delivery area, an order deadline and a minimum spend.",
-    tip: "Open an example article in Content and read the review alongside the draft. Flag claims that need confirmation from someone who knows the service before publishing.",
+    tip: "Ask the kitchen to verify each detail against the current order policy. Add the conditions beside the menu and repeat the review before signing off.",
     tab: "content",
   },
   {
@@ -41,9 +44,10 @@ export const products = [
     summary: "See who else appears for a topic and what their pages cover.",
     status: "7-day trial",
     title: "Who else answers the same question?",
+    caseTitle: "Turn a gap into a first-hand answer",
     example:
-      "For “wedding cake prices”, a local bakery may compete with a national wedding directory in search results. Only one of them can take the order, but both can explain the cost.",
-    tip: "Look at the example competitors. Separate businesses that sell a similar service from publishers that cover the subject. Choose a question you can answer with first-hand experience.",
+      "A travel publisher can describe the neighbourhood. Only the hotel can confirm which rooms fit a travel cot without blocking the doorway.",
+    tip: "Ask housekeeping to check the layout. Add a photo and explain how to request the cot. Monitor pre-booking questions about room size after the change.",
     tab: "competitors",
   },
   {
@@ -53,9 +57,10 @@ export const products = [
       "See which searches lead to visits and where people pass over a listing.",
     status: "7-day trial",
     title: "Which pages earn a click?",
+    caseTitle: "A search for prices lands on a gallery",
     example:
-      "If a delivery page appears often for “birthday cake prices” but gets few clicks, read the title and the page together. Can a shopper actually find a price there?",
-    tip: "Use the sample report to compare how often a result appeared with how often someone clicked. Check the search phrase and the page before deciding what to change.",
+      "A cake designer sees impressions for “birthday cake prices” but few visits to the gallery. The page shows beautiful work without listing a single price.",
+    tip: "Check whether an existing order page answers the question. If it does, link to it beside the photographs. Compare quote requests as well as clicks.",
     tab: "analytics",
   },
   {
@@ -64,9 +69,10 @@ export const products = [
     summary: "Turn a website review into a short list of jobs for your team.",
     status: "7-day trial",
     title: "What should you work on first?",
+    caseTitle: "When a new article should wait",
     example:
-      "If your most popular service page can’t appear in search, investigate that before spending the afternoon rewriting older blog posts.",
-    tip: "Open Tasks and choose one change that affects a key page. Write down who will make the change and how you’ll confirm it worked.",
+      "Suppose your busiest service page disappears from search after a redesign. Find out whether the page moved or its indexing settings changed before commissioning another article.",
+    tip: "Ask the site administrator to confirm the intended address. Once the page is accessible, check the published version and watch for impressions returning.",
     tab: "tasks",
   },
   {
@@ -77,9 +83,10 @@ export const products = [
     title: "Does the AI answer mention your business?",
     summary:
       "Check a pasted answer or build a set of discovery questions. The monitoring pilot separates brand mentions from website citations.",
+    caseTitle: "A fair test starts with the question",
     example:
-      "A hotel appears in an answer about family stays, but the source is a travel directory. Check whether your own room page gives the same details about beds, occupancy and breakfast.",
-    tip: "Ask a question your customers use. Copy the answer with its full source URLs into AI SEO. Compare the cited pages with your own, update any missing facts and repeat the question later. Results reflect only the answer you paste.",
+      "For a payroll provider, “Which payroll tools support hourly staff?” tests discovery. Asking whether a named provider supports hourly staff tests a different thing because the prompt supplies its name.",
+    tip: "Keep wording and model consistent across runs. Export the original answers before making edits. The monitor keeps up to ten scans in this browser. Live searches require an operator code and provider access.",
   },
 ];
 export const audiences = [
@@ -89,7 +96,7 @@ export const audiences = [
     summary: "Help local customers find a service and make an enquiry.",
     title: "Start with the service you sell most",
     example:
-      "A repair shop gets calls every day asking whether it fixes electric bikes. The website only lists “bike repairs”. That recurring question is a good first edit.",
+      "An independent workshop keeps getting calls about electric bikes. The owner can handle some repairs, but “all electric bike repairs” would bring in work the shop cannot do.",
     tip: "Check the service page, name the repairs you offer and add the details someone needs to book. Ask a new customer what they searched for when they found you.",
     tool: 0,
   },
@@ -100,8 +107,8 @@ export const audiences = [
       "Show clients what you found, why it matters and what you recommend.",
     title: "Give clients a clear reason for each change",
     example:
-      "A hotel wants more direct bookings. Its family room page has the same title as every other room. Show the client the current title alongside one that names the room, location and guest capacity.",
-    tip: "Run the free check on a public client page. Pick one finding and explain the customer problem it creates. Agree on a change, record the date and review bookings with the client. Separate client workspaces and agency reports are planned.",
+      "The family room and double room pages both say “Accommodation”. The account manager can show the client the two titles side by side and explain why a family might miss the right room.",
+    tip: "Use public URLs for the audit and fictional project data in the shared trial. Private client workspaces and separate reports are planned for Agency.",
     tool: 0,
   },
   {
@@ -121,7 +128,7 @@ export const audiences = [
     summary: "Decide which existing pages merit a closer look.",
     title: "Choose a page worth revisiting",
     example:
-      "A category page appears for dozens of queries about a single product. Check whether the product page gives a more useful answer and whether visitors can reach it easily.",
+      "A collection page attracts shoppers looking for one precise size. Some land on the collection, others on the individual item. Before merging either page, check what each group needs.",
     tip: "Explore search terms alongside their landing pages in the sample report. Check your own data for the same pattern and review the results again after making a change.",
     tool: 4,
   },
@@ -138,11 +145,11 @@ export const guides = [
       ],
       [
         "Put the decision first",
-        "Take a page titled “Our services | Reed & Co”. If it sells a single service, try “Same-day bicycle repairs in Leeds | Reed & Co”. Keep “same-day” only if the shop can deliver on it. If the page covers everything from repairs to rentals, choose a broader title or link to a dedicated repairs page.",
+        "Take a page titled “Our services | Reed & Co”. If it sells a single service, try “Linen curtain alterations in Bath | Reed & Co”. If the business also sells fabric and offers fittings, keep those on the broader services page and link to the alterations page.",
       ],
       [
         "Check the promise",
-        "Read the first paragraph on the page. A visitor expecting a same-day repair should find the cut-off time, any restrictions and how to book. If those details are missing, improve the page before changing its title. Run a fresh website check once the edit is live.",
+        "Read the first paragraph on the page. A customer with curtains to alter needs to know where to bring them, how measurements work and when to expect a quote. If those details are missing, improve the page before changing its title. Run a fresh website check once the edit is live.",
       ],
     ],
     tool: 0,
@@ -187,5 +194,30 @@ export const guides = [
       ],
     ],
     tool: 2,
+  },
+  {
+    slug: "blog/ai-citations",
+    name: "Who gets the click when AI names your brand?",
+    summary:
+      "Trace an answer back to its source and decide whether the information needs correcting.",
+    tool: 6,
+    sections: [
+      [
+        "Save the wording that produced the answer",
+        "Imagine a parent asking which local swimming schools take beginners aged four. An answer names your school but links to a community directory. Keep the exact question, the answer, the date and the source link together. A screenshot of the brand name alone loses the evidence you need.",
+      ],
+      [
+        "Read the passage the source actually supports",
+        "The directory may confirm that you teach children without confirming the minimum age. Check the current enrolment rules with the instructor. If the directory is out of date, ask its editor for a correction and provide a public link to the policy.",
+      ],
+      [
+        "Make the answer easy to verify",
+        "Put the age range, swimming ability and parent attendance rules next to the class times. State which term the rules apply to. A parent should be able to decide whether to book without reading a separate policy document.",
+      ],
+      [
+        "Repeat the check and keep the exceptions",
+        "Run the original question again and save the new answer. Did it name the school, give the right age and link to the correct class? Record those three outcomes separately. A link to your own page can still accompany a wrong answer, and one changed response cannot establish a trend.",
+      ],
+    ],
   },
 ];

@@ -47,13 +47,7 @@ const copy: Record<ToolKey, string[]> = {
   ],
 };
 
-export function Walkthrough({
-  item,
-  detail = false,
-}: {
-  item: (typeof products)[number];
-  detail?: boolean;
-}) {
+export function Walkthrough({ item }: { item: (typeof products)[number] }) {
   const tool = item.tab as ToolKey;
   const [title, body, business, agency] = copy[tool];
   return (
@@ -70,29 +64,19 @@ export function Walkthrough({
           <dt>For agencies</dt>
           <dd>{agency}</dd>
         </dl>
-        {detail && tool !== "audit" && (
-          <p className="note">
-            This shared demo may reset. Use sample information only.
-          </p>
-        )}
         <div className="walkLinks">
           <Link
             className="action"
             href={
-              tool === "audit"
-                ? detail
-                  ? "#check"
-                  : "/website-health#check"
-                : "/app?view=" + tool
+              tool === "audit" ? "/website-health#check" : "/app?view=" + tool
             }
           >
             {tool === "audit" ? "Free website audit" : "Try for 7 days"}
           </Link>
-          {!detail && (
-            <Link className="line" href={"/" + item.slug}>
-              How it works
-            </Link>
-          )}
+
+          <Link className="line" href={"/" + item.slug}>
+            How it works
+          </Link>
         </div>
       </div>
       <Tour tool={tool} />

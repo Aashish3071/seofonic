@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Bike, Search } from "lucide-react";
+import { Printer, Search } from "lucide-react";
 
 export function SearchExample() {
   const [after, setAfter] = useState(true);
@@ -22,29 +22,31 @@ export function SearchExample() {
         </span>
       </figcaption>
       <div className="query">
-        <Search size={19} aria-hidden /> bike repairs in Leeds
+        <Search size={19} aria-hidden /> wedding invitations in Bath
       </div>
       <div className="shop">
-        <Bike size={36} aria-hidden />
+        <Printer size={36} aria-hidden />
         <div>
-          Reed Cycles<small>reedcycles.example / repairs</small>
+          Abbey Print<small>abbeyprint.example / weddings</small>
         </div>
       </div>
       <div aria-live="polite" aria-atomic="true">
         <div className="listing">
           <strong>
-            {after ? "Same-day bike repairs in Leeds" : "Our services"}
+            {after
+              ? "Same-day wedding invitations in Bath"
+              : "Abbey Print | Welcome"}
           </strong>
           <p>
             {after
-              ? "Bring your bike in before noon for same-day puncture repairs and brake adjustments. Find us on Park Row."
-              : "Welcome to Reed Cycles. Explore our range of services and contact our friendly team for more information."}
+              ? "Compare paper samples at our Bath shop. Order from 25 invitations and approve a digital proof before we print."
+              : "We opened our first print shop in 1998. Read about our history and meet the people behind the business."}
           </p>
         </div>
         <p className="editNote">
           {after
-            ? "Riders can see what’s available, where to go and when to arrive."
-            : "A rider still has to click to find out if this shop offers repairs."}
+            ? "Couples can check the minimum order and see how to review the design."
+            : "The listing leaves couples guessing whether the shop prints invitations."}
         </p>
       </div>
     </figure>

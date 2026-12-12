@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BrandLogo } from "./BrandLogo";
 import { Menu } from "lucide-react";
-import { products, audiences, guides } from "./library";
+import { products, audiences } from "./library";
 
 const links = [
   ["Products", "products"],
@@ -72,13 +72,15 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
           </div>
           <div>
             <strong>Seofonic</strong>
-            {links.slice(1).map(([name, path]) => (
-              <Link key={path} href={"/" + path}>
-                {name}
-              </Link>
-            ))}
+            {links
+              .filter(([, path]) => ["pricing", "blog", "app"].includes(path))
+              .map(([name, path]) => (
+                <Link key={path} href={"/" + path}>
+                  {name}
+                </Link>
+              ))}
             <Link href="/about">About us</Link>
-            <Link href="/resources">SEO guides</Link>
+            <Link href="/resources">30-day SEO guide</Link>
           </div>
         </div>
       </footer>
@@ -118,18 +120,5 @@ export function IndexList({
         </Link>
       ))}
     </div>
-  );
-}
-export function Reading() {
-  return (
-    <section className="wrap space">
-      <div className="row">
-        <h2>From the blog</h2>
-        <Link className="line" href="/blog">
-          All articles
-        </Link>
-      </div>
-      <IndexList items={guides.slice(0, 2)} />
-    </section>
   );
 }

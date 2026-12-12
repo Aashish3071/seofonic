@@ -9,21 +9,21 @@ const plans = [
   [
     "Starter",
     19,
-    "For a business publishing about once a week.",
+    "For an owner reviewing one article a week.",
     "4 articles per month",
     "Monthly performance report",
   ],
   [
     "Growth",
     39,
-    "For a team publishing several times a week.",
+    "For a team updating older pages alongside new articles.",
     "12 articles per month",
     "Weekly performance report",
   ],
   [
     "Agency",
     99,
-    "For agencies managing SEO across client sites.",
+    "For an account team responsible for several clients.",
     "30 articles per month across clients",
     "Multi-client reports and team roles",
   ],
@@ -37,15 +37,14 @@ export default function Pricing() {
           Try Seofonic for <em>7 days.</em>
         </h1>
         <p className="lead">
-          Explore SEO and AI search tools with one workspace trial. No card
-          required. Your trial ends automatically.
+          Use the shared workspace without a card. The plans below show proposed
+          monthly prices and allowances. Subscriptions are not yet on sale.
         </p>
       </section>
       <div className="wrap bottom">
         <div className="plans">
           {plans.map(([name, amount, desc, articles, report]) => (
             <section key={name}>
-              <small>Planned monthly subscription</small>
               <h2>{name}</h2>
               <p>{desc}</p>
               <p>
@@ -55,7 +54,13 @@ export default function Pricing() {
                 <li>
                   {name === "Agency" ? "5 client websites" : "One website"}
                 </li>
-                <li>SEO and AI answer reviews</li>
+                <li>
+                  {name === "Starter"
+                    ? "Search Console reports and approval before publishing"
+                    : name === "Growth"
+                      ? "Competitor comparisons and content refreshes"
+                      : "Client approval queues"}
+                </li>
                 <li>{articles}</li>
                 <li>{report}</li>
               </ul>
@@ -83,25 +88,25 @@ export default function Pricing() {
           <details open>
             <summary>What happens after seven days?</summary>
             <p>
-              Workspace access ends and you won’t be charged. The prices and
-              allowances above are planned. Paid checkout hasn’t opened yet.
+              The trial ends automatically with no charge. Download any AI scan
+              evidence you want to keep before the trial expires.
             </p>
           </details>
           <details>
             <summary>What’s included in the trial?</summary>
             <p>
-              All three plans open the same shared sample workspace for seven
-              days in this browser. You can review keywords, try an AI answer
-              check and edit sample drafts. Keep private client information out
-              of the demo.
+              You can score a keyword, edit a sample article, review a pasted AI
+              answer and practise approvals. Live AI searches require an
+              operator code. The trial does not connect to a client’s site or
+              publish changes.
             </p>
           </details>
           <details>
             <summary>Can I use Seofonic for several clients?</summary>
             <p>
-              Starter and Growth cover one website each. Agency is planned for
-              five client websites. Separate client workspaces are still in
-              development.{" "}
+              Private client accounts are in development. For now, review public
+              pages with the free audit and keep client information out of the
+              shared demo.{" "}
               <Link href="/agencies">Explore an agency workflow</Link>.
             </p>
           </details>

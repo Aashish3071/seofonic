@@ -1022,3 +1022,110 @@
     border-top: 1px solid var(--rule);
   }
 }
+.publicSite {
+  .detailAction {
+    text-align: center;
+    margin-top: 18px;
+  }
+  .fieldExample {
+    background: #f5ecdf;
+    padding: clamp(20px, 3vw, 42px);
+    border-radius: 15px;
+    min-width: 0;
+  }
+  .fieldExample figcaption {
+    font-weight: 600;
+    font-size: clamp(22px, 2vw, 30px);
+    letter-spacing: -0.04em;
+    line-height: 1.18;
+    margin-bottom: 24px;
+  }
+  .fieldExample dl > div {
+    border-top: 1px solid #d8cebd;
+    padding: 15px 0;
+  }
+  .fieldExample dt {
+    margin: 0 0 4px;
+    color: #97351f;
+  }
+  .fieldExample dd {
+    line-height: 1.5;
+  }
+  .fieldExample label {
+    display: block;
+    margin: 18px 0;
+    font-weight: 550;
+  }
+  .fieldExample select,
+  .fieldExample input[type="range"] {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+  }
+  .fieldExample input {
+    accent-color: var(--accent);
+  }
+  .fieldExample select {
+    padding: 12px 8px;
+    background: white;
+    border-radius: 7px;
+    font-size: 16px;
+  }
+  .fieldExample output {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-top: 1px solid #d8cebd;
+    margin: 18px 0 12px;
+    padding-top: 16px;
+  }
+  .fieldExample strong {
+    color: var(--accent);
+    font-size: 27px;
+    font-weight: 600;
+  }
+  .nextPage {
+    padding-block: 68px;
+    max-width: 800px;
+  }
+  .nextPage h2,
+  .month h2 {
+    font-size: clamp(30px, 3vw, 43px);
+  }
+  .nextPage p,
+  .nextPage .line,
+  .month h2,
+  .month p + p,
+  .month .line {
+    margin-top: 18px;
+  }
+  .month {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 8%;
+    padding-block: 52px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .month p,
+  .nextPage p {
+    font-size: 18px;
+    line-height: 1.65;
+  }
+  @media (max-width: 900px) {
+    .month {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .fieldExample {
+      order: 1;
+    }
+    .nextPage {
+      max-width: 640px;
+    }
+    .fieldExample dl {
+      margin-top: 14px;
+    }
+  }
+}

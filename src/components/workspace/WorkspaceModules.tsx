@@ -111,7 +111,7 @@ export function OverviewModule({ state, onPatch }: ModuleProps) {
                       }}
                       className="rounded-lg bg-[#182326] px-3 py-1.5 text-xs font-medium text-white cursor-pointer"
                     >
-                      Save & Verify
+                      Confirm detail
                     </button>
                   </div>
                 ) : (
@@ -187,7 +187,7 @@ export function AgentModule({ state }: { state: WorkspaceState }) {
         <div className="flex items-center gap-2">
           <h2 className="text-sm font-semibold">Ask about this project</h2>
         </div>
-        <StatusPill label={`Mode: ${state.agentMode}`} tone="blue" />
+        <StatusPill label={`Mode · ${state.agentMode}`} tone="blue" />
       </div>
 
       <div className="flex-1 overflow-y-auto p-5 space-y-4">
@@ -237,7 +237,7 @@ export function AgentModule({ state }: { state: WorkspaceState }) {
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask the SEO Agent using your live workspace data..."
+            placeholder="Which draft needs attention first?"
             className="flex-1 rounded-lg border border-[#dfdbd3] px-3 py-2 text-sm focus:outline-none focus:border-[#ac361f]"
           />
           <button
@@ -424,7 +424,7 @@ export function KeywordsModule({ state, busy, onAddKeyword }: ModuleProps) {
           className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#ac361f] px-4 py-2 text-sm font-medium text-white hover:bg-[#872a19] cursor-pointer"
         >
           <Plus className="h-4 w-4" />
-          Score & Add
+          Score keyword
         </button>
       </form>
 
@@ -599,7 +599,7 @@ export function ContentModule({
               </h3>
               <p className="mt-1 tabular-nums text-xs text-[#62645f]">
                 /{article.slug} • {article.wordCount} words •{" "}
-                {article.sources.length} verified sources
+                {article.sources.length} attached sources
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -654,7 +654,7 @@ export function ContentModule({
           <div className="mt-4 rounded-lg border border-[#dfdbd3] bg-[#fcfaf6] p-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-[#182326]">
-                Draft review · 85/100 required
+                Draft review · 85/100 and no blocking issues required
               </span>
               <StatusPill
                 label={
@@ -908,20 +908,20 @@ export function IntegrationsModule({ state, busy, onPatch }: ModuleProps) {
               </p>
             </div>
             <StatusPill
-              label={intg.connected ? "Connected" : "Disconnected"}
+              label={intg.connected ? "Enabled in demo" : "Off in demo"}
               tone={intg.connected ? "success" : "neutral"}
             />
           </div>
           {intg.quotaDailyLimit && (
             <div className="mt-3 rounded-lg bg-[#fcfaf6] p-2.5 text-xs tabular-nums text-[#52525B]">
-              Daily Quota: {intg.quotaUsedToday} / {intg.quotaDailyLimit} ops
+              Sample daily usage · {intg.quotaUsedToday} / {intg.quotaDailyLimit} ops
             </div>
           )}
           <div className="mt-4 flex items-center justify-between">
             <span className="text-xs text-[#62645f]">
               {intg.lastSyncedAt
-                ? `Last sync: ${intg.lastSyncedAt.slice(0, 10)}`
-                : "Not synced yet"}
+                ? `Sample sync date · ${intg.lastSyncedAt.slice(0, 10)}`
+                : "No sample sync"}
             </span>
             <button
               type="button"
@@ -934,7 +934,7 @@ export function IntegrationsModule({ state, busy, onPatch }: ModuleProps) {
               }
               className="rounded-lg border border-[#dfdbd3] px-3 py-1.5 text-xs font-medium hover:bg-[#F4F4F5] cursor-pointer"
             >
-              {intg.connected ? "Disconnect" : "Connect"}
+              {intg.connected ? "Turn off" : "Enable in demo"}
             </button>
           </div>
         </div>
@@ -974,7 +974,7 @@ export function SettingsModule({ state, busy, onPatch }: ModuleProps) {
                     ? "Suggest changes for your review."
                     : mode === "supervised"
                       ? "Ask for approval before publishing."
-                      : "Pre-authorized low-risk updates only."}
+                      : "Preview pre-approved edits in the demo."}
                 </p>
               </button>
             ),
@@ -987,7 +987,7 @@ export function SettingsModule({ state, busy, onPatch }: ModuleProps) {
           <div>
             <h3 className="text-sm font-semibold">Sample plan and usage</h3>
             <p className="text-xs text-[#52525B]">
-              Current Plan:{" "}
+              Example plan ·{" "}
               <span className="font-semibold uppercase">{state.plan}</span> (
               {state.monthlyArticlesUsed}/{state.monthlyArticlesLimit} articles
               used this cycle)
