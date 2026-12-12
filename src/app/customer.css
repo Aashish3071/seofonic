@@ -333,7 +333,7 @@
   }
   .plans {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     margin: 50px auto 80px;
     border-block: 1px solid var(--rule);
   }
@@ -574,5 +574,451 @@
     .vista h1 {
       font-size: 37px;
     }
+  }
+}
+.publicSite {
+  .tourHead {
+    text-align: center;
+    padding-top: clamp(40px, 5vw, 82px);
+  }
+  .tourHead em {
+    color: var(--accent);
+  }
+  .tourHead .lead {
+    max-width: 650px;
+    margin-inline: auto;
+  }
+  .productIndex nav {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px 30px;
+    margin: 40px auto 0;
+    padding: 22px 0;
+    border-block: 1px solid var(--rule);
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .walk {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7%;
+    padding-block: clamp(60px, 6vw, 96px);
+    align-items: center;
+    border-bottom: 1px solid var(--rule);
+    scroll-margin: 14px;
+  }
+  .walk:nth-of-type(odd) .tour {
+    order: -1;
+  }
+  .walk h2 {
+    margin: 12px 0 18px;
+  }
+  .walk dl {
+    font-size: 16px;
+  }
+  .walk dt {
+    font-weight: 700;
+    margin-top: 19px;
+  }
+  .walk dd,
+  .walk > div > p {
+    color: #465255;
+  }
+  .walkLinks {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 28px;
+    font-size: 16px;
+  }
+  .tour {
+    background: #f6eee1;
+    padding: clamp(18px, 2.7vw, 44px);
+    border-radius: 16px;
+    font-size: 16px;
+    min-width: 0;
+  }
+  .walk:nth-of-type(odd) .tour {
+    background: #e7eeea;
+  }
+  .tour figcaption,
+  .tourBar,
+  .tour span,
+  .sampleRow,
+  .barItem p {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .tour figcaption {
+    margin-bottom: 22px;
+    font-size: 14px;
+    color: #585953;
+  }
+  .tour figcaption span {
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .tourBar,
+  .sample {
+    background: #fffefa;
+    padding: 20px 24px;
+  }
+  .tourBar {
+    border-radius: 11px 11px 0 0;
+    border-bottom: 1px solid var(--rule);
+    flex-wrap: wrap;
+  }
+  .tourBar div {
+    background: #f3eee6;
+    padding: 3px;
+    border-radius: 8px;
+    display: flex;
+  }
+  .tourBar button {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    border-radius: 6px;
+    padding: 7px 12px;
+  }
+  .tourBar [aria-pressed="true"] {
+    color: white;
+    background: var(--ink);
+  }
+  .sample {
+    border-radius: 0 0 11px 11px;
+    min-height: 248px;
+  }
+  .sample strong {
+    display: block;
+    font-weight: 550;
+    font-size: 22px;
+    letter-spacing: -0.04em;
+    margin: 8px 0 14px;
+  }
+  .sample small {
+    font-weight: 500;
+    color: #575d5e;
+    font-size: 14px;
+  }
+  .sampleRow {
+    border-top: 1px solid #e8e3db;
+    margin-top: 9px;
+    padding-top: 10px;
+    font-size: 15px;
+  }
+  .sampleRow span {
+    color: #216249;
+    font-weight: 550;
+  }
+  .sampleRow .missing {
+    color: var(--accent);
+  }
+  .sampleRow[data-selected="true"] {
+    font-weight: 700;
+  }
+  .sampleRow + p {
+    margin-top: 18px;
+  }
+  .sample blockquote {
+    font:
+      italic 400 clamp(24px, 2.1vw, 32px)/1.24 News,
+      serif;
+    margin: 20px 0;
+  }
+  .sample mark {
+    background: #ffe3b9;
+  }
+  .sample table {
+    width: 100%;
+    text-align: left;
+    font-size: 15px;
+  }
+  .sample td,
+  .sample th {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .sample td svg {
+    color: #276046;
+  }
+  .barItem {
+    margin-top: 13px;
+    font-size: 15px;
+  }
+  .barItem div {
+    background: #edeae4;
+    margin-top: 4px;
+  }
+  .barItem i {
+    display: block;
+    background: var(--accent);
+    height: 9px;
+  }
+  .takeaway {
+    margin-top: 22px;
+    line-height: 1.5;
+    min-height: 4.5em;
+  }
+  @media (max-width: 1060px) {
+    .mast > nav {
+      gap: 16px;
+    }
+  }
+  @media (max-width: 900px) {
+    .walk {
+      grid-template-columns: 1fr;
+      gap: 34px;
+      max-width: 640px;
+    }
+    .walk:nth-of-type(odd) .tour {
+      order: initial;
+    }
+    .productIndex nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      text-align: left;
+      gap: 12px;
+      font-size: 15px;
+    }
+    .tourHead h1 {
+      font-size: clamp(36px, 8vw, 58px);
+    }
+    .tourHead em {
+      display: inline;
+    }
+    .walkLinks {
+      gap: 16px;
+    }
+    .walkLinks .action {
+      padding: 12px 16px;
+      font-size: 15px;
+    }
+    .sample,
+    .tourBar {
+      padding: 16px;
+    }
+    .sampleRow {
+      font-size: 14px;
+    }
+    .takeaway {
+      min-height: auto;
+    }
+  }
+}
+.publicSite #check {
+  margin-top: 26px;
+  scroll-margin-top: 40px;
+}
+.publicSite .tourHead {
+  padding-top: clamp(32px, 4vw, 64px);
+}
+.publicSite .tourHead + .walk {
+  padding-top: clamp(38px, 4vw, 66px);
+}
+@media (max-width: 900px) {
+  .publicSite .walk > div:first-child {
+    display: contents;
+  }
+  .publicSite .walk {
+    gap: 16px;
+  }
+  .publicSite .walk h2 {
+    margin: 0;
+  }
+  .publicSite .walk .tour,
+  .publicSite .walk:nth-of-type(odd) .tour {
+    order: 1;
+    margin-top: 8px;
+  }
+  .publicSite .walk dl {
+    order: 2;
+  }
+  .publicSite .walk .walkLinks,
+  .publicSite .walk .note {
+    order: 3;
+    margin-top: 10px;
+  }
+}
+.publicSite {
+  .priceHeading {
+    text-align: center;
+    padding-top: 60px;
+  }
+  .priceHeading h1 {
+    margin: 15px auto;
+  }
+  .priceHeading em {
+    color: var(--accent);
+  }
+  .priceHeading p {
+    max-width: 620px;
+    margin: 20px auto;
+  }
+  .plans {
+    max-width: 980px;
+    margin-bottom: 38px;
+  }
+  .plans section {
+    padding: clamp(24px, 3vw, 46px);
+  }
+  .plans section:first-child {
+    background: #f5ecdf;
+  }
+  .auditBand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+    max-width: 980px;
+    margin: auto;
+    flex-wrap: wrap;
+  }
+  .auditBand h2 {
+    font-size: 32px;
+    margin-bottom: 8px;
+  }
+  .startTrial {
+    max-width: 570px;
+    padding: 18px 0 92px;
+    text-align: center;
+  }
+  .startTrial form {
+    border: none;
+    background: transparent;
+    margin: 26px 0;
+  }
+  .startTrial .line {
+    margin: 0 12px;
+  }
+  .solutions {
+    display: grid;
+    grid-template-columns: 4fr 5fr;
+    gap: 8%;
+    padding-block: clamp(48px, 6vw, 96px);
+    border-bottom: 1px solid var(--rule);
+    align-items: center;
+  }
+  .solutions h2 {
+    max-width: 430px;
+  }
+  .choices {
+    display: grid;
+    margin-top: 30px;
+  }
+  .choices button {
+    text-align: left;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--rule);
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 19px;
+  }
+  .choices button[aria-pressed="true"] {
+    padding-left: 18px;
+    box-shadow: inset 3px 0 var(--accent);
+    color: var(--accent);
+    background: #f7eee4;
+  }
+  .story {
+    background: #e8efe9;
+    padding: clamp(24px, 3.5vw, 56px);
+    border-radius: 15px;
+  }
+  .story h3 {
+    font-size: clamp(29px, 2.45vw, 40px);
+    margin-bottom: 16px;
+  }
+  .story h4 {
+    font-weight: 700;
+    margin: 22px 0 5px;
+  }
+  .productIndex {
+    padding-top: 55px;
+    text-align: center;
+  }
+  .productIndex nav {
+    gap: 14px 24px;
+  }
+  .tourHead h1 {
+    max-width: 1020px;
+    margin: auto;
+  }
+  .productIndex + .walk {
+    padding-top: 52px;
+  }
+  @media (max-width: 900px) {
+    .solutions {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .solutions h2 {
+      max-width: none;
+    }
+    .choices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .choices button,
+    .choices button[aria-pressed="true"] {
+      font-size: 14px;
+      padding: 9px;
+      border-radius: 5px;
+      box-shadow: none;
+    }
+    .choices button[aria-pressed="true"] {
+      background: var(--ink);
+      color: white;
+    }
+    .priceHeading em {
+      display: inline;
+    }
+    .productIndex {
+      text-align: left;
+    }
+  }
+  @media (max-width: 500px) {
+    .vista .buttons {
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .priceHeading h1 {
+      font-size: 42px;
+    }
+    .startTrial .line {
+      font-size: 15px;
+      margin: 5px 8px;
+    }
+    .walkLinks {
+      gap: 14px;
+    }
+  }
+}
+
+@media (min-width: 941px) {
+  .publicSite .plans {
+    max-width: 1180px;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .publicSite .plans section {
+    padding: 32px 8%;
+  }
+  .publicSite .auditBand {
+    max-width: 1180px;
+  }
+}
+@media (max-width: 940px) {
+  .publicSite .plans {
+    grid-template-columns: 1fr;
+    max-width: 530px;
+  }
+  .publicSite .plans section + section {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
   }
 }

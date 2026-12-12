@@ -1,3 +1,4 @@
+import { Solutions } from "@/components/Solutions";
 import { SearchExample } from "@/components/SearchExample";
 import Link from "next/link";
 import { SiteFrame, IndexList, Reading } from "@/components/CustomerSite";
@@ -10,39 +11,44 @@ export default function Home() {
       <section className="vista wrap">
         <div>
           <h1>
-            Get found by
-            <br /> the people
+            Get found in
+            <br /> search and
             <br />
-            <em>looking for you.</em>
+            <em>AI answers.</em>
           </h1>
           <p className="lead">
-            Seofonic helps businesses and agencies spot website issues and write
-            pages that answer real customer questions.
+            Customers search Google and ask AI for recommendations. See where
+            your business gets overlooked and which pages to improve first.
           </p>
           <div className="buttons">
-            <Link className="action" href="/products">
-              Explore products
+            <Link className="action" href="/app">
+              Try for 7 days
             </Link>
-            <Link className="line" href="/pricing">
-              View pricing
+            <Link className="line" href="/website-health">
+              Free website audit
             </Link>
           </div>
         </div>
         <SearchExample />
       </section>
+      <Solutions />
       <section className="wrap space">
         <div className="row">
-          <h2>What would you like to improve?</h2>
+          <h2>Tools for your next edit</h2>
           <Link className="line" href="/products">
             All products
           </Link>
         </div>
-        <IndexList items={products.slice(0, 3)} />
+        <IndexList
+          items={products.filter((p) =>
+            ["answers", "audit", "content"].includes(p.tab),
+          )}
+        />
       </section>
       <section className="wash">
         <div className="wrap split space">
           <div>
-            <h2>Try a free website check</h2>
+            <h2>Run a free website audit</h2>
             <p className="lead">
               Paste a public page link to see what’s missing and how to fix it.
             </p>
