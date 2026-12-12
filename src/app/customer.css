@@ -128,19 +128,101 @@
     margin-top: 22px;
     text-wrap: pretty;
   }
+
   .vista {
-    background:
-      linear-gradient(var(--paper) 0%, transparent 17%) bottom center / 100%
-        33.34vw no-repeat,
-      url(/alpine.webp) center bottom / 100% auto no-repeat,
-      var(--paper);
-    text-align: center;
-    padding: clamp(55px, 5vw, 90px) 0 max(245px, 19vw);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 6%;
+    padding-block: clamp(64px, 7vw, 112px);
+    border-bottom: 1px solid var(--rule);
   }
   .vista h1 {
-    font-size: clamp(58px, 6.2vw, 105px);
-    line-height: 1.02;
-    letter-spacing: -0.064em;
+    font-size: clamp(54px, 5.6vw, 80px);
+    letter-spacing: -0.06em;
+    line-height: 1.01;
+  }
+  .vista em {
+    color: var(--accent);
+  }
+  .example {
+    background: #fffefa;
+    border: 1px solid #d8d0c5;
+    border-radius: 16px;
+    box-shadow: 0 12px 36px #56370a0b;
+    padding: clamp(22px, 2.6vw, 40px);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .example figcaption,
+  .shop,
+  .query {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .example figcaption {
+    justify-content: space-between;
+    font-weight: 650;
+  }
+  .example figcaption span {
+    display: flex;
+    background: #f3eee6;
+    border-radius: 7px;
+    padding: 3px;
+  }
+  .example button {
+    font-size: 14px;
+    font-weight: 550;
+    cursor: pointer;
+    padding: 6px 14px;
+    border-radius: 5px;
+  }
+  .example button[aria-pressed="true"] {
+    background: var(--ink);
+    color: white;
+  }
+  .query {
+    border-block: 1px solid var(--rule);
+    padding: 15px 0;
+    margin: 22px 0 28px;
+    font-size: 18px;
+  }
+  .shop {
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .shop svg {
+    background: #f7e6db;
+    color: #943821;
+    border-radius: 50%;
+    padding: 6px;
+  }
+  .shop small {
+    display: block;
+    font-weight: 400;
+    color: #555;
+    font-size: 13px;
+  }
+  .listing strong {
+    font-weight: 530;
+    display: block;
+    letter-spacing: -0.03em;
+    color: #244995;
+    font-size: clamp(21px, 1.9vw, 27px);
+    line-height: 1.2;
+    margin: 15px 0 8px;
+  }
+  .listing p {
+    color: #424b4e;
+    min-height: 4.5em;
+  }
+  .editNote {
+    border-left: 3px solid var(--accent);
+    padding-left: 15px;
+    margin-top: 24px;
+    color: #783528;
+    font-weight: 500;
   }
   em {
     font-family: News, Georgia, serif;
@@ -152,11 +234,10 @@
     transform: translateY(0.06em);
   }
   .vista .lead {
-    max-width: 635px;
-    margin-inline: auto;
+    max-width: 490px;
   }
   .buttons {
-    justify-content: center;
+    justify-content: flex-start;
     margin-top: 30px;
   }
   .space {
@@ -376,7 +457,26 @@
       padding: 12px;
     }
     .vista {
-      padding-bottom: 24vw;
+      grid-template-columns: 1fr;
+      gap: 44px;
+      text-align: center;
+      padding-block: 50px;
+    }
+  }
+  @media (max-width: 980px) {
+    .vista .lead,
+    .example {
+      margin-inline: auto;
+    }
+    .example {
+      width: min(100%, 540px);
+      text-align: left;
+    }
+    .vista .buttons {
+      justify-content: center;
+    }
+    .vista h1 br:first-child {
+      display: none;
     }
   }
   @media (max-width: 740px) {
@@ -398,16 +498,21 @@
       font-size: 12px;
       padding: 9px 11px;
     }
-    .vista {
-      padding: 53px 0 208px;
-      background-size:
-        100% 260px,
-        780px auto,
-        auto;
-      background-position:
-        center bottom,
-        87% bottom,
-        center;
+    .example {
+      padding: 18px;
+      font-size: 15px;
+    }
+    .example figcaption {
+      font-size: 14px;
+      gap: 6px;
+    }
+    .example button {
+      font-size: 13px;
+      padding: 6px 9px;
+    }
+    .query {
+      margin: 16px 0;
+      font-size: 16px;
     }
     .vista h1 {
       font-size: clamp(42px, 9.9vw, 60px);

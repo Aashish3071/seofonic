@@ -1,3 +1,4 @@
+import { SearchExample } from "@/components/SearchExample";
 import Link from "next/link";
 import { SiteFrame, IndexList, Reading } from "@/components/CustomerSite";
 import { products } from "@/components/library";
@@ -6,10 +7,11 @@ import { LandingAuditHero } from "@/components/LandingAuditHero";
 export default function Home() {
   return (
     <SiteFrame>
-      <section className="vista">
-        <div className="wrap">
+      <section className="vista wrap">
+        <div>
           <h1>
-            Get found by the people
+            Get found by
+            <br /> the people
             <br />
             <em>looking for you.</em>
           </h1>
@@ -26,6 +28,7 @@ export default function Home() {
             </Link>
           </div>
         </div>
+        <SearchExample />
       </section>
       <section className="wrap space">
         <div className="row">
