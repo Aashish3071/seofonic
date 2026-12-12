@@ -1,1 +1,19 @@
-import Link from "next/link";import {SiteFrame} from "@/components/CustomerSite";export const metadata={title:"SEO blog | Seofonic",description:"Practical SEO guides for businesses and marketing teams."};export default function Blog(){return <SiteFrame><section className="sf-wrap sf-section"><p className="sf-kicker">Seofonic resources</p><h1>Ideas for better organic growth.</h1><p className="sf-lead">Practical guides to website health, keyword research and content planning.</p><div className="sf-article-grid">{[["Website health","Start with a website check","Learn which common website issues are worth reviewing.","website-health"],["Research","Find relevant search terms","Understand demand and relevance before choosing topics.","keyword-research"],["Content","Plan useful content","Build an editorial workflow around customer questions.","content-creation"]].map(([c,t,d,p])=><Link href={"/"+p} key={p}><p className="sf-kicker">{c} · Product guide</p><h2>{t}</h2><p>{d}</p><b>Explore guide ↗</b></Link>)}</div><p className="sf-note">These links are product guides. Original editorial articles will be added separately.</p></section></SiteFrame>}
+import { SiteFrame, Intro, IndexList } from "@/components/CustomerSite";
+import { guides } from "@/components/library";
+export const metadata = {
+  title: "SEO blog | Seofonic",
+  description: "Practical articles on improving the pages your customers use.",
+};
+export default function Blog() {
+  return (
+    <SiteFrame>
+      <Intro tag="Blog" title="Better pages, one edit at a time">
+        Short reads for the person who writes, reviews or looks after a business
+        website.
+      </Intro>
+      <div className="wrap bottom">
+        <IndexList items={guides} />
+      </div>
+    </SiteFrame>
+  );
+}

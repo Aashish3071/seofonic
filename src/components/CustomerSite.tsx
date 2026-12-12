@@ -1,7 +1,132 @@
 import Link from "next/link";
-import { BrandLogo } from "@/components/BrandLogo";
-const platform=[["Website audit","website-health"],["Keyword research","keyword-research"],["Competitive intelligence","competitor-research"],["Content marketing","content-creation"],["SEO analytics","search-performance"],["SEO strategy","seo-assistant"]];
-const solutions=[["Businesses","small-business"],["Agencies","agencies"],["Marketing teams","marketing-teams"],["SEO professionals","seo-professionals"]];
-export function SiteHeader(){return <header className="sf-header"><div className="sf-wrap sf-nav"><Link href="/" aria-label="Seofonic home"><BrandLogo/></Link><nav aria-label="Main navigation"><details><summary>Platform</summary><div className="sf-menu">{platform.map(([n,p])=><Link key={p} href={"/"+p}>{n}<span>↗</span></Link>)}</div></details><details><summary>Solutions</summary><div className="sf-menu">{solutions.map(([n,p])=><Link key={p} href={"/"+p}>{n}<span>↗</span></Link>)}</div></details><details><summary>Resources</summary><div className="sf-menu"><Link href="/blog">Blog</Link><Link href="/resources">SEO guides</Link><Link href="/about">About us</Link></div></details><Link href="/pricing">Pricing</Link></nav><Link className="sf-button" href="/app">Explore platform ↗</Link></div></header>}
-export function SiteFooter(){return <footer className="sf-footer"><div className="sf-wrap sf-footer-grid"><div><BrandLogo/><p>Turn search into growth.</p><p>SEO software for businesses and agencies.</p></div><div><strong>Platform</strong>{platform.map(([n,p])=><Link key={p} href={"/"+p}>{n}</Link>)}</div><div><strong>Solutions</strong>{solutions.map(([n,p])=><Link key={p} href={"/"+p}>{n}</Link>)}</div><div><strong>Resources</strong><Link href="/blog">Blog</Link><Link href="/resources">Guides</Link><Link href="/about">About us</Link><Link href="/pricing">Pricing</Link></div></div></footer>}
-export function SiteFrame({children}:{children:React.ReactNode}){return <div className="sf-site"><SiteHeader/><main>{children}</main><SiteFooter/></div>}
+import { BrandLogo } from "./BrandLogo";
+import { Menu } from "lucide-react";
+import { products, audiences, guides } from "./library";
+
+const links = [
+  ["Products", "products"],
+  ["Pricing", "pricing"],
+  ["For agencies", "agencies"],
+  ["Blog", "blog"],
+  ["About us", "about"],
+];
+function Nav() {
+  return (
+    <nav aria-label="Main">
+      {links.map(([name, path]) => (
+        <Link key={path} href={"/" + path}>
+          {name}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+function Logo() {
+  return (
+    <Link className="brand" aria-label="Seofonic home" href="/">
+      <BrandLogo />
+    </Link>
+  );
+}
+
+export function SiteFrame({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="publicSite">
+      <header className="wrap mast">
+        <Logo />
+        <Nav />
+        <Link className="action black" href="/website-health">
+          Free website check
+        </Link>
+        <details>
+          <summary aria-label="Navigation menu">
+            <Menu />
+          </summary>
+          <Nav />
+        </details>
+      </header>
+      <main>{children}</main>
+      <footer>
+        <div className="wrap foot">
+          <div>
+            <Logo />
+            <p>SEO tools for businesses and agencies.</p>
+          </div>
+          <div>
+            <Link href="/products">Products</Link>
+            {products.map((p) => (
+              <Link key={p.slug} href={"/" + p.slug}>
+                {p.name}
+              </Link>
+            ))}
+          </div>
+          <div>
+            <strong>Who it’s for</strong>
+            {audiences.map((p) => (
+              <Link key={p.slug} href={"/" + p.slug}>
+                {p.name}
+              </Link>
+            ))}
+          </div>
+          <div>
+            <strong>Seofonic</strong>
+            {links.slice(1).map(([name, path]) => (
+              <Link key={path} href={"/" + path}>
+                {name}
+              </Link>
+            ))}
+            <Link href="/resources">SEO guides</Link>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+export function Intro({
+  title,
+  tag,
+  children,
+}: {
+  title: string;
+  tag: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="wrap intro">
+      <span className="label">{tag}</span>
+      <h1>{title}</h1>
+      <p className="lead">{children}</p>
+    </section>
+  );
+}
+export function IndexList({
+  items,
+}: {
+  items: { slug: string; name: string; summary: string; status?: string }[];
+}) {
+  return (
+    <div className="indexList">
+      {items.map((item) => (
+        <Link href={"/" + item.slug} key={item.slug}>
+          <h3>{item.name}</h3>
+          <p>{item.summary}</p>
+          {item.status && <small>{item.status}</small>}
+        </Link>
+      ))}
+    </div>
+  );
+}
+export function Reading() {
+  return (
+    <section className="wrap space">
+      <div className="row">
+        <h2>From the blog</h2>
+        <Link className="line" href="/blog">
+          All articles
+        </Link>
+      </div>
+      <IndexList items={guides.slice(0, 2)} />
+    </section>
+  );
+}

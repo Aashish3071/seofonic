@@ -2,7 +2,12 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, AlertTriangle, Loader2, ShieldCheck } from "lucide-react";
+import {
+  CheckCircle2,
+  AlertTriangle,
+  Loader2,
+  ShieldCheck,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { AuditReport } from "@/lib/types";
 
@@ -14,13 +19,19 @@ export function LandingAuditHero() {
 
   async function handleRunAudit(e: React.FormEvent) {
     e.preventDefault();
+    setReport(null);
     setError(null);
     setLoading(true);
     try {
       const res = await fetch("/api/audit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: /^https?:\/\//i.test(url.trim()) ? url.trim() : "https://" + url.trim(), saveToWorkspace: false }),
+        body: JSON.stringify({
+          url: /^https?:\/\//i.test(url.trim())
+            ? url.trim()
+            : "https://" + url.trim(),
+          saveToWorkspace: false,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -37,30 +48,33 @@ export function LandingAuditHero() {
   }
 
   return (
-    <div className="mx-auto mt-8 w-full max-w-2xl">
+    <div className="mx-auto w-full max-w-2xl">
       <form
         onSubmit={handleRunAudit}
         className="flex flex-col gap-2 rounded-2xl border border-indigo-200/80 bg-white p-2 shadow-[0_12px_40px_-10px_rgba(79,70,229,0.16)] sm:flex-row sm:items-center focus-within:border-violet-500 transition"
       >
         <input
-          type="text" required
+          type="text"
+          required
           value={url}
           onChange={(e) => setUrl(e.target.value)}
-          placeholder="Enter your website URL (e.g. https://yourdomain.com)"
+          placeholder="yourwebsite.com"
           aria-label="Website URL for free audit"
           className="flex-1 bg-transparent px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none "
         />
-        <Button type="submit" disabled={loading} size="lg" className="rounded-xl">
+        <Button
+          type="submit"
+          disabled={loading}
+          size="lg"
+          className="rounded-xl"
+        >
           {loading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
               Checking...
             </>
           ) : (
-            <>
-              Check my website
-              <ArrowRight className="h-4 w-4" />
-            </>
+            <>Check my website</>
           )}
         </Button>
       </form>
@@ -71,29 +85,36 @@ export function LandingAuditHero() {
           Checks publicly accessible pages
         </span>
         <span>No credit card required</span>
-        <span>See what needs attention</span>
       </div>
 
       {error && (
-        <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 text-left">
+        <div
+          role="alert"
+          className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 text-left"
+        >
           {error}
         </div>
       )}
 
       {report && (
-        <div className="mt-6 rounded-2xl border border-indigo-100 bg-white p-5 text-left shadow-xl">
+        <div
+          aria-live="polite"
+          className="mt-6 rounded-2xl border border-indigo-100 bg-white p-5 text-left shadow-xl"
+        >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-wider text-violet-600">
                 Your website check
               </p>
-              <p className="mt-0.5 font-mono text-xs text-slate-700 truncate max-w-sm">
+              <p className="mt-0.5 font-mono text-xs text-slate-700 break-all">
                 {report.url}
               </p>
             </div>
             <div className="flex items-center gap-4">
               <div className="text-right">
-                <span className="block text-[11px] text-slate-500">Health Score</span>
+                <span className="block text-[11px] text-slate-500">
+                  Health Score
+                </span>
                 <span className="font-mono text-xl font-bold tabular-nums text-slate-900">
                   {report.healthScore}/100
                 </span>
@@ -102,7 +123,7 @@ export function LandingAuditHero() {
                 href="/app"
                 className="rounded-xl bg-slate-950 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
               >
-                Open Workspace →
+                Explore demo
               </Link>
             </div>
           </div>
@@ -123,7 +144,8 @@ export function LandingAuditHero() {
             <div className="rounded-xl bg-cyan-50/50 p-3">
               <span className="text-slate-500">Missing image descriptions</span>
               <p className="mt-0.5 font-mono font-semibold tabular-nums text-slate-900">
-                {report.pageSummary.imagesMissingAlt}/{report.pageSummary.imagesTotal}
+                {report.pageSummary.imagesMissingAlt}/
+                {report.pageSummary.imagesTotal}
               </p>
             </div>
             <div className="rounded-xl bg-emerald-50/50 p-3">
@@ -148,7 +170,9 @@ export function LandingAuditHero() {
                 >
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
                   <div>
-                    <p className="font-semibold text-slate-900">{issue.title}</p>
+                    <p className="font-semibold text-slate-900">
+                      {issue.title}
+                    </p>
                     <p className="mt-0.5 text-slate-600">{issue.fix}</p>
                   </div>
                 </div>

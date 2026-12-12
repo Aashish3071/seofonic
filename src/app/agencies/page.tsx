@@ -1,1 +1,10 @@
-import Link from "next/link";import {SiteFrame} from "@/components/CustomerSite";export const metadata={title:"SEO for agencies | Seofonic",description:"Organize research, audits and content planning. Multi-client access, team permissions and client reports are planned, not yet available."};export default function Page(){return <SiteFrame><section className="sf-wrap sf-detail"><p className="sf-kicker">SEO for agencies</p><h1>Deliver better SEO work for every client.</h1><p className="sf-lead">Organize research, audits and content planning. Multi-client access, team permissions and client reports are planned, not yet available.</p><Link className="sf-button" href="/app">Explore platform ↗</Link></section><section className="sf-band"><div className="sf-wrap"><h2>From research to progress.</h2><div className="sf-steps"><Link href="/website-health"><h3>Understand your website</h3></Link><Link href="/keyword-research"><h3>Find opportunities</h3></Link><Link href="/content-creation"><h3>Plan useful content</h3></Link><Link href="/search-performance"><h3>Measure progress</h3></Link></div></div></section></SiteFrame>}
+import { Audience } from "@/components/Detail";
+import { audiences } from "@/components/library";
+const item = audiences.find((entry) => entry.slug === "agencies")!;
+export const metadata = {
+  title: item.name + " | Seofonic",
+  description: item.summary,
+};
+export default function Page() {
+  return <Audience item={item} />;
+}

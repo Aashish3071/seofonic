@@ -1,3 +1,19 @@
-import Link from "next/link";import { SiteFrame } from "@/components/CustomerSite";
-export const metadata={title:"Resources | Seofonic",description:"Start with the basics: understand website health, discover search terms and create useful content."};
-export default function Page(){return <SiteFrame><section className="sf-wrap sf-detail"><p className="sf-kicker">Resources</p><h1>Learn SEO at your own pace.</h1><p className="sf-lead">Start with the basics: understand website health, discover search terms and create useful content.</p><Link className="sf-button" href="/app">Explore workspace ↗</Link></section><section className="sf-band"><div className="sf-wrap"><h2>Take the next step.</h2><div className="sf-steps"><Link href="/website-health"><h3>Check your website</h3><p>Understand what needs attention.</p></Link><Link href="/keyword-research"><h3>Find search topics</h3><p>Discover relevant ideas.</p></Link><Link href="/content-creation"><h3>Plan your content</h3><p>Keep your next article organized.</p></Link></div></div></section></SiteFrame>}
+import { SiteFrame, Intro, IndexList } from "@/components/CustomerSite";
+import { guides } from "@/components/library";
+export const metadata = {
+  title: "SEO guides | Seofonic",
+  description: "A three-step guide to reviewing a service page.",
+};
+export default function Resources() {
+  return (
+    <SiteFrame>
+      <Intro tag="SEO guides" title="Review a service page">
+        Start with the question your page answers, write a clearer title and
+        check the details before publishing.
+      </Intro>
+      <div className="wrap bottom">
+        <IndexList items={[guides[1], guides[0], guides[2]]} />
+      </div>
+    </SiteFrame>
+  );
+}

@@ -1,3 +1,10 @@
-import Link from "next/link";import { SiteFrame } from "@/components/CustomerSite";
-export const metadata={title:"Keyword research | Seofonic",description:"Discover search terms relevant to your business, organize ideas and prioritize topics using available search data."};
-export default function Page(){return <SiteFrame><section className="sf-wrap sf-detail"><p className="sf-kicker">Keyword research</p><h1>Know what your customers are looking for.</h1><p className="sf-lead">Discover search terms relevant to your business, organize ideas and prioritize topics using available search data.</p><Link className="sf-button" href="/app">Explore keywords ↗</Link></section><section className="sf-band"><div className="sf-wrap"><h2>Take the next step.</h2><div className="sf-steps"><Link href="/website-health"><h3>Check your website</h3><p>Understand what needs attention.</p></Link><Link href="/keyword-research"><h3>Find search topics</h3><p>Discover relevant ideas.</p></Link><Link href="/content-creation"><h3>Plan your content</h3><p>Keep your next article organized.</p></Link></div></div></section></SiteFrame>}
+import { Product } from "@/components/Detail";
+import { products } from "@/components/library";
+const item = products.find((entry) => entry.slug === "keyword-research")!;
+export const metadata = {
+  title: item.name + " | Seofonic",
+  description: item.summary,
+};
+export default function Page() {
+  return <Product item={item} />;
+}

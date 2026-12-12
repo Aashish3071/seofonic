@@ -1,10 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { tmpdir } from "node:os";
 import { evaluateArticleQa } from "@/lib/content/qa";
 import { classifyIntent, classifyTailType, computeOpportunityScore } from "@/lib/keywords/engine";
 import type { KeywordRecord, WorkspaceState } from "@/lib/types";
 
-const DATA_DIR = path.join(process.cwd(), ".stratarank-data");
+// Hosted demos use temporary storage. The deployed application directory is read-only.
+const DATA_DIR = path.join(process.env.VERCEL ? tmpdir() : process.cwd(), ".stratarank-data");
 const WORKSPACE_FILE = path.join(DATA_DIR, "workspace.json");
 
 function buildSeedKeyword(params: {
@@ -585,9 +587,7 @@ export async function getWorkspaceState(): Promise<WorkspaceState> {
     const raw = await fs.readFile(WORKSPACE_FILE, "utf8");
     return JSON.parse(raw) as WorkspaceState;
   } catch {
-    const seed = createInitialWorkspaceState();
-    await saveWorkspaceState(seed);
-    return seed;
+    return createInitialWorkspaceState();
   }
 }
 
