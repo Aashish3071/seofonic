@@ -1,1 +1,39 @@
-import Link from "next/link";import {SiteFrame} from "@/components/CustomerSite";export const metadata={title:"About Seofonic | Seofonic",description:"Seofonic is an independent SEO platform being built for businesses and agencies. Our goal is to make research, planning, content and performance easier to manage, without promising rankings or removing editorial control."};export default function Page(){return <SiteFrame><section className="sf-wrap sf-detail"><p className="sf-kicker">About Seofonic</p><h1>We believe SEO should be a connected process.</h1><p className="sf-lead">Seofonic is an independent SEO platform being built for businesses and agencies. Our goal is to make research, planning, content and performance easier to manage, without promising rankings or removing editorial control.</p><Link className="sf-button" href="/app">Explore platform ↗</Link></section><section className="sf-band"><div className="sf-wrap"><h2>From research to progress.</h2><div className="sf-steps"><Link href="/website-health"><h3>Understand your website</h3></Link><Link href="/keyword-research"><h3>Find opportunities</h3></Link><Link href="/content-creation"><h3>Plan useful content</h3></Link><Link href="/search-performance"><h3>Measure progress</h3></Link></div></div></section></SiteFrame>}
+import Link from "next/link";
+import { SiteFrame, Intro, Reading } from "@/components/CustomerSite";
+export const metadata = {
+  title: "About Seofonic",
+  description:
+    "Why we’re building practical SEO tools for businesses and agencies.",
+};
+export default function About() {
+  return (
+    <SiteFrame>
+      <Intro tag="About Seofonic" title="SEO for the people behind the website">
+        Seofonic is an independent project for business owners, marketing teams
+        and agencies who want to know which page to improve next.
+      </Intro>
+      <div className="copy">
+        <h2>Why we started with a page</h2>
+        <p>
+          A long report can leave a small team with an awkward question. What
+          should we change on Monday morning?
+        </p>
+        <p>
+          Our first tool checks one public page and pairs each finding with a
+          suggested fix. You decide what matters to your customers and what to
+          publish.
+        </p>
+        <h2>What we’re building next</h2>
+        <p>
+          We’re connecting search research, writing and reporting so you can
+          follow a question from the first customer enquiry to the finished
+          page. The demo shows how that work fits together.
+        </p>
+        <Link className="line" href="/products">
+          Explore our products
+        </Link>
+      </div>
+      <Reading />
+    </SiteFrame>
+  );
+}

@@ -1,3 +1,56 @@
-import Link from "next/link";import {SiteFrame} from "@/components/CustomerSite";import {GrowthPreview} from "@/components/GrowthPreview";import {LandingAuditHero} from "@/components/LandingAuditHero";
-const pillars=[["01","Website audit","Find issues that can hold your website back.","website-health"],["02","Keyword research","Find the searches that matter to your business.","keyword-research"],["03","Competitive intelligence","Discover gaps and new opportunities.","competitor-research"],["04","Content marketing","Build a consistent, useful content strategy.","content-creation"],["05","SEO analytics","Understand what is changing and why.","search-performance"],["06","SEO strategy","Turn insights into prioritized work.","seo-assistant"]];
-export default function Home(){return <SiteFrame><section className="sf-wrap sf-growth-hero"><p className="sf-kicker">SEO SOFTWARE FOR BUSINESSES &amp; AGENCIES</p><h1>Better SEO. Greater visibility.<br/><em>Real business growth.</em></h1><p className="sf-lead">Discover new opportunities, understand your competitors, create better content and measure your organic performance. All from one platform.</p><div className="sf-actions"><Link className="sf-button" href="/app">Explore platform ↗</Link><Link className="sf-secondary" href="/website-health">Check your website</Link></div><GrowthPreview/></section><section className="sf-dark"><div className="sf-wrap"><p className="sf-kicker">One connected workflow</p><h2>Knowing what to fix is only the beginning.</h2><p>Move from research to a clear plan, useful content and measurable progress.</p><div className="sf-loop">{["Discover","Prioritize","Execute","Measure"].map((x,i)=><div key={x}><small>0{i+1}</small><h3>{x}</h3></div>)}</div></div></section><section className="sf-wrap sf-section"><p className="sf-kicker">The platform</p><h2>Everything you need to move SEO forward.</h2><div className="sf-pillar-grid">{pillars.map(([n,t,d,p])=><Link href={"/"+p} key={p}><span>{n}</span><h3>{t}</h3><p>{d}</p><b>Explore feature ↗</b></Link>)}</div></section><section className="sf-band"><div className="sf-wrap sf-audience"><div><p className="sf-kicker">Built for the way you work</p><h2>One platform. Different ambitions.</h2><p>Whether you are growing your own brand or planning SEO for clients, start with the work that matters most.</p></div><div><Link href="/small-business"><h3>Businesses ↗</h3><p>Build a sustainable organic acquisition channel.</p></Link><Link href="/agencies"><h3>Agencies ↗</h3><p>Explore our approach to client SEO delivery and planned agency features.</p></Link><Link href="/marketing-teams"><h3>Marketing teams ↗</h3><p>Keep research, content and measurement connected.</p></Link></div></div></section><section className="sf-wrap sf-section sf-audit-section"><div><p className="sf-kicker">Free website check</p><h2>Start with your own website.</h2><p>See common SEO issues and practical next steps.</p></div><LandingAuditHero/></section><section className="sf-wrap sf-end"><h2>Turn search into growth.</h2><Link className="sf-button" href="/app">Explore Seofonic ↗</Link></section></SiteFrame>}
+import { SearchExample } from "@/components/SearchExample";
+import Link from "next/link";
+import { SiteFrame, IndexList, Reading } from "@/components/CustomerSite";
+import { products } from "@/components/library";
+import { LandingAuditHero } from "@/components/LandingAuditHero";
+
+export default function Home() {
+  return (
+    <SiteFrame>
+      <section className="vista wrap">
+        <div>
+          <h1>
+            Get found by
+            <br /> the people
+            <br />
+            <em>looking for you.</em>
+          </h1>
+          <p className="lead">
+            Seofonic helps businesses and agencies spot website issues and write
+            pages that answer real customer questions.
+          </p>
+          <div className="buttons">
+            <Link className="action" href="/products">
+              Explore products
+            </Link>
+            <Link className="line" href="/pricing">
+              View pricing
+            </Link>
+          </div>
+        </div>
+        <SearchExample />
+      </section>
+      <section className="wrap space">
+        <div className="row">
+          <h2>What would you like to improve?</h2>
+          <Link className="line" href="/products">
+            All products
+          </Link>
+        </div>
+        <IndexList items={products.slice(0, 3)} />
+      </section>
+      <section className="wash">
+        <div className="wrap split space">
+          <div>
+            <h2>Try a free website check</h2>
+            <p className="lead">
+              Paste a public page link to see what’s missing and how to fix it.
+            </p>
+          </div>
+          <LandingAuditHero />
+        </div>
+      </section>
+      <Reading />
+    </SiteFrame>
+  );
+}

@@ -47,9 +47,17 @@ const NAV_ITEMS = [
 
 type NavId = (typeof NAV_ITEMS)[number]["id"];
 
-export function WorkspaceShell({ initialState }: { initialState: WorkspaceState }) {
+export function WorkspaceShell({
+  initialState,
+  view,
+}: {
+  initialState: WorkspaceState;
+  view?: string;
+}) {
   const [state, setState] = useState<WorkspaceState>(initialState);
-  const [activeTab, setActiveTab] = useState<NavId>("overview");
+  const [activeTab, setActiveTab] = useState<NavId>(
+    NAV_ITEMS.find((item) => item.id === view)?.id ?? "overview",
+  );
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -118,7 +126,9 @@ export function WorkspaceShell({ initialState }: { initialState: WorkspaceState 
         setToast(data.error ?? "Failed to add keyword");
       } else {
         setState((prev) => ({ ...prev, keywords: data.keywords }));
-        setToast(`Scored "${data.keyword.keyword}" (${data.keyword.opportunityScore}/100)`);
+        setToast(
+          `Scored "${data.keyword.keyword}" (${data.keyword.opportunityScore}/100)`,
+        );
       }
     } finally {
       setBusy(false);
@@ -163,7 +173,7 @@ export function WorkspaceShell({ initialState }: { initialState: WorkspaceState 
             <BrandLogo size="sm" />
           </Link>
           <span className="rounded bg-[#F4F4F5] px-2 py-0.5 font-mono text-[10px] font-medium uppercase text-[#52525B]">
-            {state.plan}
+            Shared demo
           </span>
         </div>
 
@@ -178,7 +188,7 @@ export function WorkspaceShell({ initialState }: { initialState: WorkspaceState 
                 onClick={() => setActiveTab(item.id)}
                 className={`flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition cursor-pointer ${
                   active
-                    ? "bg-[#603bc0] text-white"
+                    ? "bg-[#bb3921] text-white"
                     : "text-[#52525B] hover:bg-[#F4F4F5] hover:text-[#09090B]"
                 }`}
               >
@@ -209,6 +219,12 @@ export function WorkspaceShell({ initialState }: { initialState: WorkspaceState 
         </header>
 
         <main className="flex-1 p-6 max-w-6xl w-full">
+          <p className="mb-5 text-sm text-stone-700">
+            This shared demo may reset. Use sample data only.{" "}
+            <Link href="/products" className="underline">
+              Back to products
+            </Link>
+          </p>
           {activeTab === "overview" && <OverviewModule {...moduleProps} />}
           {activeTab === "agent" && <AgentModule state={state} />}
           {activeTab === "audit" && <AuditModule {...moduleProps} />}
@@ -218,7 +234,9 @@ export function WorkspaceShell({ initialState }: { initialState: WorkspaceState 
           {activeTab === "calendar" && <CalendarModule state={state} />}
           {activeTab === "tasks" && <TasksModule {...moduleProps} />}
           {activeTab === "analytics" && <AnalyticsModule state={state} />}
-          {activeTab === "integrations" && <IntegrationsModule {...moduleProps} />}
+          {activeTab === "integrations" && (
+            <IntegrationsModule {...moduleProps} />
+          )}
           {activeTab === "settings" && <SettingsModule {...moduleProps} />}
         </main>
       </div>

@@ -1,1 +1,96 @@
-import Link from "next/link";import {SiteFrame} from "@/components/CustomerSite";export const metadata={title:"Plans and pricing | Seofonic"};export default function Pricing(){return <SiteFrame><section className="sf-wrap sf-section"><p className="sf-kicker">Plans &amp; pricing</p><h1>Choose how you want to grow.</h1><p className="sf-lead">Proposed monthly plans. Paid subscriptions and limits are not yet confirmed.</p><div className="sf-plans">{[["Free","$0","Explore the basics"],["Starter","$19","Build a consistent SEO routine"],["Growth","$39","Scale your content workflow"]].map(([n,p,d])=><div className="sf-plan" key={n}><h3>{n}</h3><strong>{p}</strong> / month<p>{d}</p><Link className="sf-secondary" href="/app">Explore workspace</Link></div>)}</div><h2>Compare proposed plans</h2><div className="sf-table-scroll"><table className="sf-table"><thead><tr><th>Feature</th><th>Free</th><th>Starter</th><th>Growth</th></tr></thead><tbody>{[["Websites","1","1","1"],["Articles","1 trial","4 / month","12 / month"],["Reporting","Basic audit","Monthly","Weekly"]].map(r=><tr key={r[0]}>{r.map((x,i)=><td key={i}>{x}</td>)}</tr>)}</tbody></table></div><div className="sf-paper"><h2>Agency plans</h2><p>Multi-client workflows and client reporting are planned. Agency pricing is not yet available.</p><Link href="/agencies">Explore the agency direction ↗</Link></div></section></SiteFrame>}
+import Link from "next/link";
+import { SiteFrame, Intro } from "@/components/CustomerSite";
+export const metadata = {
+  title: "Pricing and free website check | Seofonic",
+  description:
+    "Try a website check for free and compare proposed prices for Starter and Growth.",
+};
+const plans = [
+  [
+    "Free",
+    "0",
+    "Check a public page and see suggested fixes.",
+    "",
+    "Basic website check",
+  ],
+  [
+    "Starter",
+    "19",
+    "Plan a new article each week.",
+    "4 articles a month",
+    "Monthly report",
+  ],
+  [
+    "Growth",
+    "39",
+    "Publish several times a week.",
+    "12 articles a month",
+    "Weekly report",
+  ],
+];
+export default function Pricing() {
+  return (
+    <SiteFrame>
+      <Intro tag="Pricing" title="Start with a free website check">
+        No account or card needed. The paid plans below are proposals. Prices
+        and allowances may change before launch.
+      </Intro>
+      <div className="wrap bottom">
+        <div className="plans">
+          {plans.map(([name, amount, desc, articles, report], i) => (
+            <section key={name}>
+              <small>{i ? "Proposed" : "Available now"}</small>
+              <h2>{name}</h2>
+              <p>
+                <strong>${amount}</strong> USD / month
+              </p>
+              <p>{desc}</p>
+              <ul>
+                <li>{report}</li>
+                {i > 0 && (
+                  <>
+                    <li>One website</li>
+                    <li>{articles}</li>
+                  </>
+                )}
+              </ul>
+              {i === 0 ? (
+                <Link className="action" href="/website-health">
+                  Check my website
+                </Link>
+              ) : (
+                <p>Coming later</p>
+              )}
+            </section>
+          ))}
+        </div>
+        <div className="copy">
+          <h2>Pricing questions</h2>
+          <details open>
+            <summary>What can I use today?</summary>
+            <p>
+              Run a check on a public page or{" "}
+              <Link href="/products">explore the demo tools</Link>. You won’t be
+              enrolled in a subscription.
+            </p>
+          </details>
+          <details>
+            <summary>Can I manage multiple clients?</summary>
+            <p>
+              Separate client workspaces and agency pricing are still in
+              development. You can{" "}
+              <Link href="/agencies">try a sample client review</Link> today.
+            </p>
+          </details>
+          <details>
+            <summary>Can I buy a plan now?</summary>
+            <p>
+              Paid subscriptions are closed while we test the plans. You can
+              keep using the free website check.
+            </p>
+          </details>
+        </div>
+      </div>
+    </SiteFrame>
+  );
+}
