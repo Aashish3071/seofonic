@@ -23,7 +23,7 @@ export async function safeFetchHtml(targetUrl: string): Promise<{
         redirect: "manual",
         signal: controller.signal,
         headers: {
-          "User-Agent": "StrataRankBot/1.0 (+https://stratarank.ai/bot)",
+          "User-Agent": "SeofonicBot/1.0 (+https://www.seofonic.com/website-health)",
           Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
         },
       });
@@ -273,7 +273,7 @@ export function analyzeHtmlForAudit(params: {
     issues.push({
       id: "iss-alt",
       url,
-      title: `${imagesMissingAlt} image(s) missing alt attributes`,
+      title: `${imagesMissingAlt} ${imagesMissingAlt===1?"image":"images"} with missing or empty alt text`,
       category: "structure",
       severity: "medium",
       evidence: `${imagesMissingAlt} of ${imagesTotal} <img> elements lack descriptive alt text`,

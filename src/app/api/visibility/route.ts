@@ -1,13 +1,13 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { trialCookie, trialState } from "@/lib/trial";
+import { access, saveWorkspaceState } from "@/lib/store/workspace";
 import { projectSchema, readEvidence, type Evidence } from "@/lib/visibility";
 export const maxDuration = 60;
 export async function POST(req: NextRequest) {
   const error = (message: string, status: number) =>
     NextResponse.json({ error: message }, { status });
-  if (trialState(req.cookies.get(trialCookie)?.value).status !== "active")
-    return error("Start a workspace trial to run a scan.", 403);
+  const row = await access(req);
+  if (row instanceof Response) return row;
   const secret = process.env.SEO_SCAN_TOKEN;
   const key = process.env.OPENAI_API_KEY;
   if (!key || !secret || secret.length < 24)
@@ -68,8 +68,9 @@ export async function POST(req: NextRequest) {
       "No complete web-backed answers. Check provider access and retry. No score was recorded.",
       502,
     );
-  return NextResponse.json(
-    { date: new Date().toISOString(), project, rows, failed },
-    { headers: { "Cache-Control": "no-store" } },
-  );
+  const scan = { date: new Date().toISOString(), project, rows, failed };
+  row.state.scans = [scan, ...(row.state.scans ?? [])].slice(0, 10);
+  const conflict = await saveWorkspaceState(row);
+  if (conflict) return conflict;
+  return NextResponse.json(scan, { headers: { "Cache-Control": "no-store" } });
 }

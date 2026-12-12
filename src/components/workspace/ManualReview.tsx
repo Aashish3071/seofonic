@@ -1,12 +1,10 @@
 "use client";
 import { useState } from "react";
 import { hostName, reviewAnswer } from "@/lib/answers";
-export function ManualReview() {
-  const [brand, setBrand] = useState("StacksGPT");
-  const [domain, setDomain] = useState("stacksgpt.com");
-  const [text, setText] = useState(
-    "StacksGPT creates a website from a Google listing. Source: https://www.stacksgpt.com",
-  );
+export function ManualReview({ name, host }: { name: string; host: string }) {
+  const [brand, setBrand] = useState(name);
+  const [domain, setDomain] = useState(host);
+  const [text, setText] = useState("");
   const { mentions, sources, linked } = reviewAnswer(text, brand, domain);
   return (
     <section className="answerReview">

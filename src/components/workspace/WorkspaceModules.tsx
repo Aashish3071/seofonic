@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import {
-  AlertTriangle,
   CheckCircle2,
   ExternalLink,
   Loader2,
@@ -138,13 +137,19 @@ export function OverviewModule({ state, onPatch }: ModuleProps) {
   );
 }
 
-export function AgentModule({ state }: { state: WorkspaceState }) {
+export function AgentModule({
+  state,
+  workspaceId,
+}: {
+  state: WorkspaceState;
+  workspaceId: string;
+}) {
   const [messages, setMessages] = useState<
     Array<{ role: "user" | "assistant"; text: string; provider?: string }>
   >([
     {
       role: "assistant",
-      text: `Ask about the sample project for ${state.organizationName}. I can explain issues, suggest keywords or help review a draft.`,
+      text: `Ask about the website for ${state.organizationName}. I can explain issues, suggest keywords or help review a draft.`,
       provider: "system",
     },
   ]);
@@ -159,7 +164,10 @@ export function AgentModule({ state }: { state: WorkspaceState }) {
     try {
       const res = await fetch("/api/agent", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "x-workspace": workspaceId,
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({ message: promptText }),
       });
       const data = await res.json();
@@ -259,7 +267,7 @@ export function AgentModule({ state }: { state: WorkspaceState }) {
 }
 
 export function AuditModule({ state, busy, onRunAudit }: ModuleProps) {
-  const [targetUrl, setTargetUrl] = useState("");
+  const [targetUrl, setTargetUrl] = useState(state.websiteDomain);
 
   return (
     <div className="space-y-6">
@@ -543,10 +551,6 @@ export function ContentModule({
     state.articles.find((a) => a.id === selectedId) ?? state.articles[0];
   const [draftBody, setDraftBody] = useState(article?.bodyMarkdown ?? "");
 
-  React.useEffect(() => {
-    if (article) setDraftBody(article.bodyMarkdown);
-  }, [article?.id]);
-
   if (!article) {
     return <p className="text-sm text-[#52525B]">No articles in pipeline.</p>;
   }
@@ -558,7 +562,12 @@ export function ContentModule({
           <button
             key={a.id}
             type="button"
-            onClick={() => setSelectedId(a.id)}
+            onClick={() => {
+              if (a.id !== article.id) {
+                setSelectedId(a.id);
+                setDraftBody(a.bodyMarkdown);
+              }
+            }}
             className={`w-full rounded-xl border p-4 text-left transition cursor-pointer ${
               a.id === article.id
                 ? "border-[#ac361f] bg-white ring-1 ring-[#ac361f]/20"
@@ -914,7 +923,8 @@ export function IntegrationsModule({ state, busy, onPatch }: ModuleProps) {
           </div>
           {intg.quotaDailyLimit && (
             <div className="mt-3 rounded-lg bg-[#fcfaf6] p-2.5 text-xs tabular-nums text-[#52525B]">
-              Sample daily usage · {intg.quotaUsedToday} / {intg.quotaDailyLimit} ops
+              Sample daily usage · {intg.quotaUsedToday} /{" "}
+              {intg.quotaDailyLimit} ops
             </div>
           )}
           <div className="mt-4 flex items-center justify-between">
@@ -985,13 +995,8 @@ export function SettingsModule({ state, busy, onPatch }: ModuleProps) {
       <div className="rounded-xl border border-[#dfdbd3] bg-white p-6">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-semibold">Sample plan and usage</h3>
-            <p className="text-xs text-[#52525B]">
-              Example plan ·{" "}
-              <span className="font-semibold uppercase">{state.plan}</span> (
-              {state.monthlyArticlesUsed}/{state.monthlyArticlesLimit} articles
-              used this cycle)
-            </p>
+            <h3 className="text-sm font-semibold">Workspace trial</h3>
+            <p className="text-xs text-[#52525B]">One private website</p>
           </div>
           <a
             href="/pricing"
@@ -1003,7 +1008,7 @@ export function SettingsModule({ state, busy, onPatch }: ModuleProps) {
         </div>
         <div className="mt-3 flex items-center gap-2 text-xs text-[#62645f]">
           <ShieldAlert className="h-4 w-4 text-[#059669]" />
-          This sample plan does not start a subscription.
+          Your trial ends automatically. No payment is taken.
         </div>
       </div>
     </div>

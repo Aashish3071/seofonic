@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { evaluateArticleQa } from "@/lib/content/qa";
-import { getWorkspaceState, saveWorkspaceState } from "@/lib/store/workspace";
+import { access, saveWorkspaceState } from "@/lib/store/workspace";
 
 const QaRequestSchema = z.object({
   articleId: z.string(),
@@ -10,13 +10,18 @@ const QaRequestSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const row = await access(request);
+  if (row instanceof Response) return row;
   const body = await request.json();
   const parsed = QaRequestSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid QA evaluation request." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid QA evaluation request." },
+      { status: 400 },
+    );
   }
 
-  const state = await getWorkspaceState();
+  const state = row.state;
   const article = state.articles.find((a) => a.id === parsed.data.articleId);
   if (!article) {
     return NextResponse.json({ error: "Article not found." }, { status: 404 });
@@ -45,9 +50,10 @@ export async function POST(request: Request) {
           state: qa.passed ? "pending approval" : "QA",
           updatedAt: new Date().toISOString(),
         }
-      : a
+      : a,
   );
 
-  await saveWorkspaceState(state);
+  const conflict = await saveWorkspaceState(row);
+  if (conflict) return conflict;
   return NextResponse.json({ qa, articles: state.articles });
 }

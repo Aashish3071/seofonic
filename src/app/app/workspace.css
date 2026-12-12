@@ -527,3 +527,13 @@
     }
   }
 }
+.accountPanel {width:min(440px,90%);margin:0 auto 90px;display:grid;gap:22px;}
+.accountPanel form,.accountPanel label{display:grid;gap:14px;font-weight:550;font-size:15px}
+.accountPanel input{width:100%;border:1px solid #d5cfc4;border-radius:9px;padding:14px;background:white;font-weight:400}
+.accountPanel button,.ownerTools button,.ownerTools summary{cursor:pointer}
+.accountPanel a,.ownerTools button,.ownerTools summary{text-decoration:underline;text-underline-offset:3px}
+.accountPanel [role=alert],.ownerTools [role=alert]{color:#af3212}
+.ownerTools{display:flex;justify-content:space-between;align-items:start;gap:12px;font-size:14px;margin:14px 0;flex-wrap:wrap}
+.ownerTools details{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.ownerTools details p{max-width:580px;margin:10px 0}
+.ownerTools code{background:#f3e9da;padding:3px}

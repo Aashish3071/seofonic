@@ -53,6 +53,8 @@ type NavId = (typeof NAV_ITEMS)[number]["id"];
 
 export function WorkspaceShell({
   initialState,
+  workspaceId,
+  controls,
   expires,
   scansEnabled,
   view,
@@ -60,6 +62,8 @@ export function WorkspaceShell({
   expires: number;
   scansEnabled: boolean;
   initialState: WorkspaceState;
+  workspaceId: string;
+  controls: React.ReactNode;
   view?: string;
 }) {
   const [state, setState] = useState<WorkspaceState>(initialState);
@@ -101,7 +105,10 @@ export function WorkspaceShell({
     try {
       const res = await fetch("/api/workspace", {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "x-workspace": workspaceId,
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify(payload),
       });
       const data = await res.json();
@@ -123,12 +130,15 @@ export function WorkspaceShell({
     try {
       const res = await fetch("/api/audit", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "x-workspace": workspaceId,
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({
           url: /^https?:\/\//i.test(url.trim())
             ? url.trim()
             : "https://" + url.trim(),
-          saveToWorkspace: false,
+          saveToWorkspace: true,
         }),
       });
       const data = await res.json();
@@ -155,7 +165,10 @@ export function WorkspaceShell({
     try {
       const res = await fetch("/api/keywords", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "x-workspace": workspaceId,
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify(payload),
       });
       const data = await res.json();
@@ -179,7 +192,10 @@ export function WorkspaceShell({
     try {
       const res = await fetch("/api/content/qa", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "x-workspace": workspaceId,
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({ articleId, bodyMarkdown }),
       });
       const data = await res.json();
@@ -211,22 +227,19 @@ export function WorkspaceShell({
       "Track brand mentions and cited pages across a fixed set of customer questions.",
     overview:
       "Choose a page to improve or review a change that needs your approval.",
-    agent: "Ask about a finding or a topic in the sample project.",
+    agent: "Ask about a finding or a topic in your workspace.",
     audit:
-      "Check one public page. Its report stays in this tab until you reload. The rest of the project uses sample data.",
+      "Save the latest check for a public page on your website. Your confirmed business details stay unchanged.",
     keywords:
       "Enter a phrase and optional search estimates. When data is missing, the score uses default values and shows lower confidence.",
     competitors:
-      "These sample domains illustrate topic overlap. No live competitor search runs here.",
-    content:
-      "Edit a draft, review the feedback and try approving it. Nothing goes live.",
-    calendar: "See which articles have a date and which still need one.",
-    tasks:
-      "Review the reason for a proposed edit. Approvals here only change the demo.",
-    analytics:
-      "These figures illustrate how to compare queries and landing pages. Your Search Console account is not connected.",
+      "No competitors tracked yet. Live competitor discovery is coming later.",
+    content: "No drafts yet. Article generation is not enabled.",
+    calendar: "No articles scheduled.",
+    tasks: "No changes awaiting approval.",
+    analytics: "No search data yet. Search Console syncing is not enabled.",
     integrations:
-      "Explore sample connections. These switches do not link real accounts.",
+      "No connected accounts. Search Console and WordPress connections are in development.",
     settings: "Preview how a team could review changes before publication.",
   };
   return (
@@ -261,8 +274,9 @@ export function WorkspaceShell({
         <main>
           <div className="notice">
             Trial ends {new Date(expires).toISOString().slice(0, 10)} (UTC) ·
-            Shared demo. Use sample data only.
+            Private workspace
           </div>
+          <div className="ownerTools">{controls}</div>
           <select
             aria-label="Workspace section"
             value={activeTab}
@@ -292,9 +306,18 @@ export function WorkspaceShell({
             <Dashboard state={state} open={navigate} />
           )}
           <div className="modules">
-            {activeTab === "answers" && <AnswerReview enabled={scansEnabled} />}
+            {activeTab === "answers" && (
+              <AnswerReview
+                enabled={scansEnabled}
+                workspaceId={workspaceId}
+                state={state}
+                onHistory={(scans) => setState((prev) => ({ ...prev, scans }))}
+              />
+            )}
             {activeTab === "overview" && <OverviewModule {...moduleProps} />}
-            {activeTab === "agent" && <AgentModule state={state} />}
+            {activeTab === "agent" && (
+              <AgentModule workspaceId={workspaceId} state={state} />
+            )}
             {activeTab === "audit" && <AuditModule {...moduleProps} />}
             {activeTab === "keywords" && <KeywordsModule {...moduleProps} />}
             {activeTab === "competitors" && <CompetitorsModule state={state} />}

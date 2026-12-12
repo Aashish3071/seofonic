@@ -31,9 +31,10 @@ export default function About() {
         <h2>Who approves a change?</h2>
         <p>
           The person responsible for the business should confirm its services,
-          prices and claims. The trial lets you practise reviewing sample drafts
-          and tasks. It has no permission to publish to your website. Authorised
-          WordPress publishing and private Search Console reporting are planned.
+          prices and claims. You can correct details extracted from your
+          homepage in your private workspace. It has no permission to publish to
+          your website. Authorised WordPress publishing and private Search
+          Console reporting are planned.
         </p>
         <h2>What counts as a result</h2>
         <p>

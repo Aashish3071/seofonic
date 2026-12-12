@@ -37,7 +37,7 @@ export default function Pricing() {
           Try Seofonic for <em>7 days.</em>
         </h1>
         <p className="lead">
-          Use the shared workspace without a card. The plans below show proposed
+          Try a private workspace without a card. The plans below show proposed
           monthly prices and allowances. Subscriptions are not yet on sale.
         </p>
       </section>
@@ -95,18 +95,17 @@ export default function Pricing() {
           <details>
             <summary>What’s included in the trial?</summary>
             <p>
-              You can score a keyword, edit a sample article, review a pasted AI
-              answer and practise approvals. Live AI searches require an
-              operator code. The trial does not connect to a client’s site or
-              publish changes.
+              Add one website, review its homepage, confirm your business
+              details, score keywords and check pasted AI answers. Live AI
+              searches require an operator code. The trial does not connect to a
+              client’s site or publish changes.
             </p>
           </details>
           <details>
             <summary>Can I use Seofonic for several clients?</summary>
             <p>
-              Private client accounts are in development. For now, review public
-              pages with the free audit and keep client information out of the
-              shared demo.{" "}
+              Each trial covers one website. Multi-client access is planned for
+              the Agency subscription.{" "}
               <Link href="/agencies">Explore an agency workflow</Link>.
             </p>
           </details>

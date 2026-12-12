@@ -86,7 +86,7 @@ export const products = [
     caseTitle: "A fair test starts with the question",
     example:
       "For a payroll provider, “Which payroll tools support hourly staff?” tests discovery. Asking whether a named provider supports hourly staff tests a different thing because the prompt supplies its name.",
-    tip: "Keep wording and model consistent across runs. Export the original answers before making edits. The monitor keeps up to ten scans in this browser. Live searches require an operator code and provider access.",
+    tip: "Keep wording and model consistent across runs. Export the original answers before making edits. The monitor keeps up to ten scans in your private workspace. Live searches require an operator code and provider access.",
   },
 ];
 export const audiences = [

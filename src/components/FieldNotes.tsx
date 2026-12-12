@@ -58,7 +58,7 @@ export const notes: Record<ToolKey, Note> = {
   competitors: {
     heading: "Which competitor should you learn from?",
     intro:
-      "A family hotel can lose a booking to another hotel or lose a search click to a travel guide. Those are different problems. The trial uses a sample comparison to show how to separate them.",
+      "A family hotel can lose a booking to another hotel or lose a search click to a travel guide. Those are different problems. The product tour uses a sample comparison to show how to separate them.",
     caption: "Example search · family rooms near the station",
     rows: [
       ["Hotel next door", "Lists beds, occupancy and the price of a cot."],
@@ -81,7 +81,7 @@ export const notes: Record<ToolKey, Note> = {
     caption: "Click-through rate",
     rows: [],
     action:
-      "The workspace shows sample figures. Check your own Search Console data before changing a page. Separate brand searches from discovery searches and allow for reporting delays. A higher click rate still needs a check against qualified enquiries or sales.",
+      "This calculator uses sample figures. Check your own Search Console data before changing a page. Separate brand searches from discovery searches and allow for reporting delays. A higher click rate still needs a check against qualified enquiries or sales.",
     href: "/seo-professionals",
     link: "Investigate competing pages",
   },
@@ -106,7 +106,7 @@ export const notes: Record<ToolKey, Note> = {
       ],
     ],
     action:
-      "In Tasks, approve or reject a sample request and see how its status changes. Approval only updates the demo. For a live site, record the previous version and ask the site owner to review changes to redirects, indexing rules and canonical addresses.",
+      "The product tour shows a sample approval decision. For a live site, record the previous version and ask the site owner to review changes to redirects, indexing rules and canonical addresses.",
     href: "/resources",
     link: "Build a 30-day work plan",
   },

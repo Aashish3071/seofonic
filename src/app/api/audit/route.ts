@@ -1,11 +1,12 @@
+import { siteHost } from "@/lib/site";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { analyzeHtmlForAudit, safeFetchHtml } from "@/lib/crawler/audit";
-import { getWorkspaceState, saveWorkspaceState } from "@/lib/store/workspace";
+import { access, saveWorkspaceState } from "@/lib/store/workspace";
 
 const AuditRequestSchema = z.object({
   url: z.string().min(3).max(2048),
-  saveToWorkspace: z.boolean().optional().default(true),
+  saveToWorkspace: z.boolean().optional().default(false),
 });
 
 export async function POST(request: Request) {
@@ -15,10 +16,12 @@ export async function POST(request: Request) {
     if (!parsed.success) {
       return NextResponse.json(
         { error: "Please provide a valid website URL." },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
+    const row = parsed.data.saveToWorkspace ? await access(request) : null;
+    if (row instanceof Response) return row;
     const fetched = await safeFetchHtml(parsed.data.url);
     const { report, extractedProfile } = analyzeHtmlForAudit({
       url: fetched.finalUrl,
@@ -27,18 +30,26 @@ export async function POST(request: Request) {
       loadTimeMs: fetched.loadTimeMs,
     });
 
-    if (parsed.data.saveToWorkspace) {
-      const state = await getWorkspaceState();
-      state.websiteDomain = new URL(fetched.finalUrl).origin;
+    if (row) {
+      if (siteHost(fetched.finalUrl) !== row.hostname)
+        return NextResponse.json(
+          { error: "Use a page from your registered website." },
+          { status: 400 },
+        );
+      const state = row.state;
+
       state.latestAudit = report;
-      state.businessProfile = extractedProfile;
-      await saveWorkspaceState(state);
+
+      const conflict = await saveWorkspaceState(row);
+      if (conflict) return conflict;
     }
 
     return NextResponse.json({ report, extractedProfile });
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : "Failed to crawl and audit the target URL.";
+      error instanceof Error
+        ? error.message
+        : "Failed to crawl and audit the target URL.";
     return NextResponse.json({ error: message }, { status: 422 });
   }
 }

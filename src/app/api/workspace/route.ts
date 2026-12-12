@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getWorkspaceState, saveWorkspaceState } from "@/lib/store/workspace";
+import { access, saveWorkspaceState } from "@/lib/store/workspace";
 import type { ArticleState, TaskLifecycleState } from "@/lib/types";
 
 const PatchWorkspaceSchema = z.discriminatedUnion("action", [
@@ -10,8 +10,8 @@ const PatchWorkspaceSchema = z.discriminatedUnion("action", [
   }),
   z.object({
     action: z.literal("update_profile_field"),
-    key: z.string(),
-    value: z.string().min(1),
+    key: z.string().max(100),
+    value: z.string().trim().min(1).max(1000),
     status: z.enum(["verified", "assumed"]),
   }),
   z.object({
@@ -57,39 +57,51 @@ const PatchWorkspaceSchema = z.discriminatedUnion("action", [
   }),
 ]);
 
-export async function GET() {
-  const state = await getWorkspaceState();
+export async function GET(request: Request) {
+  const row = await access(request);
+  if (row instanceof Response) return row;
+  const state = row.state;
   return NextResponse.json(state);
 }
 
 export async function PATCH(request: Request) {
+  const row = await access(request);
+  if (row instanceof Response) return row;
   const body = await request.json();
   const parsed = PatchWorkspaceSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid workspace update payload." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid workspace update payload." },
+      { status: 400 },
+    );
   }
 
-  const state = await getWorkspaceState();
+  const state = row.state;
   const payload = parsed.data;
 
   if (payload.action === "set_agent_mode") {
     state.agentMode = payload.agentMode;
   } else if (payload.action === "update_profile_field") {
+    if (payload.key === "brand_name") state.organizationName = payload.value;
+    if (payload.key === "geography") state.marketLocale = payload.value;
     state.businessProfile = state.businessProfile.map((field) =>
       field.key === payload.key
         ? { ...field, value: payload.value, status: payload.status }
-        : field
+        : field,
     );
   } else if (payload.action === "transition_task") {
     state.tasks = state.tasks.map((task) =>
       task.id === payload.taskId
         ? { ...task, lifecycle: payload.lifecycle as TaskLifecycleState }
-        : task
+        : task,
     );
   } else if (payload.action === "transition_article") {
     const target = state.articles.find((a) => a.id === payload.articleId);
     if (!target) {
-      return NextResponse.json({ error: "Article not found." }, { status: 404 });
+      return NextResponse.json(
+        { error: "Article not found." },
+        { status: 404 },
+      );
     }
     if (
       (payload.state === "scheduled" || payload.state === "published") &&
@@ -99,7 +111,7 @@ export async function PATCH(request: Request) {
         {
           error: `QA Gate blocked transition: score ${target.qa.weightedScore}/100 or hard failures present.`,
         },
-        { status: 422 }
+        { status: 422 },
       );
     }
     state.articles = state.articles.map((article) =>
@@ -111,15 +123,15 @@ export async function PATCH(request: Request) {
               payload.state === "published"
                 ? "publish"
                 : payload.state === "scheduled"
-                ? "scheduled"
-                : article.wordpressStatus,
+                  ? "scheduled"
+                  : article.wordpressStatus,
             wordpressPostId:
               payload.state === "published" && !article.wordpressPostId
                 ? 4821
                 : article.wordpressPostId,
             updatedAt: new Date().toISOString(),
           }
-        : article
+        : article,
     );
   } else if (payload.action === "toggle_integration") {
     state.integrations = state.integrations.map((item) =>
@@ -127,12 +139,15 @@ export async function PATCH(request: Request) {
         ? {
             ...item,
             connected: !item.connected,
-            lastSyncedAt: !item.connected ? new Date().toISOString() : item.lastSyncedAt,
+            lastSyncedAt: !item.connected
+              ? new Date().toISOString()
+              : item.lastSyncedAt,
           }
-        : item
+        : item,
     );
   }
 
-  await saveWorkspaceState(state);
+  const conflict = await saveWorkspaceState(row);
+  if (conflict) return conflict;
   return NextResponse.json(state);
 }
