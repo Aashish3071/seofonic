@@ -1,10 +1,10 @@
 export const products = [
   {
     slug: "website-health",
-    name: "Website check",
+    name: "Website audit",
     summary:
       "Find missing page titles, confusing headings and images without descriptions.",
-    status: "Free",
+    status: "Free audit",
     title: "What’s missing from your page?",
     example:
       "A bakery’s wedding cake page might have a title that just says “Home”. A title like “Custom wedding cakes in Bristol | Olive Bakery” tells couples what the page offers before they click.",
@@ -16,7 +16,7 @@ export const products = [
     name: "Keyword research",
     summary:
       "Compare the words customers use and decide which searches fit your business.",
-    status: "Demo",
+    status: "7-day trial",
     title: "Which searches deserve a page?",
     example:
       "“How to bake sourdough” and “sourdough delivery near me” both mention bread. One reader needs a recipe. The other wants to place an order.",
@@ -28,7 +28,7 @@ export const products = [
     name: "Content review",
     summary:
       "Check a draft for unanswered questions and claims that need a source.",
-    status: "Demo",
+    status: "7-day trial",
     title: "Would a customer have enough information to decide?",
     example:
       "A catering page promises “flexible delivery”. A customer organising lunch for 30 needs a delivery area, an order deadline and a minimum spend.",
@@ -39,7 +39,7 @@ export const products = [
     slug: "competitor-research",
     name: "Competitor research",
     summary: "See who else appears for a topic and what their pages cover.",
-    status: "Demo",
+    status: "7-day trial",
     title: "Who else answers the same question?",
     example:
       "For “wedding cake prices”, a local bakery may compete with a national wedding directory in search results. Only one of them can take the order, but both can explain the cost.",
@@ -51,7 +51,7 @@ export const products = [
     name: "Search performance",
     summary:
       "See which searches lead to visits and where people pass over a listing.",
-    status: "Demo",
+    status: "7-day trial",
     title: "Which pages earn a click?",
     example:
       "If a delivery page appears often for “birthday cake prices” but gets few clicks, read the title and the page together. Can a shopper actually find a price there?",
@@ -62,12 +62,24 @@ export const products = [
     slug: "seo-assistant",
     name: "SEO planning",
     summary: "Turn a website review into a short list of jobs for your team.",
-    status: "Demo",
+    status: "7-day trial",
     title: "What should you work on first?",
     example:
       "If your most popular service page can’t appear in search, investigate that before spending the afternoon rewriting older blog posts.",
     tip: "Open Tasks and choose one change that affects a key page. Write down who will make the change and how you’ll confirm it worked.",
     tab: "tasks",
+  },
+  {
+    slug: "ai-seo",
+    name: "AI SEO",
+    status: "7-day trial",
+    tab: "answers",
+    title: "Does the AI answer mention your business?",
+    summary:
+      "Paste an answer from an AI search tool. See whether it names your brand, links to your site or points customers elsewhere.",
+    example:
+      "A hotel appears in an answer about family stays, but the source is a travel directory. Check whether your own room page gives the same details about beds, occupancy and breakfast.",
+    tip: "Ask a question your customers use. Copy the answer with its full source URLs into AI SEO. Compare the cited pages with your own, update any missing facts and repeat the question later. Results reflect only the answer you paste.",
   },
 ];
 export const audiences = [

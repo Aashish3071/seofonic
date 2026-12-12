@@ -3,9 +3,9 @@ import "./globals.css";
 import "./customer.css";
 
 export const metadata: Metadata = {
-  title: "Seofonic | Make your business easier to find",
+  title: "Seofonic | SEO and AI search for businesses and agencies",
   description:
-    "Check your website, discover what customers search for and plan useful content with Seofonic.",
+    "Run a free website audit, review AI answers and improve the pages customers find in search. Try Seofonic for 7 days.",
 };
 
 export default function RootLayout({

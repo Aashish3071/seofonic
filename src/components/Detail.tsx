@@ -113,7 +113,7 @@ export function Audience({ item }: { item: (typeof audiences)[number] }) {
           <div className="walkLinks">
             <Tool index={item.tool} />
             <Link href="/app" className="line">
-              Explore workspace
+              Try for 7 days
             </Link>
           </div>
         </div>

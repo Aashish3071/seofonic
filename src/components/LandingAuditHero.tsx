@@ -104,7 +104,7 @@ export function LandingAuditHero() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#ac361f]">
-                Your website check
+                Your website audit
               </p>
               <p className="mt-0.5 text-xs text-slate-700 break-all">
                 {report.url}
@@ -123,7 +123,7 @@ export function LandingAuditHero() {
                 href="/app"
                 className="rounded-xl bg-slate-950 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
               >
-                Explore demo
+                Try for 7 days
               </Link>
             </div>
           </div>

@@ -1,92 +1,98 @@
 import Link from "next/link";
-import { SiteFrame, Intro } from "@/components/CustomerSite";
+import { SiteFrame } from "@/components/CustomerSite";
 export const metadata = {
-  title: "Pricing and free website check | Seofonic",
+  title: "Plans and 7-day trial | Seofonic",
   description:
-    "Try a website check for free and compare proposed prices for Starter and Growth.",
+    "Compare Starter and Growth. Try Seofonic for seven days or run a free website audit without starting a trial.",
 };
 const plans = [
   [
-    "Free",
-    "0",
-    "Check a public page and see suggested fixes.",
-    "",
-    "Basic website check",
-  ],
-  [
     "Starter",
-    "19",
-    "Plan a new article each week.",
-    "4 articles a month",
-    "Monthly report",
+    19,
+    "For a business publishing about once a week.",
+    "4 articles per month",
+    "Monthly performance report",
   ],
   [
     "Growth",
-    "39",
-    "Publish several times a week.",
-    "12 articles a month",
-    "Weekly report",
+    39,
+    "For a team publishing several times a week.",
+    "12 articles per month",
+    "Weekly performance report",
   ],
-];
+] as const;
 export default function Pricing() {
   return (
     <SiteFrame>
-      <Intro tag="Pricing" title="Start with a free website check">
-        No account or card needed. The paid plans below are proposals. Prices
-        and allowances may change before launch.
-      </Intro>
+      <section className="wrap priceHeading">
+        <span className="label">Pricing</span>
+        <h1>
+          Try Seofonic for <em>7 days.</em>
+        </h1>
+        <p className="lead">
+          Explore SEO and AI search tools with one workspace trial. No card
+          required. Your trial ends automatically.
+        </p>
+      </section>
       <div className="wrap bottom">
         <div className="plans">
-          {plans.map(([name, amount, desc, articles, report], i) => (
+          {plans.map(([name, amount, desc, articles, report]) => (
             <section key={name}>
-              <small>{i ? "Proposed" : "Available now"}</small>
+              <small>Planned monthly subscription</small>
               <h2>{name}</h2>
+              <p>{desc}</p>
               <p>
                 <strong>${amount}</strong> USD / month
               </p>
-              <p>{desc}</p>
               <ul>
+                <li>One website</li>
+                <li>SEO and AI answer reviews</li>
+                <li>{articles}</li>
                 <li>{report}</li>
-                {i > 0 && (
-                  <>
-                    <li>One website</li>
-                    <li>{articles}</li>
-                  </>
-                )}
               </ul>
-              {i === 0 ? (
-                <Link className="action" href="/website-health">
-                  Check my website
-                </Link>
-              ) : (
-                <p>Coming later</p>
-              )}
+              <Link
+                className="action"
+                aria-label={"Start 7-day trial for " + name}
+                href={"/app?plan=" + name}
+              >
+                Start 7-day trial
+              </Link>
             </section>
           ))}
         </div>
+        <div className="auditBand">
+          <div>
+            <h2>Just need a website audit?</h2>
+            <p>Check a public page for free. It won’t start your trial.</p>
+          </div>
+          <Link className="action black" href="/website-health">
+            Free website audit
+          </Link>
+        </div>
         <div className="copy">
-          <h2>Pricing questions</h2>
+          <h2>Before you start</h2>
           <details open>
-            <summary>What can I use today?</summary>
+            <summary>What happens after seven days?</summary>
             <p>
-              Run a check on a public page or{" "}
-              <Link href="/products">explore the demo tools</Link>. You won’t be
-              enrolled in a subscription.
+              Workspace access ends and you won’t be charged. The prices and
+              allowances above are planned. Paid checkout hasn’t opened yet.
             </p>
           </details>
           <details>
-            <summary>Can I manage multiple clients?</summary>
+            <summary>What’s included in the trial?</summary>
             <p>
-              Separate client workspaces and agency pricing are still in
-              development. You can{" "}
-              <Link href="/agencies">try a sample client review</Link> today.
+              Both plans open the same shared sample workspace for seven days in
+              this browser. You can review keywords, try an AI answer check and
+              edit sample drafts. Keep private client information out of the
+              demo.
             </p>
           </details>
           <details>
-            <summary>Can I buy a plan now?</summary>
+            <summary>Can I use Seofonic for several clients?</summary>
             <p>
-              Paid subscriptions are closed while we test the plans. You can
-              keep using the free website check.
+              Each planned subscription covers one site. Separate client
+              workspaces are still in development.{" "}
+              <Link href="/agencies">Explore an agency workflow</Link>.
             </p>
           </details>
         </div>

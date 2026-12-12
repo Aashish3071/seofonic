@@ -1,9 +1,11 @@
 "use client";
 
+import { AnswerReview } from "./AnswerReview";
 import { Dashboard } from "./Dashboard";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  MessagesSquare,
   BarChart3,
   Bot,
   Calendar,
@@ -35,6 +37,7 @@ import type { WorkspaceState } from "@/lib/types";
 const NAV_ITEMS = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "agent", label: "SEO assistant", icon: Bot },
+  { id: "answers", label: "AI SEO", icon: MessagesSquare },
   { id: "audit", label: "Website check", icon: Search },
   { id: "keywords", label: "Keywords", icon: Globe },
   { id: "competitors", label: "Competitors", icon: Users },
@@ -50,8 +53,10 @@ type NavId = (typeof NAV_ITEMS)[number]["id"];
 
 export function WorkspaceShell({
   initialState,
+  expires,
   view,
 }: {
+  expires: number;
   initialState: WorkspaceState;
   view?: string;
 }) {
@@ -59,6 +64,13 @@ export function WorkspaceShell({
   const [activeTab, setActiveTab] = useState<NavId>(
     NAV_ITEMS.find((item) => item.id === view)?.id ?? "overview",
   );
+  useEffect(() => {
+    const timer = setTimeout(
+      () => window.location.reload(),
+      Math.max(0, expires - Date.now()),
+    );
+    return () => clearTimeout(timer);
+  }, [expires]);
   function navigate(tab: NavId) {
     if (tab === activeTab) return;
     window.history.pushState(null, "", "/app?view=" + tab);
@@ -193,6 +205,8 @@ export function WorkspaceShell({
 
   const current = NAV_ITEMS.find((item) => item.id === activeTab)!;
   const descriptions: Record<NavId, string> = {
+    answers:
+      "Check whether a pasted AI answer names your brand or links to your website.",
     overview:
       "Choose a page to improve or review a change that needs your approval.",
     agent: "Ask about a finding or a topic in the sample project.",
@@ -241,7 +255,8 @@ export function WorkspaceShell({
         </header>
         <main>
           <div className="notice">
-            Shared demo · Use sample data only. Changes may reset.
+            Trial ends {new Date(expires).toISOString().slice(0, 10)} (UTC) ·
+            Shared demo. Use sample data only.
           </div>
           <select
             aria-label="Workspace section"
@@ -272,6 +287,7 @@ export function WorkspaceShell({
             <Dashboard state={state} open={navigate} />
           )}
           <div className="modules">
+            {activeTab === "answers" && <AnswerReview />}
             {activeTab === "overview" && <OverviewModule {...moduleProps} />}
             {activeTab === "agent" && <AgentModule state={state} />}
             {activeTab === "audit" && <AuditModule {...moduleProps} />}

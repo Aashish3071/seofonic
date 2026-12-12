@@ -5,10 +5,11 @@ import { products, audiences, guides } from "./library";
 
 const links = [
   ["Products", "products"],
+  ["AI SEO", "ai-seo"],
   ["Pricing", "pricing"],
   ["For agencies", "agencies"],
   ["Blog", "blog"],
-  ["About us", "about"],
+
   ["Workspace", "app"],
 ];
 function Nav() {
@@ -37,7 +38,7 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
         <Logo />
         <Nav />
         <Link className="action black" href="/website-health">
-          Free website check
+          Free website audit
         </Link>
         <details>
           <summary aria-label="Navigation menu">
@@ -76,6 +77,7 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
                 {name}
               </Link>
             ))}
+            <Link href="/about">About us</Link>
             <Link href="/resources">SEO guides</Link>
           </div>
         </div>

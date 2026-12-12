@@ -3,6 +3,12 @@ import { products } from "./library";
 import { Tour, type ToolKey } from "./Tour";
 
 const copy: Record<ToolKey, string[]> = {
+  answers: [
+    "Find out who gets mentioned in AI answers",
+    "A customer asks for a recommendation and gets a shortlist. Paste the answer and its source URLs into Seofonic to check whether your brand appears and which sites the answer links to.",
+    "Find out whether a recommendation mentions your business by name or sends customers to a directory.",
+    "Show the client the exact answer you reviewed. Compare the cited information with the client’s own page and propose a specific edit.",
+  ],
   audit: [
     "Find the fixes that matter first",
     "Enter a public page address. Seofonic checks its title, headings and image descriptions, then shows the issue alongside a suggested fix. Start with the page that brings in enquiries.",
@@ -54,7 +60,7 @@ export function Walkthrough({
     <section className="walk wrap" id={tool}>
       <div>
         <span className="label">
-          {item.name} · {item.status}
+          {item.name} · {tool === "audit" ? "Free" : "7-day trial"}
         </span>
         <h2>{title}</h2>
         <p>{body}</p>
@@ -80,7 +86,7 @@ export function Walkthrough({
                 : "/app?view=" + tool
             }
           >
-            {tool === "audit" ? "Check a page free" : "Try the demo"}
+            {tool === "audit" ? "Free website audit" : "Try for 7 days"}
           </Link>
           {!detail && (
             <Link className="line" href={"/" + item.slug}>

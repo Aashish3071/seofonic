@@ -3,6 +3,14 @@ import { useState } from "react";
 import { Bike, Check, Minus, CircleAlert } from "lucide-react";
 
 const examples = {
+  answers: {
+    title: "AI answer",
+    options: ["Answer A", "Answer B"],
+    notes: [
+      "This example names a different shop. Check whether your repair page specifies a location and turnaround time.",
+      "This answer mentions Reed Cycles and includes its own page as a source. Verify the details before relying on it.",
+    ],
+  },
   audit: {
     title: "Page check",
     options: ["Original", "Revised"],
@@ -92,6 +100,25 @@ export function Tour({ tool }: { tool: ToolKey }) {
       </div>
       <div aria-live="polite">
         <div className="sample">
+          {tool === "answers" && (
+            <>
+              <small>Who fixes punctures in Leeds today?</small>
+              <blockquote>
+                {revised
+                  ? "“Reed Cycles offers same-day repairs for bikes dropped off before noon.”"
+                  : "“Park Bikes offers a walk-in service for punctures in Leeds.”"}
+              </blockquote>
+              <div className="sampleRow">
+                Reed Cycles mentions<span>{choice}</span>
+              </div>
+              <div className="sampleRow">
+                Source
+                <span>
+                  {revised ? "reedcycles.example" : "parkbikes.example"}
+                </span>
+              </div>
+            </>
+          )}
           {tool === "audit" && (
             <>
               <small>reedcycles.example/repairs</small>
