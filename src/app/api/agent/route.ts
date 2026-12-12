@@ -1,31 +1,40 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { generateWithGateway } from "@/lib/llm/gateway";
-import { getWorkspaceState } from "@/lib/store/workspace";
+import { access } from "@/lib/store/workspace";
 
 const AgentPromptSchema = z.object({
   message: z.string().min(1).max(2000),
 });
 
 export async function POST(request: Request) {
+  const row = await access(request);
+  if (row instanceof Response) return row;
   const body = await request.json();
   const parsed = AgentPromptSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Message is required." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Message is required." },
+      { status: 400 },
+    );
   }
 
-  const state = await getWorkspaceState();
+  const state = row.state;
   const contextSnapshot = {
     domain: state.websiteDomain,
     agentMode: state.agentMode,
     auditScore: state.latestAudit.healthScore,
-    openIssues: state.latestAudit.issues.filter((i) => i.status === "open").map((i) => i.title),
+    openIssues: state.latestAudit.issues
+      .filter((i) => i.status === "open")
+      .map((i) => i.title),
     topKeywords: state.keywords.slice(0, 3).map((k) => ({
       keyword: k.keyword,
       opportunityScore: k.opportunityScore,
       searches: k.avgMonthlySearches,
     })),
-    pendingApprovals: state.tasks.filter((t) => t.lifecycle === "awaiting_approval").map((t) => t.title),
+    pendingApprovals: state.tasks
+      .filter((t) => t.lifecycle === "awaiting_approval")
+      .map((t) => t.title),
     recommendations: state.recommendations.map((r) => ({
       page: r.page,
       evidence: r.evidence,
@@ -34,7 +43,7 @@ export async function POST(request: Request) {
   };
 
   const llmResult = await generateWithGateway({
-    systemPrompt: `You are Seofonic’s SEO assistant for a shared demo. Only cite metrics and issues present in the provided tenant workspace snapshot. Never invent search volumes, rankings, or unverified facts. Respect the current mode (${state.agentMode}). Keep responses concise, structured, and actionable.`,
+    systemPrompt: `You are Seofonic’s SEO assistant for this business. Only cite metrics and issues present in the provided tenant workspace snapshot. Never invent search volumes, rankings, or unverified facts. Respect the current mode (${state.agentMode}). Keep responses concise, structured, and actionable.`,
     userPrompt: `Workspace snapshot:\n${JSON.stringify(contextSnapshot, null, 2)}\n\nUser request: ${parsed.data.message}`,
   });
 
@@ -48,11 +57,15 @@ export async function POST(request: Request) {
 
   // Deterministic grounded fallback when no external AI key is configured in .env.local
   const topKw = state.keywords[0];
-  const openCount = state.latestAudit.issues.filter((i) => i.status === "open").length;
-  const pendingCount = state.tasks.filter((t) => t.lifecycle === "awaiting_approval").length;
+  const openCount = state.latestAudit.issues.filter(
+    (i) => i.status === "open",
+  ).length;
+  const pendingCount = state.tasks.filter(
+    (t) => t.lifecycle === "awaiting_approval",
+  ).length;
 
   const reply = [
-    `Sample project for ${state.websiteDomain} (${state.agentMode} mode):`,
+    `Workspace for ${state.websiteDomain} (${state.agentMode} mode):`,
     `• Technical Health: ${state.latestAudit.healthScore}/100 across ${state.latestAudit.pagesCrawled} pages (${openCount} open issues).`,
     topKw
       ? `• Top Keyword Opportunity: "${topKw.keyword}" (Opportunity Score ${topKw.opportunityScore}/100, ${topKw.avgMonthlySearches ?? "unknown"} monthly searches).`
@@ -60,7 +73,7 @@ export async function POST(request: Request) {
     `• Approval Queue: ${pendingCount} task(s) awaiting your review in Tasks.`,
     `• Top Optimization Trigger: ${state.recommendations[0]?.recommendedAction ?? "None active"} (${state.recommendations[0]?.evidence ?? "N/A"}).`,
     "",
-    "The assistant is offline. This summary uses the sample project. Open Tasks to review outstanding approvals.",
+    "The assistant is offline. This summary uses your saved project. Open Tasks to review outstanding approvals.",
   ].join("\n");
 
   return NextResponse.json({

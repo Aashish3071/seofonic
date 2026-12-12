@@ -196,6 +196,7 @@ export interface IntegrationStatus {
 }
 
 export interface WorkspaceState {
+  scans?: import("./visibility").Scan[];
   organizationName: string;
   websiteDomain: string;
   marketLocale: string;

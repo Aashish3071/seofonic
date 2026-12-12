@@ -20,13 +20,13 @@ export function Dashboard({
     [
       "Page health",
       state.latestAudit.healthScore + "/100",
-      issues.length + " issues",
+      issues.length + (issues.length === 1 ? " issue" : " issues"),
       "audit",
     ],
     [
       "Search clicks",
-      clicks.toLocaleString("en-US"),
-      "Sample month",
+      rows.length ? clicks.toLocaleString("en-US") : "—",
+      "Search Console",
       "analytics",
     ],
     ["Keywords", state.keywords.length, "Review topics", "keywords"],
@@ -58,47 +58,63 @@ export function Dashboard({
               {pending[0].title}
             </button>
           )}
-          <button onClick={() => open("content")}>
-            <small>Content review</small>
-            {state.articles.filter((a) => a.state !== "published").length}{" "}
-            articles in progress
+          <button onClick={() => open("keywords")}>
+            <small>Keyword research</small>Score a customer search
           </button>
+          {state.articles.length > 0 && (
+            <button onClick={() => open("content")}>
+              <small>Content review</small>
+              {
+                state.articles.filter((a) => a.state !== "published").length
+              }{" "}
+              articles in progress
+            </button>
+          )}
         </section>
         <section>
           <h2>Top searches</h2>
-          <div className="chartSwitch">
-            {(["clicks", "impressions"] as const).map((m) => (
-              <button
-                key={m}
-                onClick={() => setMetric(m)}
-                aria-pressed={metric === m}
-              >
-                {m}
-              </button>
-            ))}
-          </div>
-          <div aria-live="polite">
-            {rows.slice(0, 4).map((row) => (
-              <div className="queryBar" key={row.query + row.page}>
-                <p>
-                  {row.query}
-                  <b>{row[metric].toLocaleString("en-US")}</b>
-                </p>
-                <div>
-                  <i
-                    style={{
-                      width:
-                        (100 * row[metric]) / Math.max(1, rows[0][metric]) +
-                        "%",
-                    }}
-                  />
-                </div>
+          {!rows.length ? (
+            <p>
+              Search Console isn’t connected. Your page audit is ready to
+              review.
+            </p>
+          ) : (
+            <>
+              <div className="chartSwitch">
+                {(["clicks", "impressions"] as const).map((m) => (
+                  <button
+                    key={m}
+                    onClick={() => setMetric(m)}
+                    aria-pressed={metric === m}
+                  >
+                    {m}
+                  </button>
+                ))}
               </div>
-            ))}
-          </div>
-          <button className="reportLink" onClick={() => open("analytics")}>
-            See full report
-          </button>
+              <div aria-live="polite">
+                {rows.slice(0, 4).map((row) => (
+                  <div className="queryBar" key={row.query + row.page}>
+                    <p>
+                      {row.query}
+                      <b>{row[metric].toLocaleString("en-US")}</b>
+                    </p>
+                    <div>
+                      <i
+                        style={{
+                          width:
+                            (100 * row[metric]) / Math.max(1, rows[0][metric]) +
+                            "%",
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <button className="reportLink" onClick={() => open("analytics")}>
+                See full report
+              </button>
+            </>
+          )}
         </section>
       </div>
     </div>

@@ -43,9 +43,9 @@ export default function Products() {
         <div className="wrap space">
           <h2>Try the tools together</h2>
           <p className="lead">
-            In the sample project, pick a search topic, review the draft that
-            targets it and inspect the approval queue. Leave private customer
-            details out of this shared workspace.
+            Add your homepage, check the first issue in your audit and score a
+            search phrase a customer might use. Your saved findings stay in your
+            private workspace.
           </p>
           <div className="walkLinks">
             <Link href="/app" className="action">

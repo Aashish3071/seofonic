@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ManualReview } from "./ManualReview";
 import {
   pilot,
@@ -162,13 +162,45 @@ function Report({ scan }: { scan: Scan }) {
     </section>
   );
 }
-const storage = "seofonic:visibility:v1";
-const starter = discovery(pilot.category, pilot.feature).join("\n");
-export function AnswerReview({ enabled }: { enabled: boolean }) {
+export function AnswerReview({
+  enabled,
+  state,
+  workspaceId,
+  onHistory,
+}: {
+  enabled: boolean;
+  state: import("@/lib/types").WorkspaceState;
+  workspaceId: string;
+  onHistory: (scans: Scan[]) => void;
+}) {
+  const domain = hostName(state.websiteDomain);
+  const def =
+    domain === pilot.domain
+      ? { ...pilot, brand: state.organizationName }
+      : {
+          brand: state.organizationName,
+          domain,
+          category: "",
+          feature: "",
+          competitors: "",
+        };
+  const last = state.scans?.[0]?.project;
   const [manual, mode] = useState(false);
-  const [site, setSite] = useState(pilot);
-  const [questions, setQuestions] = useState(starter);
-  const [history, setHistory] = useState<Scan[]>([]);
+  const [site, setSite] = useState(
+    last
+      ? {
+          ...def,
+          brand: last.brand,
+          domain: last.domain,
+          competitors: last.competitors,
+        }
+      : def,
+  );
+  const [questions, setQuestions] = useState(
+    last?.prompts.join("\n") ??
+      (def.category ? discovery(def.category, def.feature).join("\n") : ""),
+  );
+  const history = state.scans ?? [];
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState("");
@@ -177,19 +209,6 @@ export function AnswerReview({ enabled }: { enabled: boolean }) {
     healthScore: number;
     issues: { title: string }[];
   } | null>(null);
-  useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(storage) || "[]") as Scan[];
-      if (saved.length) {
-        setHistory(saved);
-        const { prompts, ...profile } = saved[0].project;
-        setSite({ ...pilot, ...profile });
-        setQuestions(prompts.join("\n"));
-      }
-    } catch {
-      setError("Saved history is unavailable.");
-    }
-  }, []);
   async function run(check: boolean) {
     setError("");
     const project = projectSchema.safeParse({
@@ -210,6 +229,7 @@ export function AnswerReview({ enabled }: { enabled: boolean }) {
       const response = await fetch(check ? "/api/audit" : "/api/visibility", {
         method: "POST",
         headers: {
+          "x-workspace": workspaceId,
           "Content-Type": "application/json",
           ...(!check ? { Authorization: "Bearer " + code } : {}),
         },
@@ -227,12 +247,7 @@ export function AnswerReview({ enabled }: { enabled: boolean }) {
         return;
       }
       const next = [data as Scan, ...history].slice(0, 10);
-      setHistory(next);
-      try {
-        localStorage.setItem(storage, JSON.stringify(next));
-      } catch {
-        setError("Storage full. Download the evidence before leaving.");
-      }
+      onHistory(next);
     } catch {
       setError("Request interrupted. No score recorded.");
     } finally {
@@ -254,7 +269,7 @@ export function AnswerReview({ enabled }: { enabled: boolean }) {
         ))}
       </div>
       {manual ? (
-        <ManualReview />
+        <ManualReview name={state.organizationName} host={domain} />
       ) : (
         <>
           <section className="sheet">
@@ -357,20 +372,7 @@ export function AnswerReview({ enabled }: { enabled: boolean }) {
             </div>
           ) : (
             <>
-              <p>
-                Last ten scans on this browser.{" "}
-                <button
-                  className="subAction"
-                  onClick={() => {
-                    if (confirm("Clear saved scans in this browser?")) {
-                      localStorage.removeItem(storage);
-                      setHistory([]);
-                    }
-                  }}
-                >
-                  Clear history
-                </button>
-              </p>
+              <p>Last ten scans in this private workspace.</p>
               {history.map((scan, i) => (
                 <Report key={scan.date + i} scan={scan} />
               ))}

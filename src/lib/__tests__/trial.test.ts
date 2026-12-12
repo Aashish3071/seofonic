@@ -1,13 +1,32 @@
 import { it, expect } from "vitest";
-import { trialState, duration } from "../trial";
+import { activeTrial } from "../trial";
 import { reviewAnswer } from "../answers";
-it("expires at exactly seven days", () => {
-  expect(trialState(undefined, 1).status).toBe("new");
-  expect(trialState("1", duration).status).toBe("active");
-  expect(trialState("1", duration + 1).status).toBe("expired");
-  expect(trialState("bad", 1).status).toBe("expired");
-  expect(trialState("2", 1).status).toBe("expired");
+import { siteHost, siteUrl } from "../site";
+it("expires at the database deadline and rejects invalid dates", () => {
+  const date = "2026-12-19T09:00:00Z";
+  expect(activeTrial(date, Date.parse(date) - 1)).toBe(true);
+  expect(activeTrial(date, Date.parse(date))).toBe(false);
+  expect(activeTrial("bad")).toBe(false);
 });
+it("normalizes StacksGPT without treating customer subdomains as the main site", () => {
+  expect(siteUrl("www.StacksGPT.com/pricing?q=1").href).toBe(
+    "https://www.stacksgpt.com/",
+  );
+  expect(siteHost("https://www.stacksgpt.com/")).toBe("stacksgpt.com");
+  expect(siteHost("https://customer.stacksgpt.com")).toBe(
+    "customer.stacksgpt.com",
+  );
+});
+it.each([
+  "localhost",
+  "ftp://example.com",
+  "http://user:pass@site.com",
+  "127.0.0.1",
+  "https://example.com:8080",
+  "https://[::1]",
+])("rejects invalid onboarding target %s", (v) =>
+  expect(() => siteUrl(v)).toThrow(),
+);
 it("distinguishes brand mentions from source links", () => {
   expect(
     reviewAnswer(

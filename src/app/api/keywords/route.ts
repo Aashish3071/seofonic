@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { classifyIntent, classifyTailType, computeOpportunityScore } from "@/lib/keywords/engine";
-import { getWorkspaceState, saveWorkspaceState } from "@/lib/store/workspace";
+import {
+  classifyIntent,
+  classifyTailType,
+  computeOpportunityScore,
+} from "@/lib/keywords/engine";
+import { access, saveWorkspaceState } from "@/lib/store/workspace";
 import type { KeywordRecord } from "@/lib/types";
 
 const AddKeywordSchema = z.object({
@@ -14,10 +18,15 @@ const AddKeywordSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const row = await access(request);
+  if (row instanceof Response) return row;
   const body = await request.json();
   const parsed = AddKeywordSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid keyword payload." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid keyword payload." },
+      { status: 400 },
+    );
   }
 
   const data = parsed.data;
@@ -52,9 +61,10 @@ export async function POST(request: Request) {
     refreshedAt: new Date().toISOString(),
   };
 
-  const state = await getWorkspaceState();
+  const state = row.state;
   state.keywords = [newRecord, ...state.keywords];
-  await saveWorkspaceState(state);
+  const conflict = await saveWorkspaceState(row);
+  if (conflict) return conflict;
 
   return NextResponse.json({ keyword: newRecord, keywords: state.keywords });
 }
