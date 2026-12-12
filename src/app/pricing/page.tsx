@@ -3,7 +3,7 @@ import { SiteFrame } from "@/components/CustomerSite";
 export const metadata = {
   title: "Plans and 7-day trial | Seofonic",
   description:
-    "Compare Starter and Growth. Try Seofonic for seven days or run a free website audit without starting a trial.",
+    "Compare Starter, Growth and Agency. Try Seofonic for seven days or run a free website audit without starting a trial.",
 };
 const plans = [
   [
@@ -19,6 +19,13 @@ const plans = [
     "For a team publishing several times a week.",
     "12 articles per month",
     "Weekly performance report",
+  ],
+  [
+    "Agency",
+    99,
+    "For agencies managing SEO across client sites.",
+    "30 articles per month across clients",
+    "Multi-client reports and team roles",
   ],
 ] as const;
 export default function Pricing() {
@@ -45,7 +52,9 @@ export default function Pricing() {
                 <strong>${amount}</strong> USD / month
               </p>
               <ul>
-                <li>One website</li>
+                <li>
+                  {name === "Agency" ? "5 client websites" : "One website"}
+                </li>
                 <li>SEO and AI answer reviews</li>
                 <li>{articles}</li>
                 <li>{report}</li>
@@ -81,17 +90,18 @@ export default function Pricing() {
           <details>
             <summary>What’s included in the trial?</summary>
             <p>
-              Both plans open the same shared sample workspace for seven days in
-              this browser. You can review keywords, try an AI answer check and
-              edit sample drafts. Keep private client information out of the
-              demo.
+              All three plans open the same shared sample workspace for seven
+              days in this browser. You can review keywords, try an AI answer
+              check and edit sample drafts. Keep private client information out
+              of the demo.
             </p>
           </details>
           <details>
             <summary>Can I use Seofonic for several clients?</summary>
             <p>
-              Each planned subscription covers one site. Separate client
-              workspaces are still in development.{" "}
+              Starter and Growth cover one website each. Agency is planned for
+              five client websites. Separate client workspaces are still in
+              development.{" "}
               <Link href="/agencies">Explore an agency workflow</Link>.
             </p>
           </details>

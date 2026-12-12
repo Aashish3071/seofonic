@@ -76,7 +76,7 @@ export const products = [
     tab: "answers",
     title: "Does the AI answer mention your business?",
     summary:
-      "Paste an answer from an AI search tool. See whether it names your brand, links to your site or points customers elsewhere.",
+      "Check a pasted answer or build a set of discovery questions. The monitoring pilot separates brand mentions from website citations.",
     example:
       "A hotel appears in an answer about family stays, but the source is a travel directory. Check whether your own room page gives the same details about beds, occupancy and breakfast.",
     tip: "Ask a question your customers use. Copy the answer with its full source URLs into AI SEO. Compare the cited pages with your own, update any missing facts and repeat the question later. Results reflect only the answer you paste.",

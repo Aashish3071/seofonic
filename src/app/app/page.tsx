@@ -16,7 +16,8 @@ export default async function AppWorkspacePage({
   searchParams: Promise<{ view?: string; plan?: string }>;
 }) {
   const { view, plan } = await searchParams;
-  const chosen = plan === "Starter" || plan === "Growth" ? plan : "";
+  const chosen =
+    plan === "Starter" || plan === "Growth" || plan === "Agency" ? plan : "";
   const trial = trialState((await cookies()).get(trialCookie)?.value);
   async function start() {
     "use server";
@@ -77,6 +78,10 @@ export default async function AppWorkspacePage({
   return (
     <WorkspaceShell
       expires={trial.end}
+      scansEnabled={Boolean(
+        process.env.OPENAI_API_KEY &&
+        (process.env.SEO_SCAN_TOKEN?.length ?? 0) >= 24,
+      )}
       view={view}
       initialState={await getWorkspaceState()}
     />

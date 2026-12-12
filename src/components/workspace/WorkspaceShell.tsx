@@ -54,9 +54,11 @@ type NavId = (typeof NAV_ITEMS)[number]["id"];
 export function WorkspaceShell({
   initialState,
   expires,
+  scansEnabled,
   view,
 }: {
   expires: number;
+  scansEnabled: boolean;
   initialState: WorkspaceState;
   view?: string;
 }) {
@@ -206,7 +208,7 @@ export function WorkspaceShell({
   const current = NAV_ITEMS.find((item) => item.id === activeTab)!;
   const descriptions: Record<NavId, string> = {
     answers:
-      "Check whether a pasted AI answer names your brand or links to your website.",
+      "Track brand mentions and cited pages across a fixed set of customer questions.",
     overview:
       "Choose a page to improve or review a change that needs your approval.",
     agent: "Ask about a finding or a topic in the sample project.",
@@ -250,7 +252,9 @@ export function WorkspaceShell({
       </aside>
       <div className="work">
         <header>
-          <span>{state.organizationName}</span>
+          <span>
+            {activeTab === "answers" ? "AI search" : state.organizationName}
+          </span>
           <Link href="/resources">SEO guides</Link>
         </header>
         <main>
@@ -287,7 +291,7 @@ export function WorkspaceShell({
             <Dashboard state={state} open={navigate} />
           )}
           <div className="modules">
-            {activeTab === "answers" && <AnswerReview />}
+            {activeTab === "answers" && <AnswerReview enabled={scansEnabled} />}
             {activeTab === "overview" && <OverviewModule {...moduleProps} />}
             {activeTab === "agent" && <AgentModule state={state} />}
             {activeTab === "audit" && <AuditModule {...moduleProps} />}
