@@ -1,0 +1,95 @@
+/* Design tokens. Every colour, size and space on the marketing site comes
+   from here. Light and dark values are paired with light-dark(); the visitor's
+   OS setting decides which one shows. */
+
+.sf {
+  color-scheme: light dark;
+
+  /* Brand palette */
+  --green-950: #002e27;
+  --green-900: #00463c;
+  --green-800: #0a5c4f;
+  --green-200: #b9dccf;
+  --lime-100: #e6f5c8;
+  --coral-500: #ff6f59;
+  --coral-600: #f05a43;
+  --coral-ink: #2a0c06;
+
+  /* Semantic colours */
+  --bg: light-dark(#ffffff, #0b1412);
+  --bg-alt: light-dark(#f3f6f4, #0f1a17);
+  --surface: light-dark(#ffffff, #13201d);
+  --surface-sunk: light-dark(#f6f8f7, #0e1916);
+  --ink: light-dark(#0e1d1a, #e7eeeb);
+  --ink-muted: light-dark(#4a5c57, #a2b4ae);
+  --ink-faint: light-dark(#6b7c77, #7d918b);
+  --line: light-dark(#dfe6e3, #24342f);
+  --line-strong: light-dark(#c6d1cd, #34463f);
+  --brand: light-dark(#00463c, #8ad6bd);
+  --brand-soft: light-dark(#e3f0ea, #15302a);
+  --accent: var(--coral-500);
+  --accent-hover: var(--coral-600);
+  --on-accent: var(--coral-ink);
+  --good: light-dark(#13795b, #6fd3a8);
+  --warn: light-dark(#9a5b00, #f2b45c);
+  --bad: light-dark(#b4321f, #ff8a77);
+
+  /* Dark bands (hero, closing CTA) keep one look in both themes */
+  --band: light-dark(#00463c, #062a24);
+  --band-deep: light-dark(#003a32, #04211c);
+  --on-band: #ffffff;
+  --on-band-muted: #bcd8cf;
+  --on-band-line: rgba(255, 255, 255, 0.16);
+
+  /* Type */
+  --font-display:
+    "Inter Tight Variable", "Inter Variable", ui-sans-serif, system-ui,
+    sans-serif;
+  --font-body:
+    "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, sans-serif;
+  --text-xs: 0.8125rem; /* 13px */
+  --text-sm: 0.875rem; /* 14px */
+  --text-base: 1rem; /* 16px */
+  --text-md: 1.0625rem; /* 17px */
+  --text-lg: 1.1875rem; /* 19px */
+  --text-h4: 1.125rem;
+  --text-h3: clamp(1.1875rem, 1.1rem + 0.35vw, 1.375rem);
+  --text-h2: clamp(1.875rem, 1.35rem + 2.1vw, 2.75rem);
+  --text-h1: clamp(2.25rem, 1.5rem + 3vw, 3.25rem);
+  --text-stat: clamp(3rem, 2rem + 4vw, 4.5rem);
+  --leading-tight: 1.06;
+  --leading-snug: 1.3;
+  --leading-body: 1.6;
+
+  /* Space (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-section: clamp(4rem, 2.5rem + 5vw, 7rem);
+
+  /* Layout */
+  --container: 1200px;
+  --container-narrow: 760px;
+  --gutter: max(16px, 4.5vw);
+  --header-h: 68px;
+
+  /* Shape and depth */
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(10, 30, 25, 0.06);
+  --shadow:
+    0 1px 2px rgba(10, 30, 25, 0.05), 0 8px 24px -8px rgba(10, 30, 25, 0.12);
+  --shadow-lg:
+    0 2px 4px rgba(0, 20, 16, 0.08), 0 24px 60px -20px rgba(0, 20, 16, 0.45);
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

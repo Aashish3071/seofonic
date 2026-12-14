@@ -1,0 +1,166 @@
+/* Reset and element defaults. Everything is scoped under .sf so the
+   marketing site's styles never reach the workspace at /app. */
+
+.sf,
+.sf *,
+.sf::before,
+.sf *::before,
+.sf::after,
+.sf *::after {
+  box-sizing: border-box;
+}
+.sf,
+.sf * {
+  margin: 0;
+  min-width: 0;
+}
+
+html:has(.sf) {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 84px; /* header height + 16px */
+}
+
+.sf {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+.sf img,
+.sf svg {
+  display: block;
+  max-width: 100%;
+}
+.sf img {
+  height: auto;
+}
+
+.sf h1,
+.sf h2,
+.sf h3,
+.sf h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.sf h1 {
+  font-size: var(--text-h1);
+}
+.sf h2 {
+  font-size: var(--text-h2);
+}
+.sf h3 {
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+  letter-spacing: -0.01em;
+}
+.sf h4 {
+  font-size: var(--text-h4);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+  letter-spacing: -0.005em;
+}
+
+.sf p {
+  text-wrap: pretty;
+}
+
+.sf a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.sf a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.sf ul[class],
+.sf ol[class] {
+  list-style: none;
+  padding: 0;
+}
+
+.sf button,
+.sf input,
+.sf select,
+.sf textarea {
+  font: inherit;
+  color: inherit;
+}
+.sf button {
+  cursor: pointer;
+}
+
+.sf table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.sf :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.sf .skip-link {
+  position: absolute;
+  left: var(--space-4);
+  top: -100px;
+  z-index: 100;
+  background: var(--ink);
+  color: var(--bg);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+.sf .skip-link:focus {
+  top: var(--space-4);
+}
+
+.sf .visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf,
+  .sf *,
+  .sf::before,
+  .sf *::before,
+  .sf::after,
+  .sf *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Let the page canvas match the site in dark mode (no white edges on overscroll). */
+html:has(.sf:not(.sf--light)) {
+  color-scheme: light dark;
+}
+html:has(.sf:not(.sf--light)) body {
+  background: light-dark(#ffffff, #0b1412);
+}
+
+/* Older pages that keep their own styles use the light theme only, and the
+   header and footer wrappers step out of layout so the header can stay sticky. */
+.sf.sf--light {
+  color-scheme: light;
+}
+.sf.sf--frame {
+  display: contents;
+}

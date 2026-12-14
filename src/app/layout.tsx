@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./customer.css";
+import { origin } from "@/lib/origin";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(origin()),
+  openGraph: { type: "website", siteName: "Seofonic" },
   title: "Seofonic | SEO and AI search for businesses and agencies",
   description:
     "Run a free website audit, review AI answers and improve the pages customers find in search. Try Seofonic for 7 days.",
