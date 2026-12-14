@@ -58,6 +58,8 @@ export interface AuditReport {
   unknownChecksCount: number;
   checks: AuditCheckResult[];
   issues: SeoIssue[];
+  /** Raw facts read on the page, used by the analysis engine. Older reports lack it. */
+  signals?: PageSignals;
   pageSummary: {
     title: string;
     metaDescription: string;
@@ -73,6 +75,26 @@ export interface AuditReport {
     https: boolean;
     loadTimeMs: number;
   };
+}
+
+export interface PageSignals {
+  blockedSearchCrawlers: string[];
+  blockedTrainingCrawlers: string[];
+  /** False when robots.txt couldn't be read, so crawler access is unknown. */
+  robotsChecked: boolean;
+  readableWithoutJs: boolean;
+  readableWords: number;
+  h1: string;
+  headings: string[];
+  schemaTypes: string[];
+  entityType: string | null;
+  entityHasSameAs: boolean;
+  llmsTxt: "pass" | "fail" | "unknown";
+  noindex: boolean;
+  fieldData: import("./crawler/fieldData").FieldData | null;
+  fieldDataStatus: "ok" | "no_data" | "not_configured" | "error";
+  /** The page's readable text, cut to 4,000 characters. */
+  text: string;
 }
 
 export interface BusinessProfileField {

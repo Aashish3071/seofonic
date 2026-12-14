@@ -11,6 +11,7 @@ import {
   assessCrawlerAccess,
   assessLlmsTxt,
   assessNoJsRendering,
+  readableText,
   summarizeSchema,
   type FetchedTextFile,
 } from "./ai-readiness";
@@ -589,6 +590,28 @@ export function analyzeHtmlForAudit(params: {
       unknownChecksCount: checks.length - knownChecks.length,
       checks,
       issues,
+      signals: {
+        blockedSearchCrawlers: crawlers.blockedSearch,
+        blockedTrainingCrawlers: crawlers.blockedTraining,
+        robotsChecked: crawlers.status !== "unknown",
+        readableWithoutJs: noJs.status === "pass",
+        readableWords: noJs.words,
+        h1: $("h1").first().text().replace(/\s+/g, " ").trim(),
+        headings: $("h1, h2, h3")
+          .map((_, el) => $(el).text().replace(/\s+/g, " ").trim())
+          .get()
+          .filter(Boolean)
+          .slice(0, 60),
+        schemaTypes: schema.types,
+        entityType: schema.entityType,
+        entityHasSameAs: schema.entityHasSameAs,
+        llmsTxt: llms.status,
+        noindex: robotsMeta.includes("noindex"),
+        fieldData: field.status === "ok" ? field.data : null,
+        fieldDataStatus: field.status,
+        // Kept short: used only to check that AI drafts add no new facts.
+        text: readableText($).slice(0, 4000),
+      },
       pageSummary: {
         title,
         metaDescription,

@@ -203,8 +203,12 @@ export type SchemaSummary = {
   entityHasSameAs: boolean;
 };
 
-const ENTITY_TYPE =
-  /^(Organization|Corporation|NGO|Person|OnlineBusiness|OnlineStore|LocalBusiness|\w*(Organization|Business|Store|Restaurant|Agency|Service|Clinic|Practice|Office))$/;
+// LocalBusiness subtypes whose names don't end in a word the pattern below catches.
+const LOCAL_TYPES =
+  "Bakery|CafeOrCoffeeShop|BarOrPub|Brewery|Winery|IceCreamShop|FastFoodRestaurant|FoodEstablishment|Dentist|Physician|Optician|Pharmacy|Hospital|Hotel|Motel|Hostel|Resort|LodgingBusiness|Plumber|Electrician|Locksmith|RoofingContractor|GeneralContractor|HVACBusiness|HousePainter|MovingCompany|Attorney|Notary|LegalService|AutoRepair|AutoDealer|BeautySalon|HairSalon|NailSalon|DaySpa|HealthClub|ExerciseGym|SportsActivityLocation|ChildCare|Preschool|School|Library|Museum|Florist|RealEstateAgent|AccountingService|FinancialService|InsuranceAgency|TravelAgency";
+const ENTITY_TYPE = new RegExp(
+  `^(Organization|Corporation|NGO|Person|OnlineBusiness|OnlineStore|LocalBusiness|${LOCAL_TYPES}|\\w*(Organization|Business|Store|Restaurant|Agency|Service|Clinic|Practice|Office))$`,
+);
 
 function bareType(t: string) {
   return t.replace(/^https?:\/\/schema\.org\//i, "").replace(/^schema:/i, "");
