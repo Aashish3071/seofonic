@@ -51,7 +51,7 @@ export default function WebsiteAuditPage() {
             ],
             [
               "Stop at a report.",
-              "Lets you check the same page again as soon as the fix is published.",
+              "Turns each fix into a task in the workspace, with an owner and a date.",
             ],
           ],
         },
@@ -80,8 +80,8 @@ export default function WebsiteAuditPage() {
             },
             {
               name: "Real-visitor speed.",
-              body: "Speed data from real Chrome visitors, as Google publishes it for the page.",
-              note: "This check isn’t connected yet, so it’s left out of every score for now.",
+              body: "Speed data from real Chrome visitors, where Google publishes it for the page.",
+              note: "If there isn’t enough data, the check is left out of the score.",
             },
           ],
         },

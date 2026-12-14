@@ -812,7 +812,7 @@ export default function HomePage() {
               <div className="feature">
                 <h4>Keep a clear list of what’s next.</h4>
                 <p>
-                  Each task keeps the evidence behind it and a status, so
+                  Every finding becomes a task with an owner and a status, so
                   nothing gets lost between reports.
                 </p>
               </div>
