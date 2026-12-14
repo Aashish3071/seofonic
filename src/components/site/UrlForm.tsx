@@ -25,7 +25,16 @@ export function normaliseUrl(value: string): string | null {
  * Website address field that opens the free audit. Works as a plain GET form
  * without JavaScript; with it, the address is checked before leaving the page.
  */
-export function UrlForm() {
+export function UrlForm({
+  onUrl,
+  defaultValue,
+  busy = false,
+}: {
+  /** Run the check on this page instead of opening the audit page. */
+  onUrl?: (url: string) => void;
+  defaultValue?: string;
+  busy?: boolean;
+} = {}) {
   const router = useRouter();
   const noteId = useId();
   const [error, setError] = useState(false);
@@ -41,7 +50,8 @@ export function UrlForm() {
       input.focus();
       return;
     }
-    router.push(`${routes.audit}?url=${encodeURIComponent(url)}`);
+    if (onUrl) onUrl(url);
+    else router.push(`${routes.audit}?url=${encodeURIComponent(url)}`);
   }
 
   return (
@@ -66,14 +76,20 @@ export function UrlForm() {
           autoCapitalize="off"
           spellCheck={false}
           placeholder="yourbusiness.com"
+          defaultValue={defaultValue}
           required
           aria-describedby={noteId}
           aria-invalid={error || undefined}
           onInput={() => setError(false)}
         />
       </label>
-      <button className="btn btn--primary" type="submit">
-        Check my website
+      <button
+        className="btn btn--primary"
+        type="submit"
+        disabled={busy}
+        aria-disabled={busy || undefined}
+      >
+        {busy ? "Checking…" : "Check my website"}
       </button>
       <p
         className="url-form__note"

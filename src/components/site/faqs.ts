@@ -45,6 +45,178 @@ export const faqs = {
       a: "No. Each score comes with a plain explanation.",
     },
   ],
+  websiteAudit: [
+    {
+      q: "Is the website audit free?",
+      a: "Yes. Check any public page with no account or card. It doesn’t start the trial.",
+    },
+    {
+      q: "What does it check?",
+      a: "Ten things: a secure connection, whether the page loads and can be indexed, the title, the search description, the canonical address, the main heading, the mobile viewport, image descriptions, structured data and real-visitor speed data.",
+    },
+    {
+      q: "Why is a check marked unavailable?",
+      a: "Some data, such as real-visitor speed, isn’t published for every page. An unavailable check carries no weight, so it can’t lower your score.",
+    },
+    {
+      q: "Does a high score mean my page will rank?",
+      a: "No. The score shows whether search engines can read the page clearly. Ranking also depends on what the page says and who else answers the same search.",
+    },
+    {
+      q: "Can it check a page behind a login?",
+      a: "No. It reads the public version of a page, the same way a search engine does.",
+    },
+  ],
+  aiSeo: [
+    {
+      q: "Which AI assistants does it work with?",
+      a: "You can paste an answer from any assistant into the review. The monitoring pilot runs questions through OpenAI web search.",
+    },
+    {
+      q: "What’s the difference between a mention and a citation?",
+      a: "A mention is your name in the answer text. A citation is a link to your own website. An answer can mention you and still send the reader to a directory.",
+    },
+    {
+      q: "Why test with questions that leave out my brand?",
+      a: "A question that names you already supplies the answer. New customers ask about the service, so that’s the test that shows whether you’re found.",
+    },
+    {
+      q: "Can Seofonic make AI answers recommend me?",
+      a: "No one can promise that. Seofonic shows what answers say and which sources they rely on, so you can correct the details customers need.",
+    },
+  ],
+  competitorResearch: [
+    {
+      q: "How do I know who my competitors are?",
+      a: "Search for your main service the way a customer would. The businesses and guides that appear are the pages to compare.",
+    },
+    {
+      q: "Will Seofonic copy a competitor’s content?",
+      a: "No. It points out questions other pages answer and yours doesn’t. The answer should come from what your business can confirm.",
+    },
+    {
+      q: "Does it track competitor rankings?",
+      a: "No. It compares what pages cover. Search reports for your own pages need Google Search Console, which is coming soon.",
+    },
+    {
+      q: "What can I try in the trial?",
+      a: "The workspace opens with a sample project, so you can see a full comparison before you work on your own site.",
+    },
+  ],
+  contentReview: [
+    {
+      q: "Does Seofonic write the page for me?",
+      a: "It drafts fixes and reviews drafts against six criteria. A person on your team still checks the facts and approves the final text.",
+    },
+    {
+      q: "Why does a draft need 85?",
+      a: "It’s the bar Seofonic sets for a page that’s ready for a person to sign off. The score shows which of the six parts needs more work.",
+    },
+    {
+      q: "What stops a draft from being ready?",
+      a: "A draft with no attached sources, or one under 300 words, is blocked whatever its score.",
+    },
+    {
+      q: "Can it check medical, legal or financial advice?",
+      a: "Not on its own. Ask a qualified expert to review that kind of guidance before you publish it.",
+    },
+    {
+      q: "Can it publish to my website?",
+      a: "Not yet. WordPress publishing is coming soon, and nothing will be published without your approval.",
+    },
+  ],
+  seoPlanning: [
+    {
+      q: "Where do the tasks come from?",
+      a: "From findings in the audit, keyword research, competitor research and content review. Each task keeps the evidence it came from.",
+    },
+    {
+      q: "Will Seofonic change my website on its own?",
+      a: "Never. It has no permission to publish. You or your team make each change you approve.",
+    },
+    {
+      q: "Can I give tasks to my team?",
+      a: "Every task has an owner. Team roles across several clients are planned for the Agency plan.",
+    },
+    {
+      q: "How do I know a change worked?",
+      a: "Each task says what to check once the change is live. Search reports for changed pages are coming soon with Google Search Console.",
+    },
+  ],
+  searchPerformance: [
+    {
+      q: "When will search performance be available?",
+      a: "It needs Google Search Console, which is coming soon. Until then, the trial includes a sample report so you can see the layout.",
+    },
+    {
+      q: "Will I need to connect Google Search Console?",
+      a: "Yes. Seofonic will ask for read access to your property, and you approve the connection.",
+    },
+    {
+      q: "Why compare equal periods?",
+      a: "Search demand changes by season and by day of the week. Comparing the same number of days before and after a change gives a fairer picture.",
+    },
+    {
+      q: "Do more clicks mean more customers?",
+      a: "Not always. Check enquiries or sales from the page as well, because a click from the wrong search doesn’t turn into business.",
+    },
+  ],
+  smallBusinesses: [
+    {
+      q: "How much does it cost?",
+      a: "The website audit is free. Plans are proposed from $19 a month, and you can try the whole workspace for 7 days with no card.",
+    },
+    {
+      q: "How much time does it take each week?",
+      a: "Most weeks it’s a short list of tasks. Pick one, make the change and check it off.",
+    },
+    {
+      q: "Do I need a developer?",
+      a: "Usually not. Most fixes are words you change in your own site editor, like a page title or opening hours.",
+    },
+  ],
+  marketingTeams: [
+    {
+      q: "How does it fit with the writers we already have?",
+      a: "Seofonic gives each writer a brief built from a real customer question and reviews the draft before it goes to an editor.",
+    },
+    {
+      q: "Who approves a draft?",
+      a: "Someone on your team. A draft needs a score of 85 and no blocking issues, then a person checks the facts and signs it off.",
+    },
+    {
+      q: "Can several people work in one workspace?",
+      a: "Every task has an owner, so you can see who is writing and who is reviewing. Team roles are planned for the Agency plan.",
+    },
+  ],
+  agencies: [
+    {
+      q: "Can I manage several clients?",
+      a: "Separate client workspaces and approval queues are planned for the Agency plan, which is in early access. The trial covers one website.",
+    },
+    {
+      q: "Can I show a client the evidence?",
+      a: "Yes. Every finding keeps the page address, what the audit saw and the suggested fix, so you can explain each change.",
+    },
+    {
+      q: "Can I use client data in the trial?",
+      a: "Use public page addresses for the audit. The shared trial uses a sample project for everything else.",
+    },
+  ],
+  seoSpecialists: [
+    {
+      q: "Where does the data come from?",
+      a: "The audit reads the public page. Keyword numbers come from your own estimates until Google Keyword Planner is connected, and page reports need Google Search Console, which is coming soon.",
+    },
+    {
+      q: "Can I see how scores are worked out?",
+      a: "Yes. Each score shows its parts and their weights, and the audit shows the evidence for every check.",
+    },
+    {
+      q: "Does it check AI answers?",
+      a: "Yes. It separates mentions of a business from links to its site, and shows which sources an answer relied on.",
+    },
+  ],
   pricing: [
     {
       q: "What happens after seven days?",

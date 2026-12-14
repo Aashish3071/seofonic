@@ -1,52 +1,106 @@
-import Link from "next/link";
-import { SiteFrame, Intro } from "@/components/CustomerSite";
-export const metadata = {
-  title: "About Seofonic | How we evaluate SEO work",
-  description:
-    "Learn what Seofonic checks on a public page, how it handles uncertain information and which decisions stay with your team.",
+import type { Metadata } from "next";
+import { SiteShell } from "@/components/site/SiteShell";
+import { PageHero, CtaBand } from "@/components/site/PageHero";
+import { routes } from "@/components/site/routes";
+
+const title = "About Seofonic | How we evaluate SEO work";
+const description =
+  "What Seofonic checks on a public page, how it handles uncertain information and which decisions stay with your team.";
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: routes.about },
+  openGraph: { title, description, url: routes.about },
 };
-export default function About() {
+
+const principles: [string, string, string][] = [
+  [
+    "What we look for",
+    "A search connected to a decision.",
+    "If a visitor needs a delivery date, a paragraph about great customer care won’t help. The useful change might be one sentence about order deadlines.",
+  ],
+  [
+    "Where the evidence comes from",
+    "What we saw, kept apart from what we think.",
+    "A missing title is something we can observe. A claim that the title cost you a sale is a guess. We keep the two separate and show which checks we couldn’t complete.",
+  ],
+  [
+    "Who approves a change",
+    "The person responsible for the business.",
+    "You confirm services, prices and claims. You can correct the details we read from your homepage, and the workspace has no permission to publish to your website.",
+  ],
+  [
+    "What counts as a result",
+    "Business, not just clicks.",
+    "A shop might count orders for one service. An agency might count enquiries that meet the client’s brief. Clicks and AI mentions help explain how people find you, but neither guarantees business.",
+  ],
+];
+
+export default function AboutPage() {
   return (
-    <SiteFrame>
-      <Intro tag="About Seofonic" title="Why we start with a customer question">
+    <SiteShell>
+      <PageHero
+        label="About Seofonic"
+        title="Why we start with a customer question."
+      >
         A business owner wants to know why a service page gets visits but few
         enquiries. A writer wants to know which details are missing. Both need a
         reason to change the page before they spend time rewriting it.
-      </Intro>
-      <article className="copy bottom">
-        <h2>What we look for</h2>
-        <p>
-          Seofonic helps small businesses and the teams that work with them
-          connect a search to a decision. If a visitor needs a delivery date, a
-          paragraph about great customer care won’t help. The useful change
-          might be a single sentence about order deadlines.
-        </p>
-        <h2>Where the evidence comes from</h2>
-        <p>
-          The public audit checks what a page returns when we request it. A
-          missing title is observable. A claim that the title cost you a sale is
-          a hypothesis. We keep those two kinds of information separate and show
-          which checks we couldn’t complete.
-        </p>
-        <h2>Who approves a change?</h2>
-        <p>
-          The person responsible for the business should confirm its services,
-          prices and claims. You can correct details extracted from your
-          homepage in your private workspace. It has no permission to publish to
-          your website. Authorised WordPress publishing and private Search
-          Console reporting are planned.
-        </p>
-        <h2>What counts as a result</h2>
-        <p>
-          A shop might measure orders for a specific service. An agency might
-          report enquiries that meet the client’s brief. Search clicks and AI
-          mentions help explain where customers find you, but neither guarantees
-          business or a particular ranking.
-        </p>
-        <Link className="line" href="/resources">
-          Plan your first month
-        </Link>
-      </article>
-    </SiteFrame>
+      </PageHero>
+      <section className="section" aria-labelledby="principles-title">
+        <div className="container">
+          <div className="section-head">
+            <p className="label">How we work</p>
+            <h2 id="principles-title">Four things we hold to.</h2>
+          </div>
+          <div className="principles principles--4">
+            {principles.map(([label, heading, body]) => (
+              <div className="principle" key={label}>
+                <p className="principle__label">{label}</p>
+                <h3>{heading}</h3>
+                <p>{body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section
+        className="section section--alt"
+        aria-labelledby="building-title"
+      >
+        <div className="container split" style={{ alignItems: "start" }}>
+          <div>
+            <p className="label">Where we are</p>
+            <h2 id="building-title">Built with our first users.</h2>
+          </div>
+          <div className="prose">
+            <p>
+              Seofonic is new. The website audit is free for any public page,
+              and the workspace is open for a 7-day trial while plans are
+              finalised.
+            </p>
+            <p>
+              Some connections are still on the way, including Google Search
+              Console, Google Keyword Planner and WordPress publishing. We mark
+              those as coming soon wherever they appear, and we don’t describe
+              them as working until they do.
+            </p>
+          </div>
+        </div>
+      </section>
+      <CtaBand
+        title="Plan your first month."
+        lead="Follow the 30-day guide on one service page, or start with a free check."
+        actions={[
+          { label: "Read the 30-day guide", href: routes.guide },
+          { label: "Check my website", href: routes.audit },
+        ]}
+        note={{
+          title: "Nothing publishes without you",
+          body: "Seofonic suggests and drafts. You or your team make every change to your website.",
+        }}
+      />
+    </SiteShell>
   );
 }
