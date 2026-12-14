@@ -137,17 +137,19 @@ export async function collectDataset(state: WorkspaceState, opts: CollectOptions
           : { source: "crux", status: "error", reason: "Google’s speed data couldn’t be read." },
   );
 
-  // Lab tests only when real visitors find the site slow, to explain why.
+  // Lab tests explain why a page is slow. With a PageSpeed key they run on every
+  // check; without one they run only when real visitors already find it slow.
   let lab: LabResult[] = [];
   const speed = signals?.fieldData ?? null;
-  if (speed && (["lcp", "inp", "cls"] as const).some((k) => speed[k]?.rating === "poor") && pages[0]) {
-    const result = await (opts.fetchers?.lab ?? fetchLab)(pages[0].url).catch(() => null);
+  const slowForVisitors = !!speed && (["lcp", "inp", "cls"] as const).some((k) => speed[k]?.rating === "poor");
+  if (pages[0] && (slowForVisitors || !!env.PAGESPEED_API_KEY?.trim())) {
+    const result = await (opts.fetchers?.lab ?? fetchLab)(pages[0].url, env.PAGESPEED_API_KEY).catch(() => null);
     if (result) lab = [result];
   }
   sources.push(
     lab.length
       ? { source: "pagespeed", status: "connected", fetchedAt: lab[0].fetchedAt }
-      : { source: "pagespeed", status: "not_enough_data", reason: "Only run when real visitors find the site slow." },
+      : { source: "pagespeed", status: "not_enough_data", reason: "Runs after a website check, or when real visitors find the site slow." },
   );
 
   const fromChatGpt = fromScans(state.scans ?? [], site);

@@ -119,7 +119,10 @@ export interface KeywordRecord {
   currentGscPosition: number | null;
   opportunityScore: number;
   confidence: "high" | "medium" | "reduced";
-  source: "google_ads_explorer" | "gsc" | "seed_analysis";
+  source: "google_ads_explorer" | "google_ads_keyword_planner" | "gsc" | "seed_analysis";
+  /** Typical top-of-page bid range in the account currency, from Keyword Planner. */
+  bidLow?: number | null;
+  bidHigh?: number | null;
   refreshedAt: string;
 }
 
