@@ -16,8 +16,8 @@ export function BrandLogo({
       )}
       <Image
         src={`/seofonic-wordmark-${theme}.png`}
-        width={size === "sm" ? 100 : 116}
-        height={size === "sm" ? 21 : 24}
+        width={size === "sm" ? 112 : 130}
+        height={size === "sm" ? 19 : 22}
         alt="Seofonic"
         unoptimized
       />
