@@ -136,6 +136,10 @@ export const audiences = [
 export const guides = [
   {
     slug: "blog/page-titles",
+    description:
+      "A three-step test for vague page titles such as “Home” or “Our services”: read the tab as a searcher would, lead with the service, then check the page delivers.",
+    published: "2026-12-12",
+    updated: "2026-12-14",
     name: "How to rewrite a vague page title",
     summary: "A simple test for titles such as “Home” or “Our services”.",
     sections: [
@@ -156,6 +160,10 @@ export const guides = [
   },
   {
     slug: "blog/customer-questions",
+    description:
+      "Use the exact words from customer enquiries to decide whether a question needs one sentence beside your prices or a guide page of its own.",
+    published: "2026-12-12",
+    updated: "2026-12-14",
     name: "When does a question need its own page?",
     summary:
       "Use customer conversations to choose between a short answer and a new article.",
@@ -177,6 +185,10 @@ export const guides = [
   },
   {
     slug: "blog/service-page",
+    description:
+      "A final check before a service page goes live: read it as a first-time buyer, trace every price and promise, then test the booking path on a phone.",
+    published: "2026-12-12",
+    updated: "2026-12-14",
     name: "A final read before publishing a service page",
     summary: "Check prices, promises and the path to booking.",
     sections: [
@@ -197,6 +209,10 @@ export const guides = [
   },
   {
     slug: "blog/ai-citations",
+    description:
+      "When an AI answer names your business but links elsewhere: save the exact question, check what the source supports, make your page easy to verify, then re-test.",
+    published: "2026-12-12",
+    updated: "2026-12-14",
     name: "Who gets the click when AI names your brand?",
     summary:
       "Trace an answer back to its source and decide whether the information needs correcting.",

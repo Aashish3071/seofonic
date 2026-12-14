@@ -432,3 +432,14 @@
     max-width: none;
   }
 }
+
+.sf .article .article__meta {
+  margin-bottom: calc(-1 * var(--space-6));
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+.sf .article .article__meta a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

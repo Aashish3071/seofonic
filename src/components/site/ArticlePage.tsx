@@ -4,6 +4,7 @@ import { SiteShell } from "./SiteShell";
 import { PageHero } from "./PageHero";
 import { RelatedTools } from "./FeaturePage";
 import { routes } from "./routes";
+import { SITE_URL, breadcrumbs, jsonLd } from "@/lib/seo";
 
 type Guide = (typeof guides)[number];
 
@@ -11,14 +12,35 @@ type Guide = (typeof guides)[number];
 export function ArticlePage({ item }: { item: Guide }) {
   const tool = products[item.tool];
   const others = guides.filter((g) => g.slug !== item.slug);
+  const url = `${SITE_URL}/${item.slug}`;
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: item.name,
-    description: item.summary,
-    publisher: { "@type": "Organization", name: "Seofonic" },
-    mainEntityOfPage: `https://www.seofonic.com/${item.slug}`,
+    description: item.description,
+    datePublished: item.published,
+    dateModified: item.updated,
+    image: `${SITE_URL}/opengraph-image`,
+    author: {
+      "@type": "Organization",
+      name: "Seofonic",
+      url: `${SITE_URL}/about`,
+    },
+    publisher: { "@id": `${SITE_URL}/#organization` },
+    mainEntityOfPage: url,
+    inLanguage: "en",
   };
+  const trail = breadcrumbs([
+    { name: "Blog", path: routes.blog },
+    { name: item.name, path: "/" + item.slug },
+  ]);
+  const date = (iso: string) =>
+    new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    });
   return (
     <SiteShell>
       <PageHero label="Blog" title={item.name}>
@@ -27,6 +49,17 @@ export function ArticlePage({ item }: { item: Guide }) {
       <section className="section">
         <div className="container article-layout">
           <article className="article">
+            <div className="article__meta">
+              By the <Link href={routes.about}>Seofonic team</Link> · Published{" "}
+              <time dateTime={item.published}>{date(item.published)}</time>
+              {item.updated !== item.published && (
+                <>
+                  {" "}
+                  · Updated{" "}
+                  <time dateTime={item.updated}>{date(item.updated)}</time>
+                </>
+              )}
+            </div>
             {item.sections.map(([title, body], i) => (
               <section key={title}>
                 <span className="article__step" aria-hidden="true">
@@ -63,9 +96,7 @@ export function ArticlePage({ item }: { item: Guide }) {
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
-        }}
+        dangerouslySetInnerHTML={{ __html: jsonLd([structuredData, trail]) }}
       />
     </SiteShell>
   );

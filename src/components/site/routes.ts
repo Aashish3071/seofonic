@@ -19,6 +19,7 @@ export const routes = {
   workspace: "/app",
   about: "/about",
   pricing: "/pricing",
+  platform: "/products",
 } as const;
 
 export type RouteName = keyof typeof routes;

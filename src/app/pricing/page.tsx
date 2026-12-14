@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ogBase } from "@/lib/seo";
 import Link from "next/link";
 import { SiteShell } from "@/components/site/SiteShell";
 import { routes } from "@/components/site/routes";
@@ -7,12 +8,13 @@ import { Faq } from "@/components/site/Faq";
 import { faqs } from "@/components/site/faqs";
 
 export const metadata: Metadata = {
-  title: "Pricing | Seofonic",
+  title: "Seofonic pricing: plans and a free 7-day trial",
   description:
     "Proposed Seofonic plans for owners, growing teams and agencies. Try the full workspace free for 7 days, or check any page free.",
   alternates: { canonical: "/pricing" },
   openGraph: {
-    title: "Pricing | Seofonic",
+    ...ogBase,
+    title: "Seofonic pricing: plans and a free 7-day trial",
     description:
       "Proposed Seofonic plans for owners, growing teams and agencies. Try the full workspace free for 7 days, or check any page free.",
     url: "/pricing",

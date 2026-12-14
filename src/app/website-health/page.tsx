@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ogBase } from "@/lib/seo";
 import { FeaturePage } from "@/components/site/FeaturePage";
 import { AuditHero } from "@/components/site/AuditHero";
 import { routes } from "@/components/site/routes";
@@ -13,7 +14,12 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: routes.websiteAudit },
-  openGraph: { title, description, url: routes.websiteAudit },
+  openGraph: {
+    ...ogBase,
+    title,
+    description,
+    url: routes.websiteAudit,
+  },
 };
 
 export default function WebsiteAuditPage() {
@@ -45,7 +51,7 @@ export default function WebsiteAuditPage() {
             ],
             [
               "Stop at a report.",
-              "Turns each fix into a task in the workspace, with an owner and a date.",
+              "Lets you check the same page again as soon as the fix is published.",
             ],
           ],
         },
@@ -74,8 +80,8 @@ export default function WebsiteAuditPage() {
             },
             {
               name: "Real-visitor speed.",
-              body: "Speed data from real Chrome visitors, where Google publishes it for the page.",
-              note: "If there isn’t enough data, the check is left out of the score.",
+              body: "Speed data from real Chrome visitors, as Google publishes it for the page.",
+              note: "This check isn’t connected yet, so it’s left out of every score for now.",
             },
           ],
         },

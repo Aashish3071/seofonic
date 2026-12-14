@@ -56,7 +56,7 @@ export const faqs = {
     },
     {
       q: "Why is a check marked unavailable?",
-      a: "Some data, such as real-visitor speed, isn’t published for every page. An unavailable check carries no weight, so it can’t lower your score.",
+      a: "Real-visitor speed isn’t connected yet, so for now it’s left out of every score. A check that can’t run carries no weight, so it can’t lower your score.",
     },
     {
       q: "Does a high score mean my page will rank?",

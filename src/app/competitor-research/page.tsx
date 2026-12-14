@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ogBase } from "@/lib/seo";
 import { FeaturePage } from "@/components/site/FeaturePage";
 import { MockPanel } from "@/components/site/Mocks";
 import { routes } from "@/components/site/routes";
@@ -13,7 +14,12 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: routes.competitorResearch },
-  openGraph: { title, description, url: routes.competitorResearch },
+  openGraph: {
+    ...ogBase,
+    title,
+    description,
+    url: routes.competitorResearch,
+  },
 };
 
 export default function CompetitorResearchPage() {

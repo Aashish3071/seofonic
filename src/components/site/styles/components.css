@@ -444,7 +444,7 @@
   outline-offset: 2px;
 }
 .sf .url-form__prefix {
-  color: #6b7c77;
+  color: #5d6e69;
   font-size: var(--text-base);
   user-select: none;
 }
@@ -459,7 +459,7 @@
   outline: none;
 }
 .sf .url-form__input::placeholder {
-  color: #8a9893;
+  color: #6b7c77;
 }
 .sf .url-form .btn {
   min-height: 52px;

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ogBase } from "@/lib/seo";
 import { AudiencePage } from "@/components/site/AudiencePage";
 import { audienceExample } from "@/components/site/audienceExamples";
 import { routes } from "@/components/site/routes";
@@ -12,7 +13,12 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: routes.seoSpecialists },
-  openGraph: { title, description, url: routes.seoSpecialists },
+  openGraph: {
+    ...ogBase,
+    title,
+    description,
+    url: routes.seoSpecialists,
+  },
 };
 
 export default function SeoSpecialistsPage() {
