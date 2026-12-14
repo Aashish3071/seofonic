@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ogBase } from "@/lib/seo";
 import { FeaturePage } from "@/components/site/FeaturePage";
 import { MockPanel } from "@/components/site/Mocks";
 import { routes } from "@/components/site/routes";
@@ -12,7 +13,12 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: routes.contentReview },
-  openGraph: { title, description, url: routes.contentReview },
+  openGraph: {
+    ...ogBase,
+    title,
+    description,
+    url: routes.contentReview,
+  },
 };
 
 export default function ContentReviewPage() {

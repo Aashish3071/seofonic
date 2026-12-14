@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ogBase } from "@/lib/seo";
 import Link from "next/link";
 import { SiteShell } from "@/components/site/SiteShell";
 import { routes } from "@/components/site/routes";
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
     "Seofonic scores each search by what it's worth to your business, so you write the pages that bring enquiries first.",
   alternates: { canonical: "/keyword-research" },
   openGraph: {
+    ...ogBase,
     title: "Keyword research that ranks searches by value | Seofonic",
     description:
       "Seofonic scores each search by what it's worth to your business, so you write the pages that bring enquiries first.",

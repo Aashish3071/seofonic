@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ogBase } from "@/lib/seo";
 import Link from "next/link";
 import { SiteShell } from "@/components/site/SiteShell";
 import { PageHero, CtaBand } from "@/components/site/PageHero";
@@ -13,7 +14,12 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/products" },
-  openGraph: { title, description, url: "/products" },
+  openGraph: {
+    ...ogBase,
+    title,
+    description,
+    url: "/products",
+  },
 };
 
 type Tool = {

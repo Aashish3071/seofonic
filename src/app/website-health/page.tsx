@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ogBase } from "@/lib/seo";
 import { FeaturePage } from "@/components/site/FeaturePage";
 import { AuditHero } from "@/components/site/AuditHero";
 import { routes } from "@/components/site/routes";
@@ -13,7 +14,12 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: routes.websiteAudit },
-  openGraph: { title, description, url: routes.websiteAudit },
+  openGraph: {
+    ...ogBase,
+    title,
+    description,
+    url: routes.websiteAudit,
+  },
 };
 
 export default function WebsiteAuditPage() {

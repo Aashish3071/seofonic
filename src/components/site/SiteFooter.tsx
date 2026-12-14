@@ -6,6 +6,7 @@ const columns: { heading: string; links: [string, string][] }[] = [
   {
     heading: "Platform",
     links: [
+      ["Platform overview", routes.platform],
       ["Website audit", routes.websiteAudit],
       ["AI SEO", routes.aiSeo],
       ["Keyword research", routes.keywordResearch],

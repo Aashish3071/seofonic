@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL, jsonLd, ogBase } from "@/lib/seo";
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { SiteShell } from "@/components/site/SiteShell";
@@ -14,10 +15,33 @@ export const metadata: Metadata = {
     "Seofonic checks your pages, picks the searches worth winning and shows whether AI answers mention your business. Then it drafts the fixes for you to approve.",
   alternates: { canonical: "/" },
   openGraph: {
+    ...ogBase,
     title: "Seofonic: AI SEO for small businesses",
     description:
       "Seofonic checks your pages, picks the searches worth winning and shows whether AI answers mention your business. Then it drafts the fixes for you to approve.",
     url: "/",
+  },
+};
+
+// What Seofonic is, for search engines and AI answers. The only offer listed
+// is the free one, because paid plans aren't on sale yet.
+const softwareApplication = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Seofonic",
+  url: `${SITE_URL}/`,
+  applicationCategory: "BusinessApplication",
+  applicationSubCategory: "SEO software",
+  operatingSystem: "Web browser",
+  description:
+    "An AI SEO workspace that audits public pages, scores which searches to target, reviews drafts before publishing and checks whether AI answers mention a business.",
+  publisher: { "@id": `${SITE_URL}/#organization` },
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD",
+    description:
+      "Free website audit and a 7-day trial of the workspace. No card needed.",
   },
 };
 
@@ -1245,6 +1269,10 @@ export default function HomePage() {
           </aside>
         </div>
       </section>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(softwareApplication) }}
+      />
     </SiteShell>
   );
 }

@@ -12,12 +12,11 @@ import type { ReactNode } from "react";
 import { SiteHeader } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
 import { routes } from "./routes";
+import { jsonLd, organization, website } from "@/lib/seo";
 
-const organization = {
+const siteGraph = {
   "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "Seofonic",
-  url: "https://www.seofonic.com/",
+  "@graph": [organization, website],
 };
 
 function Announcement() {
@@ -57,7 +56,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <SiteFooter />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organization) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(siteGraph) }}
       />
     </div>
   );

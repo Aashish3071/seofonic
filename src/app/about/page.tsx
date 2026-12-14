@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ogBase } from "@/lib/seo";
 import { SiteShell } from "@/components/site/SiteShell";
 import { PageHero, CtaBand } from "@/components/site/PageHero";
 import { routes } from "@/components/site/routes";
@@ -11,7 +12,12 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: routes.about },
-  openGraph: { title, description, url: routes.about },
+  openGraph: {
+    ...ogBase,
+    title,
+    description,
+    url: routes.about,
+  },
 };
 
 const principles: [string, string, string][] = [
