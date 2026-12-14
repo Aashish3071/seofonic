@@ -1,15 +1,21 @@
 import { it, expect } from "vitest";
 import {
-  pilot,
   projectSchema,
   discovery,
   readEvidence,
   summarize,
 } from "../visibility";
-const prompts = discovery(pilot.category, pilot.feature);
-const project = projectSchema.parse({ ...pilot, prompts });
+const fixture = {
+  brand: "Brightfold",
+  domain: "brightfold.com",
+  competitors: "Wix, EasySite, Ember, Durable",
+  category: "website builders for local businesses",
+  feature: "build a website from a Google Business Profile",
+};
+const prompts = discovery(fixture.category, fixture.feature);
+const project = projectSchema.parse({ ...fixture, prompts });
 function run(answer: string, links: string[] = []) {
-  const text = answer + " [StacksGPT]";
+  const text = answer + " [Brightfold]";
   return readEvidence(
     {
       id: "example",
@@ -19,7 +25,7 @@ function run(answer: string, links: string[] = []) {
         {
           type: "web_search_call",
           status: "completed",
-          action: { sources: [{ url: "https://stacksgpt.com/" }] },
+          action: { sources: [{ url: "https://brightfold.com/" }] },
         },
         {
           type: "message",
@@ -44,12 +50,12 @@ function run(answer: string, links: string[] = []) {
   );
 }
 it("counts one answer for repeated names and citations", () => {
-  const first = run("stacksgpt, StacksGPT and Wix.", [
-    "https://stacksgpt.com",
-    "https://www.stacksgpt.com/pricing",
+  const first = run("brightfold, Brightfold and Wix.", [
+    "https://brightfold.com",
+    "https://www.brightfold.com/pricing",
   ]);
-  const second = run("A website builder", ["https://www.stacksgpt.com"]);
-  const third = run("Try StacksGPT.", ["https://other.example"]);
+  const second = run("A website builder", ["https://www.brightfold.com"]);
+  const third = run("Try Brightfold.", ["https://other.example"]);
   expect(first.others).toEqual(["Wix"]);
   expect(second.mentioned).toBe(false);
   expect(third.cited).toBe(false);
@@ -61,12 +67,12 @@ it("counts one answer for repeated names and citations", () => {
 });
 it("ignores URLs, similar names, source labels, hosted customers and merely consulted sources", () => {
   for (const url of [
-    "https://shop.stacksgpt.com",
-    "https://stacksgpt.com.example",
-    "https://other.example/?site=stacksgpt.com",
+    "https://shop.brightfold.com",
+    "https://brightfold.com.example",
+    "https://other.example/?site=brightfold.com",
   ]) {
     const r = run(
-      "Use StacksGPTPro or stacksgpt.com or https://stacksgpt.com/",
+      "Use BrightfoldPro or brightfold.com or https://brightfold.com/",
       [url],
     );
     expect([r.cited, r.mentioned]).toEqual([false, false]);
@@ -85,10 +91,10 @@ it("rejects missing searches and incomplete answers without creating a zero scor
 });
 it("rejects branded and duplicate prompts", () => {
   for (const questions of [
-    ["What is Stacks GPT?"],
+    ["What is Bright fold?"],
     ["Show me tools", "Show me tools?"],
   ])
     expect(
-      projectSchema.safeParse({ ...pilot, prompts: questions }).success,
+      projectSchema.safeParse({ ...fixture, prompts: questions }).success,
     ).toBe(false);
 });

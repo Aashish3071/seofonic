@@ -1,7 +1,20 @@
 import * as cheerio from "cheerio";
 import type { AuditCheckResult, AuditReport, BusinessProfileField, SeoIssue } from "@/lib/types";
 import { validatePublicCrawlUrl } from "./ssrf";
-import { fieldEvidence, fieldStatus, type FieldDataResult } from "./fieldData";
+import {
+  fetchFieldData,
+  fieldEvidence,
+  fieldStatus,
+  type FieldDataResult,
+} from "./fieldData";
+import {
+  assessCrawlerAccess,
+  assessLlmsTxt,
+  assessNoJsRendering,
+  readableText,
+  summarizeSchema,
+  type FetchedTextFile,
+} from "./ai-readiness";
 
 const MAX_REDIRECTS = 4;
 
@@ -59,6 +72,73 @@ export async function safeFetchHtml(targetUrl: string): Promise<{
   throw new Error("Exceeded maximum redirect hops (4).");
 }
 
+const MAX_TEXT_BYTES = 512 * 1024;
+
+/**
+ * Fetches a small text file such as /robots.txt or /llms.txt with the same
+ * SSRF protection as page fetches. Returns null when the request fails.
+ */
+export async function safeFetchText(targetUrl: string): Promise<FetchedTextFile> {
+  try {
+    let currentUrl = (await validatePublicCrawlUrl(targetUrl)).toString();
+    for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8_000);
+      try {
+        const response = await fetch(currentUrl, {
+          method: "GET",
+          redirect: "manual",
+          signal: controller.signal,
+          headers: {
+            "User-Agent": "SeofonicBot/1.0 (+https://www.seofonic.com/website-health)",
+            Accept: "text/plain,text/markdown;q=0.9,*/*;q=0.5",
+          },
+        });
+        if (response.status >= 300 && response.status < 400) {
+          const location = response.headers.get("location");
+          if (!location) return null;
+          currentUrl = (
+            await validatePublicCrawlUrl(new URL(location, currentUrl).toString())
+          ).toString();
+          continue;
+        }
+        const buffer = await response.arrayBuffer();
+        return {
+          statusCode: response.status,
+          contentType: response.headers.get("content-type") ?? "",
+          text: new TextDecoder().decode(buffer.slice(0, MAX_TEXT_BYTES)),
+        };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/** Fetches the page plus its robots.txt and llms.txt, then audits them together. */
+export async function auditUrl(targetUrl: string) {
+  const page = await safeFetchHtml(targetUrl);
+  const origin = new URL(page.finalUrl).origin;
+  const [robotsTxt, llmsTxt, fieldData] = await Promise.all([
+    safeFetchText(origin + "/robots.txt"),
+    safeFetchText(origin + "/llms.txt"),
+    fetchFieldData(page.finalUrl),
+  ]);
+  return {
+    page,
+    ...analyzeHtmlForAudit({
+      url: page.finalUrl,
+      ...page,
+      robotsTxt,
+      llmsTxt,
+      fieldData,
+    }),
+  };
+}
+
 export function analyzeHtmlForAudit(params: {
   url: string;
   html: string;
@@ -66,6 +146,9 @@ export function analyzeHtmlForAudit(params: {
   loadTimeMs: number;
   /** Real-visitor speed data from Google, when it was looked up. */
   fieldData?: FieldDataResult;
+  /** Omitted when the caller did not fetch it; the check is then "unknown". */
+  robotsTxt?: FetchedTextFile;
+  llmsTxt?: FetchedTextFile;
 }): { report: AuditReport; extractedProfile: BusinessProfileField[] } {
   const { url, html, statusCode, loadTimeMs } = params;
   const field: FieldDataResult = params.fieldData ?? { status: "not_configured" };
@@ -81,8 +164,9 @@ export function analyzeHtmlForAudit(params: {
   const h1Count = $("h1").length;
   const h2Count = $("h2").length;
 
-  const bodyText = $("body").text().replace(/\s+/g, " ").trim();
-  const wordCount = bodyText ? bodyText.split(" ").length : 0;
+  // Count only text a reader sees: script and style contents are excluded.
+  const noJs = assessNoJsRendering($);
+  const wordCount = noJs.words;
 
   const images = $("img");
   const imagesTotal = images.length;
@@ -106,7 +190,16 @@ export function analyzeHtmlForAudit(params: {
     }
   });
 
-  const hasSchema = $('script[type="application/ld+json"]').length > 0;
+  const schema = summarizeSchema($);
+  const hasSchema = schema.blocks > schema.invalidBlocks;
+  const crawlers =
+    params.robotsTxt === undefined
+      ? { status: "unknown" as const, evidence: "robots.txt was not fetched for this check.", blockedSearch: [], blockedTraining: [] }
+      : assessCrawlerAccess(params.robotsTxt, parsedUrl.pathname || "/");
+  const llms =
+    params.llmsTxt === undefined
+      ? { status: "unknown" as const, evidence: "llms.txt was not fetched for this check." }
+      : assessLlmsTxt(params.llmsTxt);
   const isHttps = parsedUrl.protocol === "https:";
   const isIndexable = statusCode >= 200 && statusCode < 300 && !robotsMeta.includes("noindex");
 
@@ -184,9 +277,48 @@ export function analyzeHtmlForAudit(params: {
       id: "chk-schema",
       label: "Structured data (JSON-LD)",
       category: "metadata",
-      status: hasSchema ? "pass" : "fail",
+      status: hasSchema && !schema.invalidBlocks ? "pass" : "fail",
       weight: 10,
-      evidence: hasSchema ? "JSON-LD script detected" : "No JSON-LD structured data detected",
+      evidence: !schema.blocks
+        ? "No JSON-LD structured data detected"
+        : `${schema.blocks} JSON-LD block(s)` +
+          (schema.invalidBlocks ? `, ${schema.invalidBlocks} not valid JSON` : "") +
+          (schema.types.length ? `; types: ${schema.types.join(", ")}` : "; no @type found"),
+    },
+    {
+      id: "chk-ai-crawlers",
+      label: "AI search crawlers allowed in robots.txt",
+      category: "ai",
+      status: crawlers.status,
+      weight: 12,
+      evidence: crawlers.evidence,
+    },
+    {
+      id: "chk-ai-nojs",
+      label: "Content readable without JavaScript",
+      category: "ai",
+      status: noJs.status,
+      weight: 12,
+      evidence: noJs.evidence,
+    },
+    {
+      id: "chk-ai-entity",
+      label: "Organization schema for AI entity matching",
+      category: "ai",
+      status: schema.entityType ? "pass" : "fail",
+      weight: 8,
+      evidence: schema.entityType
+        ? `${schema.entityType} declared` +
+          (schema.entityHasSameAs ? " with sameAs profile links." : " without sameAs profile links.")
+        : "No Organization, LocalBusiness or Person entity in JSON-LD.",
+    },
+    {
+      id: "chk-ai-llms",
+      label: "llms.txt file",
+      category: "ai",
+      status: llms.status,
+      weight: 3,
+      evidence: llms.evidence,
     },
     {
       id: "chk-cwv",
@@ -341,6 +473,71 @@ export function analyzeHtmlForAudit(params: {
     });
   }
 
+  if (crawlers.status === "fail") {
+    issues.push({
+      id: "iss-ai-crawlers",
+      url,
+      title: "robots.txt blocks AI search crawlers",
+      category: "ai",
+      severity: "critical",
+      evidence: crawlers.evidence,
+      fix: `Allow ${crawlers.blockedSearch.join(", ")} in robots.txt. These crawlers fetch pages for AI answers and citations. You can still block training-only crawlers such as GPTBot or Google-Extended.`,
+      effort: "low",
+      status: "open",
+    });
+  }
+  if (noJs.status === "fail") {
+    issues.push({
+      id: "iss-ai-nojs",
+      url,
+      title: "Page content needs JavaScript to appear",
+      category: "ai",
+      severity: "high",
+      evidence: noJs.evidence,
+      fix: "Render the main heading and copy on the server (SSR or static HTML). Most AI crawlers read the raw HTML and do not run JavaScript.",
+      effort: "high",
+      status: "open",
+    });
+  }
+  if (!schema.entityType) {
+    issues.push({
+      id: "iss-ai-entity",
+      url,
+      title: "No Organization schema to identify the business",
+      category: "ai",
+      severity: "medium",
+      evidence: schema.types.length ? `JSON-LD types: ${schema.types.join(", ")}` : "No JSON-LD entity found",
+      fix: "Add Organization (or LocalBusiness) JSON-LD with name, url, logo and sameAs links to your official profiles, matching what the page shows.",
+      effort: "low",
+      status: "open",
+    });
+  } else if (!schema.entityHasSameAs) {
+    issues.push({
+      id: "iss-ai-sameas",
+      url,
+      title: `${schema.entityType} schema has no sameAs links`,
+      category: "ai",
+      severity: "low",
+      evidence: `${schema.entityType} declared without sameAs`,
+      fix: "Add sameAs links to your official profiles (LinkedIn, Google Business Profile, Wikipedia, Crunchbase) so assistants can match the brand.",
+      effort: "low",
+      status: "open",
+    });
+  }
+  if (llms.status === "fail") {
+    issues.push({
+      id: "iss-ai-llms",
+      url,
+      title: "No llms.txt file",
+      category: "ai",
+      severity: "low",
+      evidence: llms.evidence,
+      fix: "Optionally publish /llms.txt: a Markdown file with an H1 site name, a one-line summary and links to your key pages. Few AI engines confirm they read it, so treat it as low priority.",
+      effort: "low",
+      status: "open",
+    });
+  }
+
   const firstH1 = $("h1").first().text().trim();
   const ogSiteName = $('meta[property="og:site_name"]').attr("content")?.trim();
 
@@ -393,6 +590,28 @@ export function analyzeHtmlForAudit(params: {
       unknownChecksCount: checks.length - knownChecks.length,
       checks,
       issues,
+      signals: {
+        blockedSearchCrawlers: crawlers.blockedSearch,
+        blockedTrainingCrawlers: crawlers.blockedTraining,
+        robotsChecked: crawlers.status !== "unknown",
+        readableWithoutJs: noJs.status === "pass",
+        readableWords: noJs.words,
+        h1: $("h1").first().text().replace(/\s+/g, " ").trim(),
+        headings: $("h1, h2, h3")
+          .map((_, el) => $(el).text().replace(/\s+/g, " ").trim())
+          .get()
+          .filter(Boolean)
+          .slice(0, 60),
+        schemaTypes: schema.types,
+        entityType: schema.entityType,
+        entityHasSameAs: schema.entityHasSameAs,
+        llmsTxt: llms.status,
+        noindex: robotsMeta.includes("noindex"),
+        fieldData: field.status === "ok" ? field.data : null,
+        fieldDataStatus: field.status,
+        // Kept short: used only to check that AI drafts add no new facts.
+        text: readableText($).slice(0, 4000),
+      },
       pageSummary: {
         title,
         metaDescription,

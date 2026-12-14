@@ -2,7 +2,8 @@ import type { KeywordRecord } from "@/lib/types";
 
 export interface OpportunityInputs {
   avgMonthlySearches: number | null; // 0..10000+ normalized
-  businessRelevance: number; // 0..100
+  /** 0..100, from the user; null when they haven't said. */
+  businessRelevance: number | null;
   intent: KeywordRecord["intent"];
   organicDifficultyEstimate: number | null; // 0..100 (higher = harder)
   hasExistingPage: boolean;
@@ -40,41 +41,43 @@ export function classifyIntent(keyword: string): KeywordRecord["intent"] {
  * PRD FR-005 Opportunity Score:
  * Demand 20% + Business Relevance 30% + Intent Value 20% + Ranking Feasibility 20% + Content Gap 10%
  * Never substitutes advertiser competition for organic difficulty.
+ *
+ * A missing signal is left out and the weights of the signals that are known
+ * are scaled up, rather than filled with a made-up middle value. Confidence
+ * drops with each missing signal, and relevance is never assumed.
  */
 export function computeOpportunityScore(inputs: OpportunityInputs): {
   score: number;
   confidence: KeywordRecord["confidence"];
 } {
-  let missingSignals = 0;
-
-  // Demand (0..100) using log scale up to 10,000 monthly searches
-  let demandScore = 40;
-  if (inputs.avgMonthlySearches === null) {
-    missingSignals += 1;
-  } else if (inputs.avgMonthlySearches <= 0) {
-    demandScore = 10;
-  } else {
-    demandScore = Math.min(100, Math.round((Math.log10(inputs.avgMonthlySearches + 1) / 4) * 100));
-  }
-
-  const relevanceScore = Math.max(0, Math.min(100, inputs.businessRelevance));
-  const intentScore = INTENT_VALUE_MAP[inputs.intent];
-
-  let feasibilityScore = 50;
-  if (inputs.organicDifficultyEstimate === null) {
-    missingSignals += 1;
-  } else {
-    feasibilityScore = Math.max(0, Math.min(100, 100 - inputs.organicDifficultyEstimate));
-  }
-
-  const contentGapScore = inputs.hasExistingPage ? 35 : 90;
-
-  const weighted =
-    demandScore * 0.2 +
-    relevanceScore * 0.3 +
-    intentScore * 0.2 +
-    feasibilityScore * 0.2 +
-    contentGapScore * 0.1;
+  const parts: { weight: number; value: number | null }[] = [
+    {
+      weight: 0.2,
+      value:
+        inputs.avgMonthlySearches === null
+          ? null
+          : inputs.avgMonthlySearches <= 0
+            ? 10
+            : Math.min(100, Math.round((Math.log10(inputs.avgMonthlySearches + 1) / 4) * 100)),
+    },
+    {
+      weight: 0.3,
+      value: inputs.businessRelevance === null ? null : Math.max(0, Math.min(100, inputs.businessRelevance)),
+    },
+    { weight: 0.2, value: INTENT_VALUE_MAP[inputs.intent] },
+    {
+      weight: 0.2,
+      value:
+        inputs.organicDifficultyEstimate === null
+          ? null
+          : Math.max(0, Math.min(100, 100 - inputs.organicDifficultyEstimate)),
+    },
+    { weight: 0.1, value: inputs.hasExistingPage ? 35 : 90 },
+  ];
+  const known = parts.filter((p) => p.value !== null);
+  const missingSignals = parts.length - known.length;
+  const totalWeight = known.reduce((s, p) => s + p.weight, 0);
+  const weighted = known.reduce((s, p) => s + p.weight * p.value!, 0) / totalWeight;
 
   const confidence: KeywordRecord["confidence"] =
     missingSignals === 0 ? "high" : missingSignals === 1 ? "medium" : "reduced";

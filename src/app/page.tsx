@@ -705,9 +705,10 @@ export default function HomePage() {
               <div className="feature">
                 <h4>Drafts that pass a real review.</h4>
                 <p>
-                  Every draft is scored out of 100 on evidence, intent,
-                  originality, relevance, readability and on-page SEO. It needs
-                  85 points and no blocking issues before it’s ready.
+                  Every draft is scored out of 100 on relevance, readability
+                  and on-page SEO, and a person checks evidence, intent and
+                  originality. It needs 85 points and no blocking issues before
+                  it’s ready.
                 </p>
               </div>
               <div className="feature">
@@ -887,7 +888,7 @@ export default function HomePage() {
         <div className="container">
           <div className="figures">
             <div className="figure">
-              <p className="figure__value">10</p>
+              <p className="figure__value">14</p>
               <p className="figure__caption">
                 checks behind every page’s score out of 100
               </p>

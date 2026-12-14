@@ -30,7 +30,7 @@ export type IssueSeverity = "critical" | "high" | "medium" | "low";
 export interface AuditCheckResult {
   id: string;
   label: string;
-  category: "indexability" | "metadata" | "structure" | "links" | "security";
+  category: "indexability" | "metadata" | "structure" | "links" | "security" | "ai";
   status: "pass" | "fail" | "unknown";
   weight: number;
   evidence: string;
@@ -58,6 +58,8 @@ export interface AuditReport {
   unknownChecksCount: number;
   checks: AuditCheckResult[];
   issues: SeoIssue[];
+  /** Raw facts read on the page, used by the analysis engine. Older reports lack it. */
+  signals?: PageSignals;
   pageSummary: {
     title: string;
     metaDescription: string;
@@ -73,6 +75,26 @@ export interface AuditReport {
     https: boolean;
     loadTimeMs: number;
   };
+}
+
+export interface PageSignals {
+  blockedSearchCrawlers: string[];
+  blockedTrainingCrawlers: string[];
+  /** False when robots.txt couldn't be read, so crawler access is unknown. */
+  robotsChecked: boolean;
+  readableWithoutJs: boolean;
+  readableWords: number;
+  h1: string;
+  headings: string[];
+  schemaTypes: string[];
+  entityType: string | null;
+  entityHasSameAs: boolean;
+  llmsTxt: "pass" | "fail" | "unknown";
+  noindex: boolean;
+  fieldData: import("./crawler/fieldData").FieldData | null;
+  fieldDataStatus: "ok" | "no_data" | "not_configured" | "error";
+  /** The page's readable text, cut to 4,000 characters. */
+  text: string;
 }
 
 export interface BusinessProfileField {
@@ -112,13 +134,19 @@ export interface CompetitorGap {
 }
 
 export interface QaBreakdown {
-  factualEvidence: number; // 25%
-  intent: number; // 20%
-  originality: number; // 20%
+  /** Not measured yet (null): see notMeasured for why. Older drafts may hold a number. */
+  factualEvidence: number | null; // 25%
+  intent: number | null; // 20%
+  originality: number | null; // 20%
   relevance: number; // 15%
-  readability: number; // 10%
+  /** Flesch reading ease; null when the draft is too short to measure. */
+  readability: number | null; // 10%
   onPageSeo: number; // 10%
+  /** Weighted average of the measured parts only. */
   weightedScore: number;
+  /** Share of the rubric that was measured, in percent. Missing on older drafts. */
+  measuredWeight?: number;
+  notMeasured?: Partial<Record<"factualEvidence" | "intent" | "originality", string>>;
   passed: boolean;
   hardFailures: string[];
   ymylReviewRequired: boolean;
@@ -208,6 +236,12 @@ export interface IntegrationStatus {
 
 export interface WorkspaceState {
   scans?: import("./visibility").Scan[];
+  /** The latest run of the analysis engine. */
+  analysis?: import("./engine/run").Analysis;
+  /** AI answers sampled outside the ChatGPT scans (for example Gemini). */
+  aiAnswers?: import("./engine/model").AiAnswer[];
+  /** Business listing checks the user confirmed. */
+  listings?: import("./engine/model").ListingCheck[];
   organizationName: string;
   websiteDomain: string;
   marketLocale: string;

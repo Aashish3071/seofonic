@@ -134,7 +134,7 @@ export default async function AppPage({
             {!row && (
               <ul className="account__points">
                 <li>
-                  <strong>Website check.</strong> Ten checks, a score out of
+                  <strong>Website check.</strong> 14 checks, a score out of
                   100, and each fix turned into a task with an owner and a date.
                 </li>
                 <li>
@@ -176,7 +176,7 @@ export default async function AppPage({
                   Business name
                   <input
                     name="name"
-                    placeholder="StacksGPT"
+                    placeholder="Your business name"
                     maxLength={100}
                     required
                   />
@@ -185,7 +185,7 @@ export default async function AppPage({
                   Website
                   <input
                     name="url"
-                    placeholder="stacksgpt.com"
+                    placeholder="yourbusiness.com"
                     autoCapitalize="none"
                     required
                   />

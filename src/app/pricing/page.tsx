@@ -108,7 +108,7 @@ export default function PricingPage() {
             <div>
               <strong>Free website audit</strong>
               <p>
-                Score any public page out of 100 across 10 checks. No account
+                Score any public page out of 100 across 14 checks. No account
                 needed, and it doesn’t start a trial.
               </p>
             </div>

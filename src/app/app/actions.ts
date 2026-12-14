@@ -6,8 +6,7 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 import { account, cookieOptions } from "@/lib/account";
 import { session, verified, createWorkspace } from "@/lib/store/workspace";
-import { safeFetchHtml, analyzeHtmlForAudit } from "@/lib/crawler/audit";
-import { fetchFieldData } from "@/lib/crawler/fieldData";
+import { auditUrl } from "@/lib/crawler/audit";
 import { syncAuditTasks } from "@/lib/tasks/fromAudit";
 import { siteUrl, siteHost } from "@/lib/site";
 import { origin } from "@/lib/origin";
@@ -73,15 +72,11 @@ export async function onboard(form: FormData) {
   let audit, host;
   try {
     const target = siteUrl(url);
-    const page = await safeFetchHtml(target.href);
+    const { page, ...result } = await auditUrl(target.href);
     host = siteHost(target.href);
     if (page.statusCode !== 200 || siteHost(page.finalUrl) !== host)
       throw Error();
-    audit = analyzeHtmlForAudit({
-      url: page.finalUrl,
-      ...page,
-      fieldData: await fetchFieldData(page.finalUrl),
-    });
+    audit = result;
   } catch {
     redirect("/app?error=site");
   }

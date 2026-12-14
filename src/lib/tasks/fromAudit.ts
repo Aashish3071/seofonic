@@ -36,6 +36,7 @@ const BENEFIT: Record<SeoIssue["category"], string> = {
   structure: "A page that is easier to read and use",
   links: "Visitors and crawlers reach more of the site",
   security: "Visitors and search engines trust the page",
+  ai: "AI search tools can read, name and cite the site",
 };
 
 function taskId(issue: SeoIssue, url: string) {

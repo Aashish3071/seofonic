@@ -12,7 +12,7 @@ const AddKeywordSchema = z.object({
   keyword: z.string().min(2).max(160),
   avgMonthlySearches: z.number().int().min(0).nullable().optional(),
   organicDifficultyEstimate: z.number().min(0).max(100).nullable().optional(),
-  businessRelevance: z.number().min(0).max(100).optional().default(85),
+  businessRelevance: z.number().min(0).max(100).nullable().optional().default(null),
   cluster: z.string().min(2).max(80).optional().default("General Discovery"),
   mappedUrl: z.string().nullable().optional().default(null),
 });
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
 
   const { score, confidence } = computeOpportunityScore({
     avgMonthlySearches,
-    businessRelevance: data.businessRelevance,
+    businessRelevance: data.businessRelevance ?? null,
     intent,
     organicDifficultyEstimate,
     hasExistingPage: Boolean(data.mappedUrl),
