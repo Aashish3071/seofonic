@@ -863,9 +863,9 @@ export default function HomePage() {
         <div className="container">
           <div className="figures">
             <div className="figure">
-              <p className="figure__value">100</p>
+              <p className="figure__value">10</p>
               <p className="figure__caption">
-                point check on every page you audit
+                checks behind every page’s score out of 100
               </p>
             </div>
             <div className="figure">
@@ -1117,7 +1117,7 @@ export default function HomePage() {
               </div>
               <div className="card__foot">
                 <Link className="text-link" href={routes.agencies}>
-                  Join early access
+                  See how agencies use it
                 </Link>
               </div>
             </article>
