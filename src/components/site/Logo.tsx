@@ -7,7 +7,7 @@ export function Logo({ className = "logo" }: { className?: string }) {
     <Link className={className} href={routes.home} aria-label="Seofonic home">
       <Image
         className="logo__mark"
-        src="/seofonic-mark.png"
+        src="/seofonic-logo-mark.png"
         width={28}
         height={28}
         alt=""

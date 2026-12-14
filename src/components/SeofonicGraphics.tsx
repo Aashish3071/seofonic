@@ -20,7 +20,7 @@ export function HeroProductStage() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div className="flex items-center gap-3">
             <img
-              src="/seofonic-mark.png"
+              src="/seofonic-logo-mark.png"
               alt="Seofonic logo"
               className="h-8 w-8 rounded-lg object-cover"
             />

@@ -15,7 +15,7 @@ export function BrandLogo({
     <div className="inline-flex items-center gap-2.5 select-none">
       <Image
         className="shrink-0 rounded-lg"
-        src="/seofonic-mark.png"
+        src="/seofonic-logo-mark.png"
         width={iconSize}
         height={iconSize}
         alt=""
