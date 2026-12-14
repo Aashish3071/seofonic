@@ -1,3 +1,4 @@
+import { evaluateArticleQa } from "@/lib/content/qa";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { access, saveWorkspaceState } from "@/lib/store/workspace";
@@ -125,13 +126,15 @@ export async function PATCH(request: Request) {
         { status: 404 },
       );
     }
+    // Score the saved draft again, so a draft scored by the old fixed values can't pass on them.
+    const qa = evaluateArticleQa(target);
     if (
       (payload.state === "scheduled" || payload.state === "published") &&
-      !target.qa.passed
+      !qa.passed
     ) {
       return NextResponse.json(
         {
-          error: `QA Gate blocked transition: score ${target.qa.weightedScore}/100 or hard failures present.`,
+          error: `QA Gate blocked transition: score ${qa.weightedScore}/100 or hard failures present.`,
         },
         { status: 422 },
       );

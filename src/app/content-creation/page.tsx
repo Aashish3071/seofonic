@@ -41,11 +41,10 @@ export default function ContentReviewPage() {
               detail: "Needs 85 to be ready · 1 blocking issue",
             }}
             rows={[
-              { main: "Evidence from attached sources", meta: "25%" },
-              { main: "Search intent", meta: "20%" },
-              { main: "Originality", meta: "20%" },
-              { main: "Relevance to the topic", meta: "15%" },
-              { main: "Readability and on-page SEO", meta: "10% each" },
+              { main: "Relevance to the search", meta: "Measured" },
+              { main: "Readability", meta: "Measured" },
+              { main: "On-page SEO", meta: "Measured" },
+              { main: "Evidence, intent and originality", meta: "A person checks" },
             ]}
             footer={
               <>
@@ -65,7 +64,7 @@ export default function ContentReviewPage() {
           rows: [
             [
               "Score drafts mostly on keywords.",
-              "Gives evidence, intent and originality more weight than keywords.",
+              "Scores only what it can measure, and has a person check evidence, intent and originality.",
             ],
             [
               "Pass a draft that makes claims with no source.",
@@ -85,8 +84,8 @@ export default function ContentReviewPage() {
           title: "Everything you need to review a draft.",
           items: [
             {
-              name: "Six-part score.",
-              body: "Evidence 25%, search intent 20%, originality 20%, relevance 15%, readability 10% and on-page SEO 10%.",
+              name: "A score from what’s measured.",
+              body: "Relevance to the search, readability and on-page SEO are measured. Evidence, search intent and originality are checked by a person until Seofonic can measure them.",
             },
             {
               name: "Ready at 85.",

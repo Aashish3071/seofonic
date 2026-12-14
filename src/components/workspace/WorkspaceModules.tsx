@@ -19,6 +19,7 @@ import type {
   WorkspaceState,
 } from "@/lib/types";
 import { isOpenTask } from "@/lib/tasks/fromAudit";
+import { NOT_MEASURED, evaluateArticleQa } from "@/lib/content/qa";
 
 interface ModuleProps {
   state: WorkspaceState;
@@ -557,6 +558,8 @@ export function ContentModule({
   if (!article) {
     return <p className="text-sm text-[var(--ink-muted)]">No articles in pipeline.</p>;
   }
+  // Scored again from the saved draft, so older drafts never show the old fixed numbers.
+  const qa = evaluateArticleQa(article);
 
   return (
     <div className="grid gap-6 lg:grid-cols-3">
@@ -589,7 +592,7 @@ export function ContentModule({
                 }
               />
               <span className="tabular-nums text-xs font-semibold tabular-nums">
-                Score {a.qa.weightedScore}/100
+                Score {evaluateArticleQa(a).weightedScore}/100
               </span>
             </div>
             <p className="mt-2 text-sm font-medium text-[var(--ink)] line-clamp-2">
@@ -628,7 +631,7 @@ export function ContentModule({
                 type="button"
                 disabled={
                   busy ||
-                  !article.qa.passed ||
+                  !qa.passed ||
                   draftBody !== article.bodyMarkdown
                 }
                 onClick={() =>
@@ -670,25 +673,34 @@ export function ContentModule({
               </span>
               <StatusPill
                 label={
-                  article.qa.passed
-                    ? `PASSED (${article.qa.weightedScore}/100)`
-                    : `BLOCKED (${article.qa.weightedScore}/100)`
+                  qa.passed
+                    ? `PASSED (${qa.weightedScore}/100)`
+                    : `BLOCKED (${qa.weightedScore}/100)`
                 }
-                tone={article.qa.passed ? "success" : "danger"}
+                tone={qa.passed ? "success" : "danger"}
               />
             </div>
             <div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
-              <div>Factual Evidence (25%): {article.qa.factualEvidence}</div>
-              <div>Intent (20%): {article.qa.intent}</div>
-              <div>Originality (20%): {article.qa.originality}</div>
-              <div>Relevance (15%): {article.qa.relevance}</div>
-              <div>Readability (10%): {article.qa.readability}</div>
-              <div>On-Page SEO (10%): {article.qa.onPageSeo}</div>
+              <div>Relevance to the search: {qa.relevance}</div>
+              <div>
+                Readability:{" "}
+                {qa.readability === null ? "Not measured (draft too short)" : qa.readability}
+              </div>
+              <div>On-page SEO: {qa.onPageSeo}</div>
             </div>
-            {article.qa.hardFailures.length > 0 && (
+            <p className="mt-2 text-xs text-[var(--ink-muted)]">
+              The score uses these three measured parts. Not measured yet, so a
+              person checks them before the draft is ready:
+            </p>
+            <ul className="mt-1 space-y-0.5 text-xs text-[var(--ink-muted)]">
+              <li>Evidence: {NOT_MEASURED.factualEvidence}</li>
+              <li>Search intent: {NOT_MEASURED.intent}</li>
+              <li>Originality: {NOT_MEASURED.originality}</li>
+            </ul>
+            {qa.hardFailures.length > 0 && (
               <div className="mt-3 rounded-md ws-alert p-2.5 text-xs">
                 <p className="font-semibold">Needs attention</p>
-                {article.qa.hardFailures.map((hf) => (
+                {qa.hardFailures.map((hf) => (
                   <p key={hf}>• {hf}</p>
                 ))}
               </div>

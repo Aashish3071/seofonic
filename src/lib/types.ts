@@ -134,13 +134,19 @@ export interface CompetitorGap {
 }
 
 export interface QaBreakdown {
-  factualEvidence: number; // 25%
-  intent: number; // 20%
-  originality: number; // 20%
+  /** Not measured yet (null): see notMeasured for why. Older drafts may hold a number. */
+  factualEvidence: number | null; // 25%
+  intent: number | null; // 20%
+  originality: number | null; // 20%
   relevance: number; // 15%
-  readability: number; // 10%
+  /** Flesch reading ease; null when the draft is too short to measure. */
+  readability: number | null; // 10%
   onPageSeo: number; // 10%
+  /** Weighted average of the measured parts only. */
   weightedScore: number;
+  /** Share of the rubric that was measured, in percent. Missing on older drafts. */
+  measuredWeight?: number;
+  notMeasured?: Partial<Record<"factualEvidence" | "intent" | "originality", string>>;
   passed: boolean;
   hardFailures: string[];
   ymylReviewRequired: boolean;
@@ -230,6 +236,12 @@ export interface IntegrationStatus {
 
 export interface WorkspaceState {
   scans?: import("./visibility").Scan[];
+  /** The latest run of the analysis engine. */
+  analysis?: import("./engine/run").Analysis;
+  /** AI answers sampled outside the ChatGPT scans (for example Gemini). */
+  aiAnswers?: import("./engine/model").AiAnswer[];
+  /** Business listing checks the user confirmed. */
+  listings?: import("./engine/model").ListingCheck[];
   organizationName: string;
   websiteDomain: string;
   marketLocale: string;

@@ -7,6 +7,8 @@ import { WorkspaceShell } from "@/components/workspace/WorkspaceShell";
 import { analyzeHtmlForAudit } from "@/lib/crawler/audit";
 import { syncAuditTasks } from "@/lib/tasks/fromAudit";
 import type { WorkspaceState } from "@/lib/types";
+import { AS_OF, bakery } from "@/lib/engine/__fixtures__/bakery";
+import { analyse } from "@/lib/engine/run";
 
 export const metadata = {
   title: "Workspace design preview | Seofonic",
@@ -70,13 +72,15 @@ export default async function WorkspacePreview({
     gscMetrics: [],
     recommendations: [],
     integrations: [],
+    // The action list shows the engine's worked example: a made-up bakery.
+    analysis: await analyse(bakery(), { today: AS_OF, writer: null }),
   };
   return (
     <WorkspaceShell
       workspaceId="preview"
       controls={
         <span className="previewNote">
-          Design preview with a made-up business. Nothing here is saved.
+          Design preview with made-up businesses (the action list uses a sample bakery). Nothing here is saved.
         </span>
       }
       expires={now.getTime() + 6 * 86_400_000}

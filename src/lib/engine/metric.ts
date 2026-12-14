@@ -107,7 +107,8 @@ export function describeMetric(m: Metric): string {
   const unit = m.unit === "%" || m.unit === "position" ? "" : ` ${m.unit}`;
   const range = m.range ? `, range ${fmt(m.range[0], m.unit)} to ${fmt(m.range[1], m.unit)}` : "";
   const sample = m.sampleSize ? `, ${m.sampleSize} in sample` : "";
-  const period = `${formatDate(m.period!.from)} to ${formatDate(m.period!.to)}`;
+  const period =
+    m.period!.from === m.period!.to ? formatDate(m.period!.from) : `${formatDate(m.period!.from)} to ${formatDate(m.period!.to)}`;
   const provisional = m.provisional ? ", includes provisional days" : "";
   return `${value}${unit} (${LABEL_NAMES[m.label]}, ${SOURCE_NAMES[m.source]}, ${period}${range}${sample}${provisional})`;
 }

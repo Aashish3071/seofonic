@@ -2,6 +2,7 @@
 
 import { AnswerReview } from "./AnswerReview";
 import { Dashboard } from "./Dashboard";
+import { ActionsModule } from "./ActionsModule";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -12,6 +13,7 @@ import {
   CheckSquare,
   FileText,
   Globe,
+  ListChecks,
   LayoutDashboard,
   Plug,
   Search,
@@ -36,6 +38,7 @@ import type { WorkspaceState } from "@/lib/types";
 
 const NAV_ITEMS = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "actions", label: "Action list", icon: ListChecks },
   { id: "agent", label: "SEO assistant", icon: Bot },
   { id: "answers", label: "AI SEO", icon: MessagesSquare, group: "Research" },
   { id: "audit", label: "Website check", icon: Search },
@@ -231,11 +234,13 @@ export function WorkspaceShell({
       "Track brand mentions and cited pages across a fixed set of customer questions.",
     overview:
       "Choose a page to improve or review a change that needs your approval.",
+    actions:
+      "What to fix first, ranked from your own data. Each item shows its evidence, where it came from and how sure Seofonic is.",
     agent: "Ask about a finding or a topic in your workspace.",
     audit:
       "Save the latest check for a public page on your website. Your confirmed business details stay unchanged.",
     keywords:
-      "Enter a phrase and optional search estimates. When data is missing, the score uses default values and shows lower confidence.",
+      "Enter a phrase and optional search estimates. When data is missing, the score leaves it out and shows lower confidence.",
     competitors:
       "No competitors tracked yet. Live competitor discovery is coming later.",
     content: "No drafts yet. Article generation is not enabled.",
@@ -335,6 +340,13 @@ export function WorkspaceShell({
               />
             )}
             {activeTab === "overview" && <OverviewModule {...moduleProps} />}
+            {activeTab === "actions" && (
+              <ActionsModule
+                state={state}
+                workspaceId={workspaceId}
+                onAnalysis={(analysis) => setState((prev) => ({ ...prev, analysis }))}
+              />
+            )}
             {activeTab === "agent" && (
               <AgentModule workspaceId={workspaceId} state={state} />
             )}

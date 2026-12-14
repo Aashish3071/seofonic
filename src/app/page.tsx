@@ -705,9 +705,10 @@ export default function HomePage() {
               <div className="feature">
                 <h4>Drafts that pass a real review.</h4>
                 <p>
-                  Every draft is scored out of 100 on evidence, intent,
-                  originality, relevance, readability and on-page SEO. It needs
-                  85 points and no blocking issues before it’s ready.
+                  Every draft is scored out of 100 on relevance, readability
+                  and on-page SEO, and a person checks evidence, intent and
+                  originality. It needs 85 points and no blocking issues before
+                  it’s ready.
                 </p>
               </div>
               <div className="feature">

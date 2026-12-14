@@ -60,7 +60,7 @@ export function checkTitleDraft(
 export function robotsDraft(blocked: string[]): Draft {
   const owners = new Map(AI_CRAWLERS.map((c) => [c.token, c.owner]));
   const content = blocked
-    .map((token) => `# ${owners.get(token) ?? token} search\nUser-agent: ${token}\nAllow: /`)
+    .map((token) => `# ${owners.get(token) ?? token}\nUser-agent: ${token}\nAllow: /`)
     .join("\n\n");
   return {
     kind: "robots",
