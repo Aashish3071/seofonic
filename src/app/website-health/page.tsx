@@ -80,7 +80,7 @@ export default function WebsiteAuditPage() {
             },
             {
               name: "Real-visitor speed.",
-              body: "Speed data from real Chrome visitors, where Google publishes it for the page.",
+              body: "How fast the page loads and responds for real Chrome visitors on phones, from Google’s own data. When Google has none for the page, the whole site’s data is used and labelled.",
               note: "If there isn’t enough data, the check is left out of the score.",
             },
           ],

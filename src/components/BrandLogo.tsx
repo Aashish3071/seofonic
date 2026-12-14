@@ -3,27 +3,24 @@ import Image from "next/image";
 export function BrandLogo({
   size = "md",
   theme = "light",
+  adaptive = false,
 }: {
   size?: "sm" | "md";
   theme?: "light" | "dark";
+  adaptive?: boolean;
 }) {
-  const iconSize = size === "sm" ? 28 : 32;
-  const textSize = size === "sm" ? "text-[16px]" : "text-[19px]";
-  const textColor = theme === "dark" ? "text-white" : "text-slate-950";
-
   return (
-    <div className="inline-flex items-center gap-2.5 select-none">
+    <picture>
+      {adaptive && (
+        <source media="(prefers-color-scheme: dark)" srcSet="/seofonic-wordmark-dark.png" />
+      )}
       <Image
-        className="shrink-0 rounded-lg"
-        src="/seofonic-mark.png"
-        width={iconSize}
-        height={iconSize}
-        alt=""
+        src={`/seofonic-wordmark-${theme}.png`}
+        width={size === "sm" ? 112 : 130}
+        height={size === "sm" ? 19 : 22}
+        alt="Seofonic"
         unoptimized
       />
-      <span className={`font-bold tracking-tight ${textColor} ${textSize}`}>
-        Seofonic
-      </span>
-    </div>
+    </picture>
   );
 }

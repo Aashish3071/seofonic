@@ -1,19 +1,11 @@
-import Image from "next/image";
 import Link from "next/link";
+import { BrandLogo } from "../BrandLogo";
 import { routes } from "./routes";
 
 export function Logo({ className = "logo" }: { className?: string }) {
   return (
     <Link className={className} href={routes.home} aria-label="Seofonic home">
-      <Image
-        className="logo__mark"
-        src="/seofonic-mark.png"
-        width={28}
-        height={28}
-        alt=""
-        unoptimized
-      />
-      <span className="logo__word">Seofonic</span>
+      <BrandLogo adaptive />
     </Link>
   );
 }

@@ -1,9 +1,13 @@
+import "@fontsource-variable/inter";
+import "@fontsource-variable/inter-tight";
+import "@/components/site/styles/tokens.css";
 import "./workspace.css";
+import "./account.css";
 import { activeTrial } from "@/lib/trial";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { WorkspaceShell } from "@/components/workspace/WorkspaceShell";
-import { SiteFrame, Intro } from "@/components/CustomerSite";
+import { SiteShell } from "@/components/site/SiteShell";
 import { configured } from "@/lib/account";
 import { session, verified } from "@/lib/store/workspace";
 import {
@@ -49,7 +53,9 @@ export default async function AppPage({
   const { view, error, code, sent, mode } = await searchParams;
   const message =
     error && Object.hasOwn(errors, error) ? (
-      <p role="alert">{errors[error]}</p>
+      <p role="alert" className="account__alert">
+        {errors[error]}
+      </p>
     ) : null;
   const ctx = await session(),
     row = ctx?.row;
@@ -101,166 +107,217 @@ export default async function AppPage({
     );
   }
   const checking = code === "1" && (await cookies()).has("sf-email");
+  const title = row
+    ? "Your trial has ended"
+    : ctx
+      ? "Add your website"
+      : checking
+        ? "Check your inbox"
+        : mode === "register"
+          ? "Create your workspace"
+          : "Sign in to your workspace";
+  const lead = row
+    ? "Your seven days are complete. You haven’t been charged."
+    : ctx
+      ? "We’ll check your homepage and suggest a business profile for you to review."
+      : checking
+        ? "Open the sign-in link in this browser, or enter the code if your message includes one."
+        : "Your 7-day trial starts when you add a website. No card needed.";
   return (
-    <SiteFrame>
-      <Intro
-        tag="Seofonic workspace"
-        title={
-          row
-            ? "Your trial has ended"
-            : ctx
-              ? "Add your website"
-              : checking
-                ? "Check your inbox"
-                : "Your private workspace"
-        }
-      >
-        {row
-          ? "Your seven days are complete. You haven’t been charged."
-          : ctx
-            ? "We’ll check your homepage and suggest a business profile for you to review."
-            : checking
-              ? "Open the sign-in link in this browser or enter the code if your message includes one."
-              : "Sign in or create an account. Your 7-day trial starts when you add a website. No card required."}
-      </Intro>
-      <div className="accountPanel">
-        {message}
-        {sent && (
-          <p role="status">
-            Check your inbox to confirm your email, then sign in here.
-          </p>
-        )}
-        {!configured() ? (
-          <p>
-            Account access is awaiting configuration. You can still check a
-            public page below.
-          </p>
-        ) : row ? null : ctx ? (
-          <form action={onboard}>
-            <label>
-              Business name
-              <input
-                name="name"
-                placeholder="StacksGPT"
-                maxLength={100}
-                required
-              />
-            </label>
-            <label>
-              Website
-              <input
-                name="url"
-                placeholder="stacksgpt.com"
-                autoCapitalize="none"
-                required
-              />
-            </label>
-            <label>
-              Target market
-              <input
-                name="market"
-                placeholder="English-speaking small businesses worldwide"
-                required
-                maxLength={100}
-              />
-            </label>
-            <label>
-              What should visitors do?
-              <input
-                name="goal"
-                placeholder="Create their first website"
-                required
-                maxLength={200}
-              />
-            </label>
-            <Submit busy="Checking your homepage…">Create workspace</Submit>
-          </form>
-        ) : checking ? (
-          <form action={confirmCode}>
-            <label>
-              Email code
-              <input
-                name="code"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                required
-              />
-            </label>
-            <Submit busy="Signing in…">Verify code</Submit>
-            <Link href="/app">Return to sign-in</Link>
-          </form>
-        ) : (
-          <>
-            {mode !== "link" ? (
-              <form action={password}>
-                <label>
-                  Email address
-                  <input
-                    type="email"
-                    name="email"
-                    autoComplete="email"
-                    required
-                  />
-                </label>
-                <label>
-                  Password
-                  <input
-                    name="password"
-                    type="password"
-                    required
-                    minLength={mode === "register" ? 10 : 1}
-                    autoComplete={
-                      mode === "register" ? "new-password" : "current-password"
-                    }
-                  />
-                </label>
-                {mode === "register" && (
-                  <>
-                    <input type="hidden" name="intent" value="register" />
-                    <small>Use at least 10 characters.</small>
-                  </>
-                )}
-                <Submit busy="Please wait…">
-                  {mode === "register" ? "Create account" : "Sign in"}
-                </Submit>
-                <Link
-                  href={mode === "register" ? "/app" : "/app?mode=register"}
-                >
-                  {mode === "register"
-                    ? "Already registered? Sign in"
-                    : "New to Seofonic? Create an account"}
+    <SiteShell>
+      <section className="account" aria-labelledby="account-title">
+        <div className="container account__inner">
+          <div className="account__intro">
+            <p className="label">Seofonic workspace</p>
+            <h1 id="account-title">{title}</h1>
+            <p className="account__lead">{lead}</p>
+            {!row && (
+              <ul className="account__points">
+                <li>
+                  <strong>Website check.</strong> Ten checks, a score out of
+                  100, and each fix turned into a task with an owner and a date.
+                </li>
+                <li>
+                  <strong>Keyword scoring.</strong> Rate a search by how much
+                  it’s worth to your business.
+                </li>
+                <li>
+                  <strong>Private to you.</strong> Only your account can see
+                  your workspace.
+                </li>
+              </ul>
+            )}
+          </div>
+          <div className="account__card">
+            {message}
+            {sent && (
+              <p role="status" className="account__status">
+                Check your inbox to confirm your email, then sign in here.
+              </p>
+            )}
+            {!configured() ? (
+              <p>
+                Account access is awaiting configuration. You can still check a
+                public page with the free website audit.
+              </p>
+            ) : row ? (
+              <div className="account__done">
+                <p>
+                  Your workspace for {row.hostname} is saved. Paid plans aren’t
+                  open yet. The free website audit is still yours to use.
+                </p>
+                <Link className="btn btn--primary" href="/website-health">
+                  Run a free website audit
                 </Link>
-                <Link href="/app?mode=link">Sign in without a password</Link>
+              </div>
+            ) : ctx ? (
+              <form action={onboard} className="account__form">
+                <label>
+                  Business name
+                  <input
+                    name="name"
+                    placeholder="StacksGPT"
+                    maxLength={100}
+                    required
+                  />
+                </label>
+                <label>
+                  Website
+                  <input
+                    name="url"
+                    placeholder="stacksgpt.com"
+                    autoCapitalize="none"
+                    required
+                  />
+                </label>
+                <label>
+                  Target market
+                  <input
+                    name="market"
+                    placeholder="English-speaking small businesses worldwide"
+                    required
+                    maxLength={100}
+                  />
+                </label>
+                <label>
+                  What should visitors do?
+                  <input
+                    name="goal"
+                    placeholder="Create their first website"
+                    required
+                    maxLength={200}
+                  />
+                </label>
+                <Submit busy="Checking your homepage…">Create workspace</Submit>
+              </form>
+            ) : checking ? (
+              <form action={confirmCode} className="account__form">
+                <label>
+                  Email code
+                  <input
+                    name="code"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    required
+                  />
+                </label>
+                <Submit busy="Signing in…">Verify code</Submit>
+                <Link className="account__link" href="/app">
+                  Return to sign-in
+                </Link>
               </form>
             ) : (
-              <form action={emailCode}>
-                <label>
-                  Email address
-                  <input
-                    name="email"
-                    required
-                    type="email"
-                    autoComplete="email"
-                    placeholder="you@company.com"
-                  />
-                </label>
-                <Submit busy="Sending…">Email me a sign-in link</Submit>
-              </form>
+              <>
+                {mode !== "link" ? (
+                  <form action={password} className="account__form">
+                    <label>
+                      Email address
+                      <input
+                        type="email"
+                        name="email"
+                        autoComplete="email"
+                        placeholder="you@company.com"
+                        required
+                      />
+                    </label>
+                    <label>
+                      Password
+                      <input
+                        name="password"
+                        type="password"
+                        required
+                        minLength={mode === "register" ? 10 : 1}
+                        autoComplete={
+                          mode === "register"
+                            ? "new-password"
+                            : "current-password"
+                        }
+                      />
+                    </label>
+                    {mode === "register" && (
+                      <>
+                        <input type="hidden" name="intent" value="register" />
+                        <small>Use at least 10 characters.</small>
+                      </>
+                    )}
+                    <Submit busy="Please wait…">
+                      {mode === "register" ? "Create account" : "Sign in"}
+                    </Submit>
+                  </form>
+                ) : (
+                  <form action={emailCode} className="account__form">
+                    <label>
+                      Email address
+                      <input
+                        name="email"
+                        required
+                        type="email"
+                        autoComplete="email"
+                        placeholder="you@company.com"
+                      />
+                    </label>
+                    <Submit busy="Sending…">Email me a sign-in link</Submit>
+                  </form>
+                )}
+                {process.env.GOOGLE_SIGN_IN === "true" && (
+                  <>
+                    <p className="account__or">
+                      <span>or</span>
+                    </p>
+                    <form action={google}>
+                      <button className="btn btn--secondary account__wide">
+                        Continue with Google
+                      </button>
+                    </form>
+                  </>
+                )}
+                <div className="account__links">
+                  {mode === "link" ? (
+                    <Link href="/app">Sign in with a password</Link>
+                  ) : (
+                    <Link href="/app?mode=link">
+                      Sign in without a password
+                    </Link>
+                  )}
+                  <Link
+                    href={mode === "register" ? "/app" : "/app?mode=register"}
+                  >
+                    {mode === "register"
+                      ? "Already registered? Sign in"
+                      : "New to Seofonic? Create an account"}
+                  </Link>
+                </div>
+              </>
             )}
-            {process.env.GOOGLE_SIGN_IN === "true" && (
-              <form action={google}>
-                <button className="line">Continue with Google</button>
-              </form>
+            {ctx && (
+              <div className="account__signed">
+                Signed in as {ctx.user.email}
+                {signOut}
+              </div>
             )}
-          </>
-        )}
-        {ctx && (
-          <div>
-            {ctx.user.email} · {signOut}
           </div>
-        )}
-        <Link href="/website-health">Free website audit</Link>
-      </div>
-    </SiteFrame>
+        </div>
+      </section>
+    </SiteShell>
   );
 }

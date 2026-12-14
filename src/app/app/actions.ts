@@ -7,6 +7,8 @@ import { z } from "zod";
 import { account, cookieOptions } from "@/lib/account";
 import { session, verified, createWorkspace } from "@/lib/store/workspace";
 import { safeFetchHtml, analyzeHtmlForAudit } from "@/lib/crawler/audit";
+import { fetchFieldData } from "@/lib/crawler/fieldData";
+import { syncAuditTasks } from "@/lib/tasks/fromAudit";
 import { siteUrl, siteHost } from "@/lib/site";
 import { origin } from "@/lib/origin";
 export async function emailCode(form: FormData) {
@@ -75,7 +77,11 @@ export async function onboard(form: FormData) {
     host = siteHost(target.href);
     if (page.statusCode !== 200 || siteHost(page.finalUrl) !== host)
       throw Error();
-    audit = analyzeHtmlForAudit({ url: page.finalUrl, ...page });
+    audit = analyzeHtmlForAudit({
+      url: page.finalUrl,
+      ...page,
+      fieldData: await fetchFieldData(page.finalUrl),
+    });
   } catch {
     redirect("/app?error=site");
   }
@@ -103,7 +109,7 @@ export async function onboard(form: FormData) {
     keywords: [],
     competitors: [],
     articles: [],
-    tasks: [],
+    tasks: syncAuditTasks([], audit.report),
     gscMetrics: [],
     recommendations: [],
     integrations: [],

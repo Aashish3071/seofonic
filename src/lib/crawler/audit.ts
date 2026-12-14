@@ -1,6 +1,7 @@
 import * as cheerio from "cheerio";
 import type { AuditCheckResult, AuditReport, BusinessProfileField, SeoIssue } from "@/lib/types";
 import { validatePublicCrawlUrl } from "./ssrf";
+import { fieldEvidence, fieldStatus, type FieldDataResult } from "./fieldData";
 
 const MAX_REDIRECTS = 4;
 
@@ -63,8 +64,12 @@ export function analyzeHtmlForAudit(params: {
   html: string;
   statusCode: number;
   loadTimeMs: number;
+  /** Real-visitor speed data from Google, when it was looked up. */
+  fieldData?: FieldDataResult;
 }): { report: AuditReport; extractedProfile: BusinessProfileField[] } {
   const { url, html, statusCode, loadTimeMs } = params;
+  const field: FieldDataResult = params.fieldData ?? { status: "not_configured" };
+  const speedStatus = fieldStatus(field);
   const $ = cheerio.load(html);
   const parsedUrl = new URL(url);
 
@@ -185,11 +190,12 @@ export function analyzeHtmlForAudit(params: {
     },
     {
       id: "chk-cwv",
-      label: "Core Web Vitals (Field CrUX)",
+      label: "Real-visitor speed (Core Web Vitals)",
       category: "structure",
-      status: "unknown",
-      weight: 0,
-      evidence: "Requires PageSpeed Insights / CrUX API connection (not marked as passed)",
+      status: speedStatus,
+      // Unscored when Google publishes no data, so it can't lower the score.
+      weight: speedStatus === "unknown" ? 0 : 10,
+      evidence: fieldEvidence(field),
     },
   ];
 
@@ -279,6 +285,45 @@ export function analyzeHtmlForAudit(params: {
       evidence: `${imagesMissingAlt} of ${imagesTotal} <img> elements lack descriptive alt text`,
       fix: "Describe the meaning of informative images. Leave alt text empty for decorative images.",
       effort: "low",
+      status: "open",
+    });
+  }
+  if (!isHttps) {
+    issues.push({
+      id: "iss-https",
+      url,
+      title: "Page is not served over HTTPS",
+      category: "security",
+      severity: "high",
+      evidence: `Address uses ${parsedUrl.protocol.replace(":", "")}`,
+      fix: "Serve the page over HTTPS and redirect the http address to it.",
+      effort: "medium",
+      status: "open",
+    });
+  }
+  if (!viewport.includes("width=device-width")) {
+    issues.push({
+      id: "iss-viewport",
+      url,
+      title: viewport ? "Mobile viewport doesn't use the device width" : "Missing mobile viewport tag",
+      category: "structure",
+      severity: "medium",
+      evidence: viewport ? `viewport="${viewport}"` : "No <meta name=\"viewport\"> element in <head>",
+      fix: 'Add <meta name="viewport" content="width=device-width, initial-scale=1"> so phones show the page at the right size.',
+      effort: "low",
+      status: "open",
+    });
+  }
+  if (speedStatus === "fail") {
+    issues.push({
+      id: "iss-cwv",
+      url,
+      title: "Real visitors find this page slow on phones",
+      category: "structure",
+      severity: "high",
+      evidence: fieldEvidence(field),
+      fix: "Start with the measure marked poor or needs improvement: shrink and preload the main image for slow loading, cut heavy scripts for slow taps, and reserve space for images and ads for layout shift.",
+      effort: "high",
       status: "open",
     });
   }

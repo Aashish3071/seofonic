@@ -31,6 +31,16 @@ const PatchWorkspaceSchema = z.discriminatedUnion("action", [
     ]),
   }),
   z.object({
+    action: z.literal("update_task"),
+    taskId: z.string().max(100),
+    owner: z.string().trim().min(1).max(80).optional(),
+    dueDate: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .refine((d) => !Number.isNaN(Date.parse(d)))
+      .optional(),
+  }),
+  z.object({
     action: z.literal("transition_article"),
     articleId: z.string(),
     state: z.enum([
@@ -93,6 +103,18 @@ export async function PATCH(request: Request) {
     state.tasks = state.tasks.map((task) =>
       task.id === payload.taskId
         ? { ...task, lifecycle: payload.lifecycle as TaskLifecycleState }
+        : task,
+    );
+  } else if (payload.action === "update_task") {
+    if (!state.tasks.some((task) => task.id === payload.taskId))
+      return NextResponse.json({ error: "Task not found." }, { status: 404 });
+    state.tasks = state.tasks.map((task) =>
+      task.id === payload.taskId
+        ? {
+            ...task,
+            ...(payload.owner ? { owner: payload.owner } : {}),
+            ...(payload.dueDate ? { dueDate: payload.dueDate } : {}),
+          }
         : task,
     );
   } else if (payload.action === "transition_article") {
