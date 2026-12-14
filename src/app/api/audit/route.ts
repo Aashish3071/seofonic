@@ -1,7 +1,7 @@
 import { siteHost } from "@/lib/site";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { analyzeHtmlForAudit, safeFetchHtml } from "@/lib/crawler/audit";
+import { auditUrl } from "@/lib/crawler/audit";
 import { access, saveWorkspaceState } from "@/lib/store/workspace";
 
 const AuditRequestSchema = z.object({
@@ -22,13 +22,11 @@ export async function POST(request: Request) {
 
     const row = parsed.data.saveToWorkspace ? await access(request) : null;
     if (row instanceof Response) return row;
-    const fetched = await safeFetchHtml(parsed.data.url);
-    const { report, extractedProfile } = analyzeHtmlForAudit({
-      url: fetched.finalUrl,
-      html: fetched.html,
-      statusCode: fetched.statusCode,
-      loadTimeMs: fetched.loadTimeMs,
-    });
+    const {
+      page: fetched,
+      report,
+      extractedProfile,
+    } = await auditUrl(parsed.data.url);
 
     if (row) {
       if (siteHost(fetched.finalUrl) !== row.hostname)

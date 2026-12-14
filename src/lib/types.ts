@@ -30,7 +30,7 @@ export type IssueSeverity = "critical" | "high" | "medium" | "low";
 export interface AuditCheckResult {
   id: string;
   label: string;
-  category: "indexability" | "metadata" | "structure" | "links" | "security";
+  category: "indexability" | "metadata" | "structure" | "links" | "security" | "ai";
   status: "pass" | "fail" | "unknown";
   weight: number;
   evidence: string;

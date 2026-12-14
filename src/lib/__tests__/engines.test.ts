@@ -29,10 +29,11 @@ describe("Deterministic Audit Scorer", () => {
           <meta name="description" content="Automate technical audits, keyword research, and supervised WordPress publishing with verified Search Console evidence." />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <link rel="canonical" href="https://example.com/" />
-          <script type="application/ld+json">{"@context":"https://schema.org"}</script>
+          <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Example","sameAs":["https://www.linkedin.com/company/example"]}</script>
         </head>
         <body>
           <h1>Evidence-Backed SEO</h1>
+          <p>${"Plain server rendered copy that explains the service. ".repeat(12)}</p>
           <img src="/hero.png" alt="Dashboard preview" />
         </body>
       </html>`;
@@ -44,7 +45,8 @@ describe("Deterministic Audit Scorer", () => {
       loadTimeMs: 120,
     });
 
-    expect(report.unknownChecksCount).toBe(1);
+    // Core Web Vitals, robots.txt and llms.txt were not fetched.
+    expect(report.unknownChecksCount).toBe(3);
     expect(report.healthScore).toBe(100);
     expect(report.issues).toHaveLength(0);
   });
