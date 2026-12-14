@@ -2,7 +2,6 @@
 import { useState, type ReactNode } from "react";
 import { ManualReview } from "./ManualReview";
 import {
-  pilot,
   discovery,
   projectSchema,
   summarize,
@@ -174,16 +173,18 @@ export function AnswerReview({
   onHistory: (scans: Scan[]) => void;
 }) {
   const domain = hostName(state.websiteDomain);
-  const def =
-    domain === pilot.domain
-      ? { ...pilot, brand: state.organizationName }
-      : {
-          brand: state.organizationName,
-          domain,
-          category: "",
-          feature: "",
-          competitors: "",
-        };
+  // Defaults come from this workspace only: the registered business, its
+  // website and any business competitors already saved in the workspace.
+  const def = {
+    brand: state.organizationName,
+    domain,
+    category: "",
+    feature: "",
+    competitors: (state.competitors ?? [])
+      .filter((c) => c.type === "business")
+      .map((c) => c.domain)
+      .join(", "),
+  };
   const last = state.scans?.[0]?.project;
   const [manual, mode] = useState(false);
   const [site, setSite] = useState(
@@ -273,10 +274,12 @@ export function AnswerReview({
       ) : (
         <>
           <section className="sheet">
-            <h2>Search visibility pilot</h2>
+            <h2>AI search visibility</h2>
             <p>
-              Start with StacksGPT or enter a different business. Only the
-              questions go to the search model. Leave your brand out of them.
+              Your registered business and website are filled in. Add a
+              product category and customer goal to generate questions. Only
+              the questions go to the search model. Leave your brand out of
+              them.
             </p>
             <fieldset disabled={busy}>
               <div className="profileFields">
@@ -303,6 +306,7 @@ export function AnswerReview({
               </div>
               <button
                 className="subAction"
+                disabled={!site.category.trim() || !site.feature.trim()}
                 onClick={() =>
                   setQuestions(
                     discovery(site.category, site.feature).join("\n"),

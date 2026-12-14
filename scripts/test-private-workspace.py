@@ -1,6 +1,10 @@
 from playwright.sync_api import sync_playwright
 import os
 
+# The first account registers a real public website that you are allowed to read.
+# Set SF_TEST_SITE_NAME and SF_TEST_SITE_URL in the test process.
+site_name = os.environ["SF_TEST_SITE_NAME"]
+site_url = os.environ["SF_TEST_SITE_URL"]
 users = [
     dict(email=os.environ["SF_TEST_EMAIL_" + i], pw=os.environ["SF_TEST_PASSWORD_" + i])
     for i in ("1", "2")
@@ -24,8 +28,8 @@ with sync_playwright() as pw:
         print("login", i, p.url, p.locator("h1").first.inner_text())
         if p.locator("[name=name]").count():
             for name, v in dict(
-                name="StacksGPT" if not i else "Independent account",
-                url="www.stacksgpt.com",
+                name=site_name if not i else "Independent account",
+                url=site_url,
                 market="Worldwide",
                 goal="Generate a website",
             ).items():
@@ -57,7 +61,7 @@ with sync_playwright() as pw:
     a.locator(".dashboard,.modules").first.wait_for()
     data = a.request.get(base + "/api/workspace").json()
     assert data["businessProfile"][-1]["value"] == "Create a website preview"
-    assert data["keywords"] and data["organizationName"] == "StacksGPT"
+    assert data["keywords"] and data["organizationName"] == site_name
     print("saved keyword", len(data["keywords"]))
     c = login(1)
     data = c.request.get(base + "/api/workspace").json()

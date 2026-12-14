@@ -8,13 +8,13 @@ it("expires at the database deadline and rejects invalid dates", () => {
   expect(activeTrial(date, Date.parse(date))).toBe(false);
   expect(activeTrial("bad")).toBe(false);
 });
-it("normalizes StacksGPT without treating customer subdomains as the main site", () => {
-  expect(siteUrl("www.StacksGPT.com/pricing?q=1").href).toBe(
-    "https://www.stacksgpt.com/",
+it("normalizes a domain without treating customer subdomains as the main site", () => {
+  expect(siteUrl("www.Brightfold.com/pricing?q=1").href).toBe(
+    "https://www.brightfold.com/",
   );
-  expect(siteHost("https://www.stacksgpt.com/")).toBe("stacksgpt.com");
-  expect(siteHost("https://customer.stacksgpt.com")).toBe(
-    "customer.stacksgpt.com",
+  expect(siteHost("https://www.brightfold.com/")).toBe("brightfold.com");
+  expect(siteHost("https://customer.brightfold.com")).toBe(
+    "customer.brightfold.com",
   );
 });
 it.each([

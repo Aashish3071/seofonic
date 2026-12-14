@@ -141,7 +141,7 @@ export default async function AppPage({
               Business name
               <input
                 name="name"
-                placeholder="StacksGPT"
+                placeholder="Your business name"
                 maxLength={100}
                 required
               />
@@ -150,7 +150,7 @@ export default async function AppPage({
               Website
               <input
                 name="url"
-                placeholder="stacksgpt.com"
+                placeholder="yourbusiness.com"
                 autoCapitalize="none"
                 required
               />
