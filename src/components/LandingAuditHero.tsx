@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -17,8 +17,26 @@ export function LandingAuditHero() {
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<AuditReport | null>(null);
 
-  async function handleRunAudit(e: React.FormEvent) {
+  const started = useRef(false);
+
+  // The home page's address form links here as /website-health?url=...
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    const target = new URLSearchParams(window.location.search).get("url");
+    if (target) {
+      setUrl(target);
+      void runAudit(target);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function handleRunAudit(e: React.FormEvent) {
     e.preventDefault();
+    void runAudit(url);
+  }
+
+  async function runAudit(address: string) {
     setReport(null);
     setError(null);
     setLoading(true);
@@ -27,9 +45,9 @@ export function LandingAuditHero() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          url: /^https?:\/\//i.test(url.trim())
-            ? url.trim()
-            : "https://" + url.trim(),
+          url: /^https?:\/\//i.test(address.trim())
+            ? address.trim()
+            : "https://" + address.trim(),
           saveToWorkspace: false,
         }),
       });

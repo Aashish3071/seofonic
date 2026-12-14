@@ -1,4 +1,4 @@
-// Run after next build. Repeated navigation, control labels and footers are intentionally excluded.
+// Run after next build. Repeated navigation, control labels, form hints and footers are intentionally excluded.
 import fs from "node:fs";
 import path from "node:path";
 import { load } from "cheerio";
@@ -13,7 +13,7 @@ for (const page of fs
   .readdirSync(root, { recursive: true })
   .filter((p) => p.endsWith(".html") && !p.startsWith("_"))) {
   const $ = load(fs.readFileSync(path.join(root, page), "utf8"));
-  if (!$(".publicSite main").length) continue;
+  if (!$("main#main").length) continue;
   count++;
   for (const [label, value, seen] of [
     ["heading", $("main h1").text().trim().toLowerCase(), headings],
@@ -29,6 +29,8 @@ for (const page of fs
   const blocks = new Set();
   $("main p,main dd,main blockquote,main li,main h1,main h2,main h3").each(
     (_, element) => {
+      // Form hints (such as the audit form's note) repeat by design.
+      if ($(element).closest("form").length) return;
       const words =
         $(element)
           .text()
