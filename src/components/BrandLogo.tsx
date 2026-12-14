@@ -14,7 +14,7 @@ export function BrandLogo({
   return (
     <div className="inline-flex items-center gap-2.5 select-none">
       <Image
-        className="shrink-0 rounded-lg"
+        className={theme === "dark" ? "shrink-0 brightness-200" : "shrink-0"}
         src="/seofonic-logo-mark.png"
         width={iconSize}
         height={iconSize}

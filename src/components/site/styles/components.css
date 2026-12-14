@@ -45,7 +45,7 @@
 }
 .sf .logo__mark {
   flex: none;
-  border-radius: 8px;
+  filter: light-dark(none, brightness(2.1));
 }
 .sf .logo__word {
   font-family: var(--font-display);
