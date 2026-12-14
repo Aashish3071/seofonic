@@ -18,7 +18,7 @@ import {
   Settings,
   Users,
 } from "lucide-react";
-import Image from "next/image";
+import { BrandLogo } from "../BrandLogo";
 import {
   AgentModule,
   AnalyticsModule,
@@ -254,8 +254,7 @@ export function WorkspaceShell({
     <div className="desk">
       <aside>
         <Link className="deskBrand" href="/">
-          <Image src="/seofonic-mark.png" width={28} height={28} alt="" unoptimized />
-          Seofonic
+          <BrandLogo adaptive />
         </Link>
         <nav aria-label="Workspace">
           {NAV_ITEMS.map((item) => {

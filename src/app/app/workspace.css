@@ -56,9 +56,6 @@
     color: var(--ink);
     text-decoration: none;
   }
-  .deskBrand img {
-    border-radius: 7px;
-  }
   .deskGroup {
     margin: 18px 10px 6px;
     font-size: 11px;
