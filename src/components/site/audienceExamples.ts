@@ -1,42 +1,26 @@
-import { type ToolKey } from "./Tour";
-import { FieldNotes, Example } from "./FieldNotes";
-import Link from "next/link";
-import { Intro, SiteFrame } from "./CustomerSite";
-import { LandingAuditHero } from "./LandingAuditHero";
-import { products, audiences, guides } from "./library";
+import { audiences } from "../library";
+import { routes } from "./routes";
+import type { AudienceContent } from "./AudiencePage";
 
-export function Product({ item }: { item: (typeof products)[number] }) {
-  return (
-    <SiteFrame>
-      <Intro tag={item.name} title={item.title}>
-        {item.summary}
-      </Intro>
-      {item.tab === "audit" && (
-        <div className="wrap" id="check">
-          <LandingAuditHero />
-        </div>
-      )}
-      {item.tab !== "audit" && (
-        <div className="wrap detailAction">
-          <Link className="action" href={"/app?view=" + item.tab}>
-            {item.tab === "answers"
-              ? "Review an AI answer"
-              : "Try " + item.name.toLowerCase()}
-          </Link>
-        </div>
-      )}
-      <FieldNotes tool={item.tab as ToolKey} />
-      <section className="wrap nextPage">
-        <h2>{item.caseTitle}</h2>
-        <p>{item.example}</p>
-        <p>{item.tip}</p>
-        <Link className="line" href={"/products#" + item.tab}>
-          See the interactive example
-        </Link>
-      </section>
-    </SiteFrame>
-  );
-}
+type Tool =
+  | "audit"
+  | "keywords"
+  | "content"
+  | "competitors"
+  | "analytics"
+  | "tasks"
+  | "answers";
+
+const tools: Record<Tool, { name: string; href: string }> = {
+  audit: { name: "Website audit", href: routes.websiteAudit },
+  keywords: { name: "Keyword research", href: routes.keywordResearch },
+  content: { name: "Content review", href: routes.contentReview },
+  competitors: { name: "Competitor research", href: routes.competitorResearch },
+  analytics: { name: "Search performance", href: routes.searchPerformance },
+  tasks: { name: "SEO planning", href: routes.seoPlanning },
+  answers: { name: "AI SEO", href: routes.aiSeo },
+};
+
 const briefs: Record<
   string,
   { title: string; caption: string; steps: string; rows: [string, string][] }
@@ -104,7 +88,7 @@ const briefs: Record<
     ],
   },
 };
-const paths: Record<string, [ToolKey, string, string][]> = {
+const paths: Record<string, [Tool, string, string][]> = {
   agencies: [
     [
       "audit",
@@ -174,70 +158,25 @@ const paths: Record<string, [ToolKey, string, string][]> = {
     ],
   ],
 };
-export function Audience({ item }: { item: (typeof audiences)[number] }) {
-  const brief = briefs[item.slug];
-  return (
-    <SiteFrame>
-      <Intro tag={item.name} title={item.title}>
-        {item.summary}
-      </Intro>
-      <section className="wrap walk">
-        <div>
-          <h2>{brief.title}</h2>
-          <p>{item.example}</p>
-          <p className="mt-5">{item.tip}</p>
-          <div className="walkLinks">
-            <Tool index={item.tool} />
-            <Link href="/app" className="line">
-              Try for 7 days
-            </Link>
-          </div>
-        </div>
-        <Example caption={brief.caption} rows={brief.rows} />{" "}
-      </section>
-      <section className="wrap space">
-        <h2>{brief.steps}</h2>
-        <div className="indexList">
-          {paths[item.slug].map(([tool, title, body]) => {
-            const entry = products.find((p) => p.tab === tool)!;
-            return (
-              <Link href={"/" + entry.slug} key={tool}>
-                <h3>{title}</h3>
-                <p>{body}</p>
-                <small>{entry.name}</small>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-    </SiteFrame>
-  );
-}
-function Tool({ index }: { index: number }) {
-  return (
-    <Link className="line" href={"/" + products[index].slug}>
-      {products[index].name}
-    </Link>
-  );
-}
-export function Article({ item }: { item: (typeof guides)[number] }) {
-  return (
-    <SiteFrame>
-      <Intro tag="Seofonic blog" title={item.name}>
-        {item.summary}
-      </Intro>
-      <article className="copy bottom">
-        {item.sections.map(([title, body]) => (
-          <section key={title}>
-            <h2>{title}</h2>
-            <p>{body}</p>
-          </section>
-        ))}
-        <Tool index={item.tool} />{" "}
-        <Link href="/blog" className="line">
-          More articles
-        </Link>
-      </article>
-    </SiteFrame>
-  );
+/** The worked example and sample brief for one audience page. */
+export function audienceExample(
+  slug: string,
+): Pick<AudienceContent, "brief" | "example"> {
+  const item = audiences.find((entry) => entry.slug === slug)!;
+  const brief = briefs[slug];
+  return {
+    brief: { caption: brief.caption, rows: brief.rows },
+    example: {
+      title: /[.?!]$/.test(brief.title) ? brief.title : brief.title + ".",
+      body: item.example,
+      tip: item.tip,
+      steps: brief.steps,
+      path: paths[slug].map(([tool, title, body]) => ({
+        title,
+        body,
+        tool: tools[tool].name,
+        href: tools[tool].href,
+      })),
+    },
+  };
 }

@@ -1,10 +1,168 @@
-import { Product } from "@/components/Detail";
-import { products } from "@/components/library";
-const item = products.find((entry) => entry.slug === "content-creation")!;
-export const metadata = {
-  title: item.name + " | Seofonic",
-  description: item.summary,
+import type { Metadata } from "next";
+import { FeaturePage } from "@/components/site/FeaturePage";
+import { MockPanel } from "@/components/site/Mocks";
+import { routes } from "@/components/site/routes";
+import { faqs } from "@/components/site/faqs";
+
+const title = "Content review: drafts scored out of 100 | Seofonic";
+const description =
+  "Check a draft for unanswered questions and claims that need a source. Every draft is scored out of 100 and needs 85 to be ready.";
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: { canonical: routes.contentReview },
+  openGraph: { title, description, url: routes.contentReview },
 };
-export default function Page() {
-  return <Product item={item} />;
+
+export default function ContentReviewPage() {
+  return (
+    <FeaturePage
+      content={{
+        label: "Content review",
+        title: "Publish pages that answer the customer’s real question.",
+        sub: "Every draft is scored out of 100 and needs 85 to be ready.",
+        primary: {
+          label: "Try content review",
+          href: `${routes.workspace}?view=content`,
+        },
+        secondary: { label: "Check my website, free", href: routes.audit },
+        visual: (
+          <MockPanel
+            summary={{
+              score: 78,
+              heading: "Office lunch delivery · draft 2",
+              detail: "Needs 85 to be ready · 1 blocking issue",
+            }}
+            rows={[
+              { main: "Evidence from attached sources", meta: "25%" },
+              { main: "Search intent", meta: "20%" },
+              { main: "Originality", meta: "20%" },
+              { main: "Relevance to the topic", meta: "15%" },
+              { main: "Readability and on-page SEO", meta: "10% each" },
+            ]}
+            footer={
+              <>
+                <span className="ui__tile-label">Blocking</span>
+                <p>
+                  “Flexible delivery” has no source. Attach the current order
+                  policy.
+                </p>
+              </>
+            }
+            actions={["Run review again", "Assign a reviewer"]}
+          />
+        ),
+        approach: {
+          title: "We check what a customer needs, not just keywords.",
+          lead: "A draft can use every keyword and still leave a buyer with questions. Seofonic reviews both, and a person signs it off.",
+          rows: [
+            [
+              "Score drafts mostly on keywords.",
+              "Gives evidence, intent and originality more weight than keywords.",
+            ],
+            [
+              "Pass a draft that makes claims with no source.",
+              "Blocks a draft with no attached sources, whatever its score.",
+            ],
+            [
+              "Let a thin draft through on a high score.",
+              "Blocks any draft under 300 words.",
+            ],
+            [
+              "Treat the score as the final word.",
+              "Leaves fact checks and sign-off to a person on your team.",
+            ],
+          ],
+        },
+        features: {
+          title: "Everything you need to review a draft.",
+          items: [
+            {
+              name: "Six-part score.",
+              body: "Evidence 25%, search intent 20%, originality 20%, relevance 15%, readability 10% and on-page SEO 10%.",
+            },
+            {
+              name: "Ready at 85.",
+              body: "A draft is marked ready at 85 or more, with no blocking issues.",
+            },
+            {
+              name: "Blocking issues.",
+              body: "Missing sources or a draft under 300 words stops approval until it’s fixed.",
+            },
+            {
+              name: "Sources beside claims.",
+              body: "Attach the documents a claim comes from, so a reviewer can open them and check.",
+            },
+            {
+              name: "Publish to WordPress.",
+              soon: true,
+              body: "Send an approved draft to your WordPress site.",
+              note: "Until then, copy the approved draft into your site editor.",
+            },
+          ],
+        },
+        example: {
+          title: "“Flexible delivery” isn’t an answer.",
+          lead: "A catering page for office lunches, before and after review. The caterer is a made-up example.",
+          cards: [
+            {
+              tag: "Before",
+              tone: "plain",
+              query: "“We offer flexible delivery.”",
+              body: "Someone ordering lunch for 30 still doesn’t know the delivery area, the order deadline or the minimum spend.",
+              facts: [
+                ["Review", "Not ready"],
+                ["Why", "Questions left open"],
+              ],
+            },
+            {
+              tag: "After",
+              tone: "good",
+              query: "Area, deadline and minimum beside the menu",
+              body: "The kitchen confirms each detail against the current order policy, and the page lists them next to the menu.",
+              facts: [
+                ["Checked by", "The kitchen"],
+                ["Review", "Ready for sign-off"],
+              ],
+            },
+          ],
+        },
+        also: [
+          "The review run again after every edit",
+          "The exact issue that blocks approval",
+          "A reviewer named for facts and claims",
+        ],
+        faq: { title: "About content review.", items: faqs.contentReview },
+        cta: {
+          title: "Get your next draft to 85.",
+          lead: "Run a draft through the six-part review and see exactly what stands between it and sign-off.",
+          note: {
+            title: "What the score can’t do",
+            body: "It screens a draft. A reviewer still opens the sources, checks the claims and approves the text.",
+          },
+        },
+        related: [
+          {
+            step: "Choose",
+            name: "Keyword research",
+            line: "Score searches by what they’re worth to you.",
+            href: routes.keywordResearch,
+          },
+          {
+            step: "Write",
+            name: "SEO planning",
+            line: "Every finding becomes a task with an owner, a date and a status.",
+            href: routes.seoPlanning,
+          },
+          {
+            step: "Measure",
+            name: "Search performance",
+            line: "Clicks and searches for every page you changed.",
+            href: routes.searchPerformance,
+          },
+        ],
+      }}
+    />
+  );
 }

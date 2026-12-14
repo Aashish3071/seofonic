@@ -6,6 +6,7 @@ import "./styles/layout.css";
 import "./styles/components.css";
 import "./styles/mock.css";
 import "./styles/pages.css";
+import "./styles/content.css";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SiteHeader } from "./SiteHeader";
