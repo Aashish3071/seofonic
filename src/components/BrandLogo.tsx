@@ -9,13 +9,18 @@ export function BrandLogo({
   theme?: "light" | "dark";
   adaptive?: boolean;
 }) {
+  const base = "/seofonic-wordmark-";
+  const sources = (variant: "light" | "dark") =>
+    `${base}${variant}-130.webp 1x, ${base}${variant}-260.webp 2x`;
+
   return (
     <picture>
       {adaptive && (
-        <source media="(prefers-color-scheme: dark)" srcSet="/seofonic-wordmark-dark.png" />
+        <source media="(prefers-color-scheme: dark)" srcSet={sources("dark")} />
       )}
+      <source srcSet={sources(theme)} />
       <Image
-        src={`/seofonic-wordmark-${theme}.png`}
+        src={`${base}${theme}-130.webp`}
         width={size === "sm" ? 112 : 130}
         height={size === "sm" ? 19 : 22}
         alt="Seofonic"
