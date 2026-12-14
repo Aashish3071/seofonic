@@ -1,8 +1,7 @@
 import { siteHost } from "@/lib/site";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { analyzeHtmlForAudit, safeFetchHtml } from "@/lib/crawler/audit";
-import { fetchFieldData } from "@/lib/crawler/fieldData";
+import { auditUrl } from "@/lib/crawler/audit";
 import { syncAuditTasks } from "@/lib/tasks/fromAudit";
 
 export const maxDuration = 30;
@@ -26,15 +25,11 @@ export async function POST(request: Request) {
 
     const row = parsed.data.saveToWorkspace ? await access(request) : null;
     if (row instanceof Response) return row;
-    const fetched = await safeFetchHtml(parsed.data.url);
-    const fieldData = await fetchFieldData(fetched.finalUrl);
-    const { report, extractedProfile } = analyzeHtmlForAudit({
-      url: fetched.finalUrl,
-      html: fetched.html,
-      statusCode: fetched.statusCode,
-      loadTimeMs: fetched.loadTimeMs,
-      fieldData,
-    });
+    const {
+      page: fetched,
+      report,
+      extractedProfile,
+    } = await auditUrl(parsed.data.url);
 
     if (row) {
       if (siteHost(fetched.finalUrl) !== row.hostname)

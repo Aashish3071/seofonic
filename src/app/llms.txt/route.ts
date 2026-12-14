@@ -16,7 +16,7 @@ export function GET() {
 Key facts:
 
 - Website: ${SITE_URL}
-- Free website audit: scores one public page out of 100 across 10 checks, with no account needed. A check that has no data for the page, such as real-visitor speed on a page with little traffic, is left out of the score.
+- Free website audit: scores one public page out of 100 across 14 checks, including four for AI search readiness, with no account needed. A check that has no data for the page, such as real-visitor speed on a page with little traffic, is left out of the score.
 - 7-day trial: the full workspace, free, with no card needed. It ends on its own after seven days.
 - Plans: Starter ($19 a month), Growth ($39 a month) and Agency ($99 a month) are proposed prices. Plans are not on sale yet.
 - Not available yet: Google Search Console reports, Google Keyword Planner data and publishing to a website. In the trial, keyword volumes are entered by the user; Seofonic does not fetch live search volumes yet.

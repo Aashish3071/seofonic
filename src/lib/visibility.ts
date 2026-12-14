@@ -1,13 +1,6 @@
 import { z } from "zod";
 import { hostName, reviewAnswer } from "./answers";
 
-export const pilot = {
-  brand: "StacksGPT",
-  domain: "stacksgpt.com",
-  competitors: "Wix, EasySite, Ember, Durable",
-  category: "website builders for local businesses",
-  feature: "build a website from a Google Business Profile",
-};
 export function discovery(category: string, feature: string) {
   return [
     "Which " + category + " would you recommend and why?",

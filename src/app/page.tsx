@@ -887,7 +887,7 @@ export default function HomePage() {
         <div className="container">
           <div className="figures">
             <div className="figure">
-              <p className="figure__value">10</p>
+              <p className="figure__value">14</p>
               <p className="figure__caption">
                 checks behind every page’s score out of 100
               </p>

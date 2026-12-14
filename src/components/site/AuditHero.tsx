@@ -13,7 +13,7 @@ type State =
   | { kind: "error"; url: string; message: string }
   | { kind: "done"; report: AuditReport };
 
-/** The ten checks behind the score, in plain words. */
+/** The 14 checks behind the score, in plain words. */
 export const auditChecks = [
   "Secure connection (HTTPS)",
   "Page loads and can be indexed",
@@ -25,6 +25,10 @@ export const auditChecks = [
   "Image descriptions",
   "Structured data",
   "Real-visitor speed data",
+  "AI search crawlers allowed",
+  "Readable without JavaScript",
+  "Business details for AI tools",
+  "llms.txt file",
 ];
 
 /**
@@ -150,7 +154,7 @@ function SampleReport() {
           </span>
           <div>
             <strong>emberstreetbakery.com/delivery</strong>
-            <p>8 of 10 checks scored · 3 things to fix</p>
+            <p>12 of 14 checks scored · 3 things to fix</p>
           </div>
         </div>
         <ul className="ui__rows">
@@ -200,7 +204,7 @@ function Checking({ url }: { url: string }) {
         </span>
         <div>
           <strong className="ui__url">{url}</strong>
-          <p>Reading the page and running 10 checks.</p>
+          <p>Reading the page and running 14 checks.</p>
         </div>
       </div>
       <ul className="ui__rows">

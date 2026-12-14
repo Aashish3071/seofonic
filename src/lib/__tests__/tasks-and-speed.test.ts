@@ -59,6 +59,8 @@ describe("Real-visitor speed", () => {
       statusCode: 200,
       loadTimeMs: 100,
       fieldData: slow,
+      robotsTxt: { statusCode: 200, contentType: "text/plain", text: "User-agent: *\nAllow: /\n" },
+      llmsTxt: { statusCode: 200, contentType: "text/markdown", text: "# Example\n\n> A sample site.\n\n- [Home](https://example.com/)\n" },
     }).report;
     const speed = withData.checks.find((c) => c.id === "chk-cwv")!;
     expect(speed.status).toBe("fail");
@@ -75,7 +77,14 @@ describe("Real-visitor speed", () => {
       fieldData: { status: "no_data" },
     }).report;
     expect(noData.checks.find((c) => c.id === "chk-cwv")!.weight).toBe(0);
-    expect(noData.healthScore).toBe(100);
+    // No data from Google leaves the score exactly as if the check didn't exist.
+    const without = analyzeHtmlForAudit({
+      url: "https://example.com/",
+      html: page(goodHead),
+      statusCode: 200,
+      loadTimeMs: 100,
+    }).report;
+    expect(noData.healthScore).toBe(without.healthScore);
     expect(fieldEvidence({ status: "no_data" })).toMatch(/doesn’t publish/);
   });
 });

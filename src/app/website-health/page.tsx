@@ -8,7 +8,7 @@ import { faqs } from "@/components/site/faqs";
 const title =
   "Free website audit: a score out of 100 with the fixes | Seofonic";
 const description =
-  "Check any public page for free. Seofonic runs 10 checks, gives a score out of 100 and the exact fix for every issue.";
+  "Check any public page for free. Seofonic runs 14 checks, gives a score out of 100 and the exact fix for every issue.";
 
 export const metadata: Metadata = {
   title,
@@ -56,7 +56,7 @@ export default function WebsiteAuditPage() {
           ],
         },
         features: {
-          title: "The 10 checks behind the score.",
+          title: "The 14 checks behind the score.",
           items: [
             {
               name: "Can it be found.",
@@ -82,6 +82,10 @@ export default function WebsiteAuditPage() {
               name: "Real-visitor speed.",
               body: "How fast the page loads and responds for real Chrome visitors on phones, from Google’s own data. When Google has none for the page, the whole site’s data is used and labelled.",
               note: "If there isn’t enough data, the check is left out of the score.",
+            },
+            {
+              name: "Ready for AI search.",
+              body: "Whether robots.txt lets AI search crawlers such as OAI-SearchBot and PerplexityBot read the site, whether the words are in the page before JavaScript runs, whether the business is described as an Organization or LocalBusiness, and whether there is an llms.txt file. No major AI company has confirmed it reads llms.txt, so that check carries little weight.",
             },
           ],
         },
