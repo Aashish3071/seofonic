@@ -1,8 +1,9 @@
-/* Design tokens. Every colour, size and space on the marketing site comes
-   from here. Light and dark values are paired with light-dark(); the visitor's
-   OS setting decides which one shows. */
+/* Design tokens. Every colour, size and space on the marketing site and in
+   the workspace (.desk) comes from here. Light and dark values are paired
+   with light-dark(); the visitor's OS setting decides which one shows. */
 
-.sf {
+.sf,
+.desk {
   color-scheme: light dark;
 
   /* Brand palette */

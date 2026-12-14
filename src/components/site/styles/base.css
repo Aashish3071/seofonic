@@ -148,19 +148,13 @@ html:has(.sf) {
   }
 }
 
-/* Let the page canvas match the site in dark mode (no white edges on overscroll). */
-html:has(.sf:not(.sf--light)) {
+/* Let the page canvas match the site and the workspace in dark mode
+   (no white edges on overscroll). */
+html:has(.sf),
+html:has(.desk) {
   color-scheme: light dark;
 }
-html:has(.sf:not(.sf--light)) body {
+html:has(.sf) body,
+html:has(.desk) body {
   background: light-dark(#ffffff, #0b1412);
-}
-
-/* Older pages that keep their own styles use the light theme only, and the
-   header and footer wrappers step out of layout so the header can stay sticky. */
-.sf.sf--light {
-  color-scheme: light;
-}
-.sf.sf--frame {
-  display: contents;
 }

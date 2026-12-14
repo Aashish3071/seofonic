@@ -156,6 +156,17 @@ export interface SeoTaskRecord {
   requiresApproval: boolean;
   targetUrl: string | null;
   createdAt: string;
+  /** Who is fixing it: a name, a role or "You". */
+  owner?: string;
+  /** Date to fix it by, as YYYY-MM-DD. */
+  dueDate?: string;
+  /** The audit finding this task came from, when it came from one. */
+  sourceIssueId?: string;
+  severity?: IssueSeverity;
+  /** What to change, from the audit. */
+  fix?: string;
+  /** When a later check last confirmed the state of this task. */
+  checkedAt?: string;
 }
 
 export interface GscMetricRow {

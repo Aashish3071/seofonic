@@ -14,9 +14,11 @@ import {
 import type {
   AgentMode,
   ArticleState,
+  SeoTaskRecord,
   TaskLifecycleState,
   WorkspaceState,
 } from "@/lib/types";
+import { isOpenTask } from "@/lib/tasks/fromAudit";
 
 interface ModuleProps {
   state: WorkspaceState;
@@ -39,13 +41,7 @@ function StatusPill({
   label: string;
   tone?: "neutral" | "success" | "warn" | "danger" | "blue";
 }) {
-  const styles = {
-    neutral: "bg-[#F4F4F5] text-[#52525B] border-[#dfdbd3]",
-    success: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    warn: "bg-amber-50 text-amber-800 border-amber-200",
-    danger: "bg-rose-50 text-rose-700 border-rose-200",
-    blue: "bg-orange-50 text-[#ac361f] border-orange-200",
-  }[tone];
+  const styles = `pill pill--${tone}`;
 
   return (
     <span
@@ -63,18 +59,18 @@ export function OverviewModule({ state, onPatch }: ModuleProps) {
   return (
     <div>
       {/* Business Profile */}
-      <div className="rounded-xl border border-[#dfdbd3] bg-white p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#dfdbd3] pb-4">
+      <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] pb-4">
           <div>
             <h2 className="text-base font-semibold">Business details</h2>
-            <p className="text-xs text-[#52525B]">
+            <p className="text-xs text-[var(--ink-muted)]">
               Review each detail before using it in a draft.
             </p>
           </div>
           <StatusPill label={state.websiteDomain} tone="blue" />
         </div>
 
-        <div className="mt-4 divide-y divide-[#dfdbd3]">
+        <div className="mt-4 divide-y divide-[var(--line)]">
           {state.businessProfile.map((field) => (
             <div
               key={field.key}
@@ -82,7 +78,7 @@ export function OverviewModule({ state, onPatch }: ModuleProps) {
             >
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-[#62645f]">
+                  <span className="text-xs font-medium text-[var(--ink-faint)]">
                     {field.label}
                   </span>
                   <StatusPill
@@ -95,7 +91,7 @@ export function OverviewModule({ state, onPatch }: ModuleProps) {
                     <input
                       value={editValue}
                       onChange={(e) => setEditValue(e.target.value)}
-                      className="flex-1 rounded-lg border border-[#dfdbd3] px-3 py-1.5 text-sm"
+                      className="flex-1 rounded-lg border border-[var(--line)] px-3 py-1.5 text-sm"
                     />
                     <button
                       type="button"
@@ -108,13 +104,13 @@ export function OverviewModule({ state, onPatch }: ModuleProps) {
                         });
                         setEditingKey(null);
                       }}
-                      className="rounded-lg bg-[#182326] px-3 py-1.5 text-xs font-medium text-white cursor-pointer"
+                      className="rounded-lg bg-[var(--brand)] px-3 py-1.5 text-xs font-medium text-[var(--bg)] cursor-pointer"
                     >
                       Confirm detail
                     </button>
                   </div>
                 ) : (
-                  <p className="mt-1 text-sm text-[#182326]">{field.value}</p>
+                  <p className="mt-1 text-sm text-[var(--ink)]">{field.value}</p>
                 )}
               </div>
               {editingKey !== field.key && (
@@ -124,7 +120,7 @@ export function OverviewModule({ state, onPatch }: ModuleProps) {
                     setEditingKey(field.key);
                     setEditValue(field.value);
                   }}
-                  className="self-start rounded-lg border border-[#dfdbd3] px-2.5 py-1 text-xs font-medium text-[#52525B] hover:bg-[#F4F4F5] cursor-pointer"
+                  className="self-start rounded-lg border border-[var(--line)] px-2.5 py-1 text-xs font-medium text-[var(--ink-muted)] hover:bg-[var(--bg-alt)] cursor-pointer"
                 >
                   Edit
                 </button>
@@ -190,8 +186,8 @@ export function AgentModule({
   }
 
   return (
-    <div className="rounded-xl border border-[#dfdbd3] bg-white flex flex-col h-[560px]">
-      <div className="flex items-center justify-between border-b border-[#dfdbd3] px-5 py-3.5">
+    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] flex flex-col h-[560px]">
+      <div className="flex items-center justify-between border-b border-[var(--line)] px-5 py-3.5">
         <div className="flex items-center gap-2">
           <h2 className="text-sm font-semibold">Ask about this project</h2>
         </div>
@@ -204,13 +200,13 @@ export function AgentModule({
             key={idx}
             className={`max-w-2xl rounded-xl p-4 text-sm whitespace-pre-wrap ${
               m.role === "user"
-                ? "ml-auto bg-[#182326] text-white"
-                : "border border-[#dfdbd3] bg-[#fcfaf6] text-[#182326]"
+                ? "ml-auto bg-[var(--brand)] text-[var(--bg)]"
+                : "border border-[var(--line)] bg-[var(--surface-sunk)] text-[var(--ink)]"
             }`}
           >
             {m.text}
             {m.provider && m.role === "assistant" && (
-              <p className="mt-2 tabular-nums text-xs text-[#62645f]">
+              <p className="mt-2 tabular-nums text-xs text-[var(--ink-faint)]">
                 source: {m.provider}
               </p>
             )}
@@ -218,7 +214,7 @@ export function AgentModule({
         ))}
       </div>
 
-      <div className="border-t border-[#dfdbd3] p-4 space-y-2.5">
+      <div className="border-t border-[var(--line)] p-4 space-y-2.5">
         <div className="flex flex-wrap gap-2">
           {[
             "Summarize top audit issues & quick wins",
@@ -229,7 +225,7 @@ export function AgentModule({
               key={q}
               type="button"
               onClick={() => sendPrompt(q)}
-              className="rounded-full border border-[#dfdbd3] bg-[#fcfaf6] px-3 py-1 text-xs text-[#52525B] hover:bg-[#F4F4F5] cursor-pointer"
+              className="rounded-full border border-[var(--line)] bg-[var(--surface-sunk)] px-3 py-1 text-xs text-[var(--ink-muted)] hover:bg-[var(--bg-alt)] cursor-pointer"
             >
               {q}
             </button>
@@ -246,12 +242,12 @@ export function AgentModule({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Which draft needs attention first?"
-            className="flex-1 rounded-lg border border-[#dfdbd3] px-3 py-2 text-sm focus:outline-none focus:border-[#ac361f]"
+            className="flex-1 rounded-lg border border-[var(--line)] px-3 py-2 text-sm focus:outline-none focus:border-[var(--brand)]"
           />
           <button
             type="submit"
             disabled={sending}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#ac361f] px-4 py-2 text-sm font-medium text-white hover:bg-[#872a19] disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--on-accent)] hover:bg-[var(--accent-hover)] disabled:opacity-60 cursor-pointer"
           >
             {sending ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -271,10 +267,11 @@ export function AuditModule({ state, busy, onRunAudit }: ModuleProps) {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-[#dfdbd3] bg-white p-5">
+      <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
         <h2 className="text-sm font-semibold">Check a web page</h2>
-        <p className="mt-1 text-xs text-[#52525B]">
-          Enter a public web address to check titles, headings and images.
+        <p className="mt-1 text-xs text-[var(--ink-muted)]">
+          Check a page on your website. Each problem found becomes a task,
+          with an owner and a date to fix it by.
         </p>
         <form
           onSubmit={(e) => {
@@ -288,13 +285,13 @@ export function AuditModule({ state, busy, onRunAudit }: ModuleProps) {
             aria-label="Public page address"
             value={targetUrl}
             onChange={(e) => setTargetUrl(e.target.value)}
-            className="flex-1 rounded-lg border border-[#dfdbd3] px-3 py-2 tabular-nums text-sm"
+            className="flex-1 rounded-lg border border-[var(--line)] px-3 py-2 tabular-nums text-sm"
             placeholder="https://yourdomain.com"
           />
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#182326] px-4 py-2 text-sm font-medium text-white hover:bg-[#18181B] disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--brand)] px-4 py-2 text-sm font-medium text-[var(--bg)] hover:opacity-90 disabled:opacity-60 cursor-pointer"
           >
             {busy ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -307,23 +304,23 @@ export function AuditModule({ state, busy, onRunAudit }: ModuleProps) {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-xl border border-[#dfdbd3] bg-white p-5">
-          <div className="flex items-center justify-between border-b border-[#dfdbd3] pb-3">
+        <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
+          <div className="flex items-center justify-between border-b border-[var(--line)] pb-3">
             <h3 className="text-sm font-semibold">Page checks</h3>
-            <span className="tabular-nums text-xs text-[#52525B]">
+            <span className="tabular-nums text-xs text-[var(--ink-muted)]">
               Score: {state.latestAudit.healthScore}/100 (
               {state.latestAudit.unknownChecksCount} unknown)
             </span>
           </div>
-          <div className="mt-3 divide-y divide-[#dfdbd3]">
+          <div className="mt-3 divide-y divide-[var(--line)]">
             {state.latestAudit.checks.map((chk) => (
               <div
                 key={chk.id}
                 className="flex items-start justify-between gap-3 py-2.5 text-xs"
               >
                 <div>
-                  <p className="font-medium text-[#182326]">{chk.label}</p>
-                  <p className="text-[#62645f]">{chk.evidence}</p>
+                  <p className="font-medium text-[var(--ink)]">{chk.label}</p>
+                  <p className="text-[var(--ink-faint)]">{chk.evidence}</p>
                 </div>
                 <StatusPill
                   label={chk.status}
@@ -340,18 +337,24 @@ export function AuditModule({ state, busy, onRunAudit }: ModuleProps) {
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#dfdbd3] bg-white p-5">
-          <h3 className="border-b border-[#dfdbd3] pb-3 text-sm font-semibold">
+        <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
+          <h3 className="border-b border-[var(--line)] pb-3 text-sm font-semibold">
             Suggested fixes ({state.latestAudit.issues.length})
           </h3>
+          {state.latestAudit.issues.length > 0 && (
+            <p className="mt-3 text-xs text-[var(--ink-muted)]">
+              Each fix is also in Tasks, with an owner and a date. Checking the
+              page again closes the ones you’ve fixed.
+            </p>
+          )}
           <div className="mt-3 space-y-3">
             {state.latestAudit.issues.map((iss) => (
               <div
                 key={iss.id}
-                className="rounded-lg border border-[#dfdbd3] bg-[#fcfaf6] p-3.5 text-xs"
+                className="rounded-lg border border-[var(--line)] bg-[var(--surface-sunk)] p-3.5 text-xs"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-[#182326]">
+                  <span className="font-semibold text-[var(--ink)]">
                     {iss.title}
                   </span>
                   <StatusPill
@@ -363,10 +366,10 @@ export function AuditModule({ state, busy, onRunAudit }: ModuleProps) {
                     }
                   />
                 </div>
-                <p className="mt-1 tabular-nums text-xs text-[#62645f] truncate">
+                <p className="mt-1 tabular-nums text-xs text-[var(--ink-faint)] truncate">
                   {iss.url}
                 </p>
-                <p className="mt-2 text-[#52525B]">{iss.fix}</p>
+                <p className="mt-2 text-[var(--ink-muted)]">{iss.fix}</p>
               </div>
             ))}
           </div>
@@ -396,7 +399,7 @@ export function KeywordsModule({ state, busy, onAddKeyword }: ModuleProps) {
           });
           setKw("");
         }}
-        className="grid gap-3 rounded-xl border border-[#dfdbd3] bg-white p-5 sm:grid-cols-5"
+        className="grid gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:grid-cols-5"
       >
         <input
           required
@@ -405,7 +408,7 @@ export function KeywordsModule({ state, busy, onAddKeyword }: ModuleProps) {
           value={kw}
           onChange={(e) => setKw(e.target.value)}
           placeholder="Search phrase"
-          className="rounded-lg border border-[#dfdbd3] px-3 py-2 text-sm sm:col-span-2"
+          className="rounded-lg border border-[var(--line)] px-3 py-2 text-sm sm:col-span-2"
         />
         <input
           type="number"
@@ -414,7 +417,7 @@ export function KeywordsModule({ state, busy, onAddKeyword }: ModuleProps) {
           value={vol}
           onChange={(e) => setVol(e.target.value)}
           placeholder="Monthly searches"
-          className="rounded-lg border border-[#dfdbd3] px-3 py-2 tabular-nums text-sm"
+          className="rounded-lg border border-[var(--line)] px-3 py-2 tabular-nums text-sm"
         />
         <input
           type="number"
@@ -424,21 +427,21 @@ export function KeywordsModule({ state, busy, onAddKeyword }: ModuleProps) {
           value={diff}
           onChange={(e) => setDiff(e.target.value)}
           placeholder="Difficulty (0–100)"
-          className="rounded-lg border border-[#dfdbd3] px-3 py-2 tabular-nums text-sm"
+          className="rounded-lg border border-[var(--line)] px-3 py-2 tabular-nums text-sm"
         />
         <button
           type="submit"
           disabled={busy}
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#ac361f] px-4 py-2 text-sm font-medium text-white hover:bg-[#872a19] cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-[var(--on-accent)] hover:bg-[var(--accent-hover)] cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           Score keyword
         </button>
       </form>
 
-      <div className="overflow-x-auto rounded-xl border border-[#dfdbd3] bg-white">
+      <div className="overflow-x-auto rounded-xl border border-[var(--line)] bg-[var(--surface)]">
         <table className="w-full text-left text-xs">
-          <thead className="border-b border-[#dfdbd3] bg-[#fcfaf6] text-[#52525B]">
+          <thead className="border-b border-[var(--line)] bg-[var(--surface-sunk)] text-[var(--ink-muted)]">
             <tr>
               <th className="px-4 py-3 font-medium">Keyword & Cluster</th>
               <th className="px-4 py-3 font-medium">Tail / Intent</th>
@@ -448,12 +451,12 @@ export function KeywordsModule({ state, busy, onAddKeyword }: ModuleProps) {
               <th className="px-4 py-3 font-medium">Confidence</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#dfdbd3]">
+          <tbody className="divide-y divide-[var(--line)]">
             {state.keywords.map((k) => (
-              <tr key={k.id} className="hover:bg-[#fcfaf6]">
+              <tr key={k.id} className="hover:bg-[var(--surface-sunk)]">
                 <td className="px-4 py-3">
-                  <p className="font-medium text-[#182326]">{k.keyword}</p>
-                  <p className="text-xs text-[#62645f]">{k.cluster}</p>
+                  <p className="font-medium text-[var(--ink)]">{k.keyword}</p>
+                  <p className="text-xs text-[var(--ink-faint)]">{k.cluster}</p>
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex flex-wrap gap-1">
@@ -471,7 +474,7 @@ export function KeywordsModule({ state, busy, onAddKeyword }: ModuleProps) {
                     ? `${k.organicDifficultyEstimate}/100`
                     : "unknown"}
                 </td>
-                <td className="px-4 py-3 tabular-nums font-semibold tabular-nums text-[#182326]">
+                <td className="px-4 py-3 tabular-nums font-semibold tabular-nums text-[var(--ink)]">
                   {k.opportunityScore}/100
                 </td>
                 <td className="px-4 py-3">
@@ -501,14 +504,14 @@ export function CompetitorsModule({ state }: { state: WorkspaceState }) {
       {state.competitors.map((c) => (
         <div
           key={c.id}
-          className="rounded-xl border border-[#dfdbd3] bg-white p-6"
+          className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6"
         >
           <div className="flex items-center justify-between">
             <div>
-              <p className="tabular-nums text-sm font-semibold text-[#182326]">
+              <p className="tabular-nums text-sm font-semibold text-[var(--ink)]">
                 {c.domain}
               </p>
-              <p className="text-xs text-[#62645f]">
+              <p className="text-xs text-[var(--ink-faint)]">
                 {c.type === "business"
                   ? "Business Competitor"
                   : "Search competitor"}
@@ -516,14 +519,14 @@ export function CompetitorsModule({ state }: { state: WorkspaceState }) {
             </div>
             <StatusPill label={`${c.overlapPercent}% overlap`} tone="blue" />
           </div>
-          <p className="mt-4 text-xs font-medium text-[#52525B]">
+          <p className="mt-4 text-xs font-medium text-[var(--ink-muted)]">
             Topics to investigate ({c.topicGapCount} total)
           </p>
-          <ul className="mt-2 space-y-1.5 text-xs text-[#182326]">
+          <ul className="mt-2 space-y-1.5 text-xs text-[var(--ink)]">
             {c.topMissingTopics.map((t) => (
               <li
                 key={t}
-                className="rounded-md bg-[#fcfaf6] px-3 py-1.5 border border-[#dfdbd3]"
+                className="rounded-md bg-[var(--surface-sunk)] px-3 py-1.5 border border-[var(--line)]"
               >
                 {t}
               </li>
@@ -552,7 +555,7 @@ export function ContentModule({
   const [draftBody, setDraftBody] = useState(article?.bodyMarkdown ?? "");
 
   if (!article) {
-    return <p className="text-sm text-[#52525B]">No articles in pipeline.</p>;
+    return <p className="text-sm text-[var(--ink-muted)]">No articles in pipeline.</p>;
   }
 
   return (
@@ -570,8 +573,8 @@ export function ContentModule({
             }}
             className={`w-full rounded-xl border p-4 text-left transition cursor-pointer ${
               a.id === article.id
-                ? "border-[#ac361f] bg-white ring-1 ring-[#ac361f]/20"
-                : "border-[#dfdbd3] bg-white hover:bg-[#fcfaf6]"
+                ? "border-[var(--brand)] bg-[var(--surface)] ring-1 ring-[var(--brand)]"
+                : "border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-sunk)]"
             }`}
           >
             <div className="flex items-center justify-between gap-2">
@@ -589,10 +592,10 @@ export function ContentModule({
                 Score {a.qa.weightedScore}/100
               </span>
             </div>
-            <p className="mt-2 text-sm font-medium text-[#182326] line-clamp-2">
+            <p className="mt-2 text-sm font-medium text-[var(--ink)] line-clamp-2">
               {a.title}
             </p>
-            <p className="mt-1 tabular-nums text-xs text-[#62645f]">
+            <p className="mt-1 tabular-nums text-xs text-[var(--ink-faint)]">
               {a.primaryKeyword}
             </p>
           </button>
@@ -600,13 +603,13 @@ export function ContentModule({
       </div>
 
       <div className="space-y-5 lg:col-span-2">
-        <div className="rounded-xl border border-[#dfdbd3] bg-white p-6">
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#dfdbd3] pb-4">
+        <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--line)] pb-4">
             <div>
-              <h3 className="text-base font-semibold text-[#182326]">
+              <h3 className="text-base font-semibold text-[var(--ink)]">
                 {article.title}
               </h3>
-              <p className="mt-1 tabular-nums text-xs text-[#62645f]">
+              <p className="mt-1 tabular-nums text-xs text-[var(--ink-faint)]">
                 /{article.slug} • {article.wordCount} words •{" "}
                 {article.sources.length} attached sources
               </p>
@@ -616,7 +619,7 @@ export function ContentModule({
                 type="button"
                 disabled={busy}
                 onClick={() => onRerunQa(article.id, draftBody)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#dfdbd3] px-3 py-1.5 text-xs font-medium hover:bg-[#F4F4F5] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--line)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--bg-alt)] cursor-pointer"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 Save and review
@@ -635,7 +638,7 @@ export function ContentModule({
                     state: "published" satisfies ArticleState,
                   })
                 }
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#059669] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#047857] disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--good)] px-3 py-1.5 text-xs font-medium text-[var(--bg)] hover:opacity-90 disabled:opacity-50 cursor-pointer"
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 Approve in demo
@@ -644,25 +647,25 @@ export function ContentModule({
           </div>
 
           {/* Live Google SERP Preview */}
-          <div className="mt-4 rounded-lg border border-[#dfdbd3] bg-white p-4">
-            <p className="tabular-nums text-xs uppercase tracking-wider text-[#62645f]">
+          <div className="mt-4 rounded-lg border border-[var(--line)] bg-[var(--surface)] p-4">
+            <p className="tabular-nums text-xs uppercase tracking-wider text-[var(--ink-faint)]">
               Search preview
             </p>
-            <p className="mt-1.5 text-xs text-[#059669] tabular-nums">
+            <p className="mt-1.5 text-xs text-[var(--good)] tabular-nums">
               {state.websiteDomain}/blog/{article.slug}
             </p>
-            <p className="mt-0.5 text-base font-medium text-[#ac361f] hover:underline">
+            <p className="mt-0.5 text-base font-medium text-[var(--brand)] hover:underline">
               {article.seoTitle}
             </p>
-            <p className="mt-1 text-xs leading-relaxed text-[#52525B]">
+            <p className="mt-1 text-xs leading-relaxed text-[var(--ink-muted)]">
               {article.metaDescription}
             </p>
           </div>
 
           {/* QA Gate Breakdown */}
-          <div className="mt-4 rounded-lg border border-[#dfdbd3] bg-[#fcfaf6] p-4">
+          <div className="mt-4 rounded-lg border border-[var(--line)] bg-[var(--surface-sunk)] p-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#182326]">
+              <span className="text-xs font-semibold text-[var(--ink)]">
                 Draft review · 85/100 and no blocking issues required
               </span>
               <StatusPill
@@ -683,7 +686,7 @@ export function ContentModule({
               <div>On-Page SEO (10%): {article.qa.onPageSeo}</div>
             </div>
             {article.qa.hardFailures.length > 0 && (
-              <div className="mt-3 rounded-md border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-800">
+              <div className="mt-3 rounded-md ws-alert p-2.5 text-xs">
                 <p className="font-semibold">Needs attention</p>
                 {article.qa.hardFailures.map((hf) => (
                   <p key={hf}>• {hf}</p>
@@ -693,13 +696,13 @@ export function ContentModule({
           </div>
 
           <div className="mt-4">
-            <p className="text-xs font-semibold text-[#52525B]">Edit draft</p>
+            <p className="text-xs font-semibold text-[var(--ink-muted)]">Edit draft</p>
             <textarea
               aria-label="Article draft"
               value={draftBody}
               onChange={(e) => setDraftBody(e.target.value)}
               rows={12}
-              className="mt-2 w-full rounded-lg border border-[#dfdbd3] bg-[#fcfaf6] p-4 text-xs leading-relaxed tabular-nums text-[#27272A] focus:outline-none focus:border-[#ac361f]"
+              className="mt-2 w-full rounded-lg border border-[var(--line)] bg-[var(--surface-sunk)] p-4 text-xs leading-relaxed tabular-nums text-[var(--ink)] focus:outline-none focus:border-[var(--brand)]"
             />
           </div>
         </div>
@@ -710,17 +713,17 @@ export function ContentModule({
 
 export function CalendarModule({ state }: { state: WorkspaceState }) {
   return (
-    <div className="rounded-xl border border-[#dfdbd3] bg-white p-6">
+    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6">
       <h2 className="text-base font-semibold">Publishing schedule</h2>
-      <div className="mt-4 divide-y divide-[#dfdbd3]">
+      <div className="mt-4 divide-y divide-[var(--line)]">
         {state.articles.map((a) => (
           <div
             key={a.id}
             className="flex flex-wrap items-center justify-between gap-3 py-3.5 text-sm"
           >
             <div>
-              <p className="font-medium text-[#182326]">{a.title}</p>
-              <p className="tabular-nums text-xs text-[#62645f]">
+              <p className="font-medium text-[var(--ink)]">{a.title}</p>
+              <p className="tabular-nums text-xs text-[var(--ink-faint)]">
                 Target date: {a.scheduledDate ?? "Unscheduled"} • Keyword:{" "}
                 {a.primaryKeyword}
               </p>
@@ -736,90 +739,241 @@ export function CalendarModule({ state }: { state: WorkspaceState }) {
   );
 }
 
-export function TasksModule({ state, busy, onPatch }: ModuleProps) {
+const LIFECYCLE_LABEL: Partial<Record<TaskLifecycleState, string>> = {
+  queued: "To do",
+  monitoring: "Done, waiting for the next check",
+  executed_verified: "Fixed",
+  cancelled: "Dismissed",
+  awaiting_approval: "Needs your approval",
+  rejected: "Rejected",
+  rollback: "Undone",
+};
+
+function formatDue(date: string | undefined) {
+  if (!date) return "No date";
+  return new Date(date + "T00:00:00Z").toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+}
+
+function TaskCard({
+  task,
+  busy,
+  onPatch,
+}: {
+  task: SeoTaskRecord;
+  busy: boolean;
+  onPatch: ModuleProps["onPatch"];
+}) {
+  const [editing, setEditing] = useState(false);
+  const [owner, setOwner] = useState(task.owner ?? "You");
+  const [due, setDue] = useState(task.dueDate ?? "");
+  const today = new Date().toISOString().slice(0, 10);
+  const open = isOpenTask(task);
+  const late = open && task.dueDate !== undefined && task.dueDate < today;
+  const move = (lifecycle: TaskLifecycleState) =>
+    onPatch({ action: "transition_task", taskId: task.id, lifecycle });
+
   return (
-    <div className="space-y-4">
-      {state.tasks.map((task) => (
-        <div
-          key={task.id}
-          className="flex flex-col justify-between gap-4 rounded-xl border border-[#dfdbd3] bg-white p-5 sm:flex-row sm:items-center"
+    <article className="taskCard" data-open={open || undefined}>
+      <div className="taskCard__head">
+        <StatusPill
+          label={LIFECYCLE_LABEL[task.lifecycle] ?? task.lifecycle}
+          tone={
+            task.lifecycle === "executed_verified"
+              ? "success"
+              : task.lifecycle === "monitoring"
+                ? "blue"
+                : open
+                  ? "warn"
+                  : "neutral"
+          }
+        />
+        {task.severity && (
+          <StatusPill
+            label={task.severity + " priority"}
+            tone={
+              task.severity === "critical" || task.severity === "high"
+                ? "danger"
+                : "neutral"
+            }
+          />
+        )}
+      </div>
+      <h3>{task.title}</h3>
+      {task.fix && <p className="taskCard__fix">{task.fix}</p>}
+      <p className="taskCard__evidence">
+        Found: {task.evidence}
+        {task.targetUrl && <> · {task.targetUrl}</>}
+      </p>
+      {editing ? (
+        <form
+          className="taskCard__edit"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            await onPatch({
+              action: "update_task",
+              taskId: task.id,
+              owner: owner.trim() || "You",
+              ...(due ? { dueDate: due } : {}),
+            });
+            setEditing(false);
+          }}
         >
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusPill
-                label={task.lifecycle}
-                tone={
-                  task.lifecycle === "executed_verified"
-                    ? "success"
-                    : task.lifecycle === "awaiting_approval"
-                      ? "blue"
-                      : "neutral"
-                }
-              />
-              <StatusPill label={task.category} />
-              <span className="tabular-nums text-xs text-[#62645f]">
-                effort: {task.effort}
-              </span>
-            </div>
-            <p className="text-sm font-semibold text-[#182326]">{task.title}</p>
-            <p className="text-xs text-[#52525B]">Evidence: {task.evidence}</p>
-            <p className="text-xs text-[#059669]">
-              Expected: {task.expectedBenefit}
-            </p>
+          <label>
+            Owner
+            <input
+              value={owner}
+              maxLength={80}
+              onChange={(e) => setOwner(e.target.value)}
+              placeholder="A name or a role"
+            />
+          </label>
+          <label>
+            Fix by
+            <input
+              type="date"
+              value={due}
+              onChange={(e) => setDue(e.target.value)}
+            />
+          </label>
+          <button type="submit" className="wsBtn wsBtn--primary" disabled={busy}>
+            Save
+          </button>
+          <button
+            type="button"
+            className="wsBtn"
+            onClick={() => setEditing(false)}
+          >
+            Cancel
+          </button>
+        </form>
+      ) : (
+        <dl className="taskCard__meta">
+          <div>
+            <dt>Owner</dt>
+            <dd>{task.owner ?? "Not set"}</dd>
           </div>
-          <div className="flex shrink-0 gap-2">
-            {task.lifecycle === "awaiting_approval" && (
-              <>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() =>
-                    onPatch({
-                      action: "transition_task",
-                      taskId: task.id,
-                      lifecycle:
-                        "executed_verified" satisfies TaskLifecycleState,
-                    })
-                  }
-                  className="rounded-lg bg-[#182326] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#18181B] cursor-pointer"
-                >
-                  Approve in demo
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() =>
-                    onPatch({
-                      action: "transition_task",
-                      taskId: task.id,
-                      lifecycle: "rejected" satisfies TaskLifecycleState,
-                    })
-                  }
-                  className="rounded-lg border border-[#dfdbd3] px-3 py-1.5 text-xs font-medium text-[#52525B] hover:bg-[#F4F4F5] cursor-pointer"
-                >
-                  Reject
-                </button>
-              </>
-            )}
-            {task.lifecycle === "executed_verified" && (
+          <div>
+            <dt>Fix by</dt>
+            <dd data-late={late || undefined}>
+              {formatDue(task.dueDate)}
+              {late && " (overdue)"}
+            </dd>
+          </div>
+          <div>
+            <dt>Effort</dt>
+            <dd>{task.effort}</dd>
+          </div>
+        </dl>
+      )}
+      {!editing && (
+        <div className="taskCard__actions">
+          {open && task.sourceIssueId && (
+            <>
               <button
                 type="button"
+                className="wsBtn wsBtn--primary"
                 disabled={busy}
-                onClick={() =>
-                  onPatch({
-                    action: "transition_task",
-                    taskId: task.id,
-                    lifecycle: "rollback" satisfies TaskLifecycleState,
-                  })
-                }
-                className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-900 cursor-pointer"
+                onClick={() => move("monitoring")}
               >
-                Undo
+                <CheckCircle2 className="h-4 w-4" /> Mark done
               </button>
-            )}
-          </div>
+              <button
+                type="button"
+                className="wsBtn"
+                onClick={() => setEditing(true)}
+              >
+                Change owner or date
+              </button>
+              <button
+                type="button"
+                className="wsBtn wsBtn--quiet"
+                disabled={busy}
+                onClick={() => move("cancelled")}
+              >
+                Dismiss
+              </button>
+            </>
+          )}
+          {(task.lifecycle === "monitoring" ||
+            task.lifecycle === "cancelled") && (
+            <button
+              type="button"
+              className="wsBtn"
+              disabled={busy}
+              onClick={() => move("queued")}
+            >
+              Reopen
+            </button>
+          )}
+          {task.lifecycle === "awaiting_approval" && (
+            <>
+              <button
+                type="button"
+                className="wsBtn wsBtn--primary"
+                disabled={busy}
+                onClick={() => move("executed_verified")}
+              >
+                Approve in demo
+              </button>
+              <button
+                type="button"
+                className="wsBtn"
+                disabled={busy}
+                onClick={() => move("rejected")}
+              >
+                Reject
+              </button>
+            </>
+          )}
         </div>
-      ))}
+      )}
+    </article>
+  );
+}
+
+export function TasksModule({ state, busy, onPatch }: ModuleProps) {
+  const open = state.tasks
+    .filter(isOpenTask)
+    .sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999"));
+  const closed = state.tasks.filter((task) => !isOpenTask(task));
+  if (state.tasks.length === 0)
+    return (
+      <div className="wsEmpty">
+        <h2>No tasks yet</h2>
+        <p>
+          Run a website check. Each problem it finds becomes a task here, with
+          an owner and a date to fix it by.
+        </p>
+      </div>
+    );
+  return (
+    <div className="taskBoard">
+      <section>
+        <h2>
+          To do <span>{open.length}</span>
+        </h2>
+        {open.length === 0 ? (
+          <p className="wsMuted">Nothing open. Every finding is fixed or dismissed.</p>
+        ) : (
+          open.map((task) => (
+            <TaskCard key={task.id} task={task} busy={busy} onPatch={onPatch} />
+          ))
+        )}
+      </section>
+      {closed.length > 0 && (
+        <section>
+          <h2>
+            Done and dismissed <span>{closed.length}</span>
+          </h2>
+          {closed.map((task) => (
+            <TaskCard key={task.id} task={task} busy={busy} onPatch={onPatch} />
+          ))}
+        </section>
+      )}
     </div>
   );
 }
@@ -827,16 +981,16 @@ export function TasksModule({ state, busy, onPatch }: ModuleProps) {
 export function AnalyticsModule({ state }: { state: WorkspaceState }) {
   return (
     <div className="space-y-6">
-      <div className="overflow-x-auto rounded-xl border border-[#dfdbd3] bg-white">
-        <div className="border-b border-[#dfdbd3] px-5 py-4">
+      <div className="overflow-x-auto rounded-xl border border-[var(--line)] bg-[var(--surface)]">
+        <div className="border-b border-[var(--line)] px-5 py-4">
           <h2 className="text-sm font-semibold">Search results</h2>
-          <p className="text-xs text-[#62645f]">
+          <p className="text-xs text-[var(--ink-faint)]">
             Note: Average position reflects aggregated Search Console data, not
             exact live ranking.
           </p>
         </div>
         <table className="w-full text-left text-xs">
-          <thead className="border-b border-[#dfdbd3] bg-[#fcfaf6] text-[#52525B]">
+          <thead className="border-b border-[var(--line)] bg-[var(--surface-sunk)] text-[var(--ink-muted)]">
             <tr>
               <th className="px-4 py-3 font-medium">Query</th>
               <th className="px-4 py-3 font-medium">Page</th>
@@ -846,13 +1000,13 @@ export function AnalyticsModule({ state }: { state: WorkspaceState }) {
               <th className="px-4 py-3 font-medium">Avg Pos</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#dfdbd3]">
+          <tbody className="divide-y divide-[var(--line)]">
             {state.gscMetrics.map((row, i) => (
-              <tr key={i} className="hover:bg-[#fcfaf6]">
+              <tr key={i} className="hover:bg-[var(--surface-sunk)]">
                 <td className="px-4 py-3 font-medium">
                   {row.query} {row.branded && <StatusPill label="branded" />}
                 </td>
-                <td className="px-4 py-3 tabular-nums text-[#52525B]">
+                <td className="px-4 py-3 tabular-nums text-[var(--ink-muted)]">
                   {row.page}
                 </td>
                 <td className="px-4 py-3 tabular-nums tabular-nums">
@@ -873,24 +1027,24 @@ export function AnalyticsModule({ state }: { state: WorkspaceState }) {
         </table>
       </div>
 
-      <div className="rounded-xl border border-[#dfdbd3] bg-white p-5">
+      <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
         <h3 className="text-sm font-semibold">Suggested updates</h3>
         <div className="mt-3 space-y-3">
           {state.recommendations.map((rec) => (
             <div
               key={rec.id}
-              className="rounded-lg border border-[#dfdbd3] bg-[#fcfaf6] p-4 text-xs"
+              className="rounded-lg border border-[var(--line)] bg-[var(--surface-sunk)] p-4 text-xs"
             >
               <div className="flex items-center justify-between">
                 <StatusPill label={rec.triggerType} tone="warn" />
-                <span className="tabular-nums text-[#62645f]">
+                <span className="tabular-nums text-[var(--ink-faint)]">
                   cooldown until {rec.cooldownUntil}
                 </span>
               </div>
-              <p className="mt-2 font-semibold text-[#182326]">
+              <p className="mt-2 font-semibold text-[var(--ink)]">
                 {rec.recommendedAction}
               </p>
-              <p className="mt-1 text-[#52525B]">Evidence: {rec.evidence}</p>
+              <p className="mt-1 text-[var(--ink-muted)]">Evidence: {rec.evidence}</p>
             </div>
           ))}
         </div>
@@ -905,14 +1059,14 @@ export function IntegrationsModule({ state, busy, onPatch }: ModuleProps) {
       {state.integrations.map((intg) => (
         <div
           key={intg.id}
-          className="rounded-xl border border-[#dfdbd3] bg-white p-5"
+          className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5"
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-sm font-semibold text-[#182326]">
+              <p className="text-sm font-semibold text-[var(--ink)]">
                 {intg.name}
               </p>
-              <p className="mt-0.5 text-xs text-[#52525B]">
+              <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
                 {intg.accessLevel}
               </p>
             </div>
@@ -922,13 +1076,13 @@ export function IntegrationsModule({ state, busy, onPatch }: ModuleProps) {
             />
           </div>
           {intg.quotaDailyLimit && (
-            <div className="mt-3 rounded-lg bg-[#fcfaf6] p-2.5 text-xs tabular-nums text-[#52525B]">
+            <div className="mt-3 rounded-lg bg-[var(--surface-sunk)] p-2.5 text-xs tabular-nums text-[var(--ink-muted)]">
               Sample daily usage · {intg.quotaUsedToday} /{" "}
               {intg.quotaDailyLimit} ops
             </div>
           )}
           <div className="mt-4 flex items-center justify-between">
-            <span className="text-xs text-[#62645f]">
+            <span className="text-xs text-[var(--ink-faint)]">
               {intg.lastSyncedAt
                 ? `Sample sync date · ${intg.lastSyncedAt.slice(0, 10)}`
                 : "No sample sync"}
@@ -942,7 +1096,7 @@ export function IntegrationsModule({ state, busy, onPatch }: ModuleProps) {
                   integrationId: intg.id,
                 })
               }
-              className="rounded-lg border border-[#dfdbd3] px-3 py-1.5 text-xs font-medium hover:bg-[#F4F4F5] cursor-pointer"
+              className="rounded-lg border border-[var(--line)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--bg-alt)] cursor-pointer"
             >
               {intg.connected ? "Turn off" : "Enable in demo"}
             </button>
@@ -956,9 +1110,9 @@ export function IntegrationsModule({ state, busy, onPatch }: ModuleProps) {
 export function SettingsModule({ state, busy, onPatch }: ModuleProps) {
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-[#dfdbd3] bg-white p-6">
+      <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6">
         <h2 className="text-base font-semibold">Review preferences</h2>
-        <p className="mt-1 text-xs text-[#52525B]">
+        <p className="mt-1 text-xs text-[var(--ink-muted)]">
           High-risk changes (redirects, canonicals, robots, deletions) always
           require explicit approval regardless of mode.
         </p>
@@ -974,12 +1128,12 @@ export function SettingsModule({ state, busy, onPatch }: ModuleProps) {
                 }
                 className={`rounded-xl border p-4 text-left transition cursor-pointer ${
                   state.agentMode === mode
-                    ? "border-[#ac361f] bg-orange-50/40 ring-1 ring-[#ac361f]/20"
-                    : "border-[#dfdbd3] bg-[#fcfaf6] hover:bg-white"
+                    ? "border-[var(--brand)] bg-[var(--brand-soft)] ring-1 ring-[var(--brand)]"
+                    : "border-[var(--line)] bg-[var(--surface-sunk)] hover:bg-[var(--surface)]"
                 }`}
               >
                 <p className="text-sm font-semibold capitalize">{mode}</p>
-                <p className="mt-1 text-xs text-[#52525B]">
+                <p className="mt-1 text-xs text-[var(--ink-muted)]">
                   {mode === "advisory"
                     ? "Suggest changes for your review."
                     : mode === "supervised"
@@ -992,22 +1146,22 @@ export function SettingsModule({ state, busy, onPatch }: ModuleProps) {
         </div>
       </div>
 
-      <div className="rounded-xl border border-[#dfdbd3] bg-white p-6">
+      <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-sm font-semibold">Workspace trial</h3>
-            <p className="text-xs text-[#52525B]">One private website</p>
+            <p className="text-xs text-[var(--ink-muted)]">One private website</p>
           </div>
           <a
             href="/pricing"
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#ac361f] hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[var(--brand)] hover:underline"
           >
             Compare Plans
             <ExternalLink className="h-3 w-3" />
           </a>
         </div>
-        <div className="mt-3 flex items-center gap-2 text-xs text-[#62645f]">
-          <ShieldAlert className="h-4 w-4 text-[#059669]" />
+        <div className="mt-3 flex items-center gap-2 text-xs text-[var(--ink-faint)]">
+          <ShieldAlert className="h-4 w-4 text-[var(--good)]" />
           Your trial ends automatically. No payment is taken.
         </div>
       </div>
