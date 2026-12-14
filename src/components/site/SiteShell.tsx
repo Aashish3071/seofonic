@@ -62,23 +62,3 @@ export function SiteShell({ children }: { children: ReactNode }) {
     </div>
   );
 }
-
-/**
- * The same header and footer around pages that still use the earlier
- * stylesheet (customer.css). Those pages stay light-only until they move over.
- */
-export function LegacyShell({ children }: { children: ReactNode }) {
-  return (
-    <>
-      <div className="sf sf--light sf--frame">
-        <Top />
-      </div>
-      <div className="publicSite">
-        <main id="main">{children}</main>
-      </div>
-      <div className="sf sf--light sf--frame">
-        <SiteFooter />
-      </div>
-    </>
-  );
-}

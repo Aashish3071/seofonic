@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { WorkspaceState } from "@/lib/types";
+import { isOpenTask } from "@/lib/tasks/fromAudit";
 export function Dashboard({
   state,
   open,
@@ -11,9 +12,10 @@ export function Dashboard({
 }) {
   const [metric, setMetric] = useState<"clicks" | "impressions">("clicks");
   const issues = state.latestAudit.issues.filter((i) => i.status === "open");
-  const pending = state.tasks.filter(
-    (t) => t.lifecycle === "awaiting_approval",
-  );
+  const openTasks = state.tasks
+    .filter(isOpenTask)
+    .sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999"));
+  const next = openTasks[0];
   const rows = [...state.gscMetrics].sort((a, b) => b[metric] - a[metric]);
   const clicks = rows.reduce((sum, row) => sum + row.clicks, 0);
   const stats = [
@@ -30,7 +32,12 @@ export function Dashboard({
       "analytics",
     ],
     ["Keywords", state.keywords.length, "Review topics", "keywords"],
-    ["Awaiting approval", pending.length, "Review tasks", "tasks"],
+    [
+      "Open tasks",
+      openTasks.length,
+      next?.dueDate ? "Next due " + next.dueDate : "Review tasks",
+      "tasks",
+    ],
   ] as const;
   return (
     <div className="dashboard">
@@ -46,16 +53,19 @@ export function Dashboard({
       <div className="focusGrid">
         <section>
           <h2>Where to start</h2>
-          {issues.length > 0 && (
+          {issues.length > 0 && !next && (
             <button onClick={() => open("audit")}>
               <small>Website check</small>
               {issues[0].title}
             </button>
           )}
-          {pending.length > 0 && (
+          {next && (
             <button onClick={() => open("tasks")}>
-              <small>Approval needed</small>
-              {pending[0].title}
+              <small>
+                Task for {next.owner ?? "you"}
+                {next.dueDate && <>, due {next.dueDate}</>}
+              </small>
+              {next.title}
             </button>
           )}
           <button onClick={() => open("keywords")}>
