@@ -43,17 +43,6 @@
   color: light-dark(var(--green-900), #1d7663);
   text-decoration: none;
 }
-.sf .logo__mark {
-  flex: none;
-  filter: light-dark(none, brightness(2.1));
-}
-.sf .logo__word {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.25rem;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
 
 /* ---------- Header and navigation ---------- */
 .sf .site-header {
