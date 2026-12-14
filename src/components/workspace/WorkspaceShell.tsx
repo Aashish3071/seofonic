@@ -18,7 +18,7 @@ import {
   Settings,
   Users,
 } from "lucide-react";
-import { BrandLogo } from "@/components/BrandLogo";
+import Image from "next/image";
 import {
   AgentModule,
   AnalyticsModule,
@@ -37,14 +37,14 @@ import type { WorkspaceState } from "@/lib/types";
 const NAV_ITEMS = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "agent", label: "SEO assistant", icon: Bot },
-  { id: "answers", label: "AI SEO", icon: MessagesSquare },
+  { id: "answers", label: "AI SEO", icon: MessagesSquare, group: "Research" },
   { id: "audit", label: "Website check", icon: Search },
   { id: "keywords", label: "Keywords", icon: Globe },
   { id: "competitors", label: "Competitors", icon: Users },
-  { id: "content", label: "Content", icon: FileText },
+  { id: "content", label: "Content", icon: FileText, group: "Plan and fix" },
   { id: "calendar", label: "Calendar", icon: Calendar },
   { id: "tasks", label: "Tasks", icon: CheckSquare },
-  { id: "analytics", label: "Performance", icon: BarChart3 },
+  { id: "analytics", label: "Performance", icon: BarChart3, group: "Measure" },
   { id: "integrations", label: "Connections", icon: Plug },
   { id: "settings", label: "Settings", icon: Settings },
 ] as const;
@@ -145,8 +145,12 @@ export function WorkspaceShell({
       if (!res.ok) {
         setToast(data.error ?? "Audit failed");
       } else {
-        setState((prev) => ({ ...prev, latestAudit: data.report }));
-        setToast(`Audit complete: ${data.report.healthScore}/100`);
+        setState((prev) => ({
+          ...prev,
+          latestAudit: data.report,
+          tasks: data.tasks ?? prev.tasks,
+        }));
+        setToast(`Check complete: ${data.report.healthScore}/100`);
       }
     } catch {
       setToast("Could not reach the workspace. Please try again.");
@@ -236,29 +240,42 @@ export function WorkspaceShell({
       "No competitors tracked yet. Live competitor discovery is coming later.",
     content: "No drafts yet. Article generation is not enabled.",
     calendar: "No articles scheduled.",
-    tasks: "No changes awaiting approval.",
+    tasks:
+      "Every problem the website check finds, with an owner and a date. Checking the page again closes the ones that are fixed.",
     analytics: "No search data yet. Search Console syncing is not enabled.",
     integrations:
-      "No connected accounts. Search Console and WordPress connections are in development.",
+      "No connected accounts yet. Search Console and connecting your website are in development.",
     settings: "Preview how a team could review changes before publication.",
   };
+  const openTasks = state.tasks.filter(
+    (task) => task.lifecycle === "queued",
+  ).length;
   return (
     <div className="desk">
       <aside>
         <Link className="deskBrand" href="/">
-          <BrandLogo />
+          <Image src="/seofonic-mark.png" width={28} height={28} alt="" unoptimized />
+          Seofonic
         </Link>
         <nav aria-label="Workspace">
-          {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              aria-current={id === activeTab ? "page" : undefined}
-              onClick={() => navigate(id)}
-            >
-              <Icon size={18} strokeWidth={1.7} />
-              {label}
-            </button>
-          ))}
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <React.Fragment key={item.id}>
+                {"group" in item && <p className="deskGroup">{item.group}</p>}
+                <button
+                  aria-current={item.id === activeTab ? "page" : undefined}
+                  onClick={() => navigate(item.id)}
+                >
+                  <Icon size={17} strokeWidth={1.8} />
+                  {item.label}
+                  {item.id === "tasks" && openTasks > 0 && (
+                    <span className="navCount">{openTasks}</span>
+                  )}
+                </button>
+              </React.Fragment>
+            );
+          })}
         </nav>
         <Link href="/products" className="backLink">
           All products
@@ -268,14 +285,18 @@ export function WorkspaceShell({
         <header>
           <span>
             {activeTab === "answers" ? "AI search" : state.organizationName}
+            <span className="trialBadge">
+              Free trial until{" "}
+              {new Date(expires).toLocaleDateString("en-GB", {
+                day: "numeric",
+                month: "short",
+                timeZone: "UTC",
+              })}
+            </span>
           </span>
           <Link href="/resources">30-day plan</Link>
         </header>
         <main>
-          <div className="notice">
-            Trial ends {new Date(expires).toISOString().slice(0, 10)} (UTC) ·
-            Private workspace
-          </div>
           <div className="ownerTools">{controls}</div>
           <select
             aria-label="Workspace section"
