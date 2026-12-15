@@ -10,7 +10,8 @@ import { session } from "@/lib/store/workspace";
 import { ROLE_LABELS } from "@/lib/store/roles";
 import { activeTrial } from "@/lib/trial";
 import { Submit } from "../Submit";
-import { logout } from "../actions";
+import { logout, saveProfile } from "../actions";
+import { ProfileFields } from "../ProfileFields";
 import {
   acceptInvite,
   cancelInvite,
@@ -46,6 +47,9 @@ const errors: Record<string, string> = {
   "confirm-site": "Type the website’s address exactly to delete it.",
   "delete-site": "The website couldn’t be deleted. Reload and try again.",
   "confirm-account": "Type your email address exactly to delete your account.",
+  about:
+    "Answer the required questions: your name, company name, role and team size. A company website must be a public address like yourbusiness.com.",
+  "about-save": "Your answers weren’t saved. Please try again.",
   "delete-account":
     "Your account couldn’t be deleted. Nothing was removed. Try again, or contact us.",
 };
@@ -54,6 +58,7 @@ const done: Record<string, string> = {
   invited:
     "Invitation saved. Tell them to sign in at seofonic.com/app with that email address.",
   updated: "Saved.",
+  about: "Your details are saved.",
   left: "You’ve left that website.",
   "site-deleted": "The website and everything saved for it have been deleted.",
 };
@@ -210,6 +215,20 @@ export default async function AccountPage({
             </div>
           </section>
 
+          {ctx.profile !== undefined && (
+            <section className="settings__card" aria-labelledby="s-about">
+              <h2 id="s-about">About you and your company</h2>
+              <p className="settings__note">
+                What you told us when you signed up. Change it any time.
+              </p>
+              <form action={saveProfile} className="account__form">
+                <input type="hidden" name="from" value="account" />
+                <ProfileFields values={ctx.profile ?? {}} />
+                <Submit busy="Saving…">Save details</Submit>
+              </form>
+            </section>
+          )}
+
           <section className="settings__card" aria-labelledby="s-sites">
             <h2 id="s-sites">Websites</h2>
             {ctx.sites.length === 0 ? (
@@ -219,8 +238,7 @@ export default async function AccountPage({
                 {ctx.sites.map((s) => (
                   <li key={s.id}>
                     <span>
-                      <strong>{s.hostname}</strong> ·{" "}
-                      {ROLE_LABELS[s.role]}
+                      <strong>{s.hostname}</strong> · {ROLE_LABELS[s.role]}
                       {" · "}
                       {activeTrial(s.trial_end)
                         ? `Trial until ${date(s.trial_end)}`
@@ -249,8 +267,8 @@ export default async function AccountPage({
             ) : (
               <p className="settings__note">
                 Your account can have {ctx.siteLimit}{" "}
-                {ctx.siteLimit === 1 ? "website" : "websites"}. The trial
-                covers one.
+                {ctx.siteLimit === 1 ? "website" : "websites"}. The trial covers
+                one.
               </p>
             )}
           </section>
@@ -338,8 +356,8 @@ export default async function AccountPage({
                   <Submit busy="Saving…">Invite</Submit>
                 </form>
                 <p className="settings__note">
-                  Seofonic doesn’t email the invitation. Tell them to sign in
-                  at seofonic.com/app with that address within 14 days; the
+                  Seofonic doesn’t email the invitation. Tell them to sign in at
+                  seofonic.com/app with that address within 14 days; the
                   invitation waits on this page for them.
                 </p>
                 <details className="settings__danger">
@@ -372,9 +390,9 @@ export default async function AccountPage({
             <h2 id="s-data">Your data</h2>
             <p className="settings__note">
               Download everything Seofonic holds for your account as a JSON
-              file: your account details, every website you own with its full
-              workspace, their teams and invitations, and the websites shared
-              with you.
+              file: your account details and sign-up answers, every website you
+              own with its full workspace, their teams and invitations, and the
+              websites shared with you.
             </p>
             <a
               className="btn btn--secondary"
@@ -386,10 +404,10 @@ export default async function AccountPage({
             <details className="settings__danger">
               <summary>Delete my account</summary>
               <p>
-                This permanently deletes your sign-in, every website you own
-                and everything saved for them, their team access and
-                invitations, your access to websites others shared with you,
-                and invitations sent to your address. It can’t be undone.
+                This permanently deletes your sign-in, every website you own and
+                everything saved for them, their team access and invitations,
+                your access to websites others shared with you, and invitations
+                sent to your address. It can’t be undone.
               </p>
               <p>
                 Download your data first if you want a copy. A DNS record you

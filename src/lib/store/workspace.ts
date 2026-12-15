@@ -5,6 +5,7 @@ import { account, configured } from "@/lib/account";
 import type { WorkspaceState } from "@/lib/types";
 import { NextResponse } from "next/server";
 import { canEdit, pickSite, type Role } from "./roles";
+import type { Profile } from "@/lib/profile";
 export { canEdit, pickSite, type Role } from "./roles";
 
 export type Row = {
@@ -43,7 +44,7 @@ export async function session(wanted?: string | null) {
     data: { user },
   } = await client.auth.getUser();
   if (!user?.email_confirmed_at) return null;
-  const [sitesRes, membersRes, accountRes] = await Promise.all([
+  const [sitesRes, membersRes, accountRes, profileRes] = await Promise.all([
     client.from("seofonic_workspaces").select("*").order("created_at"),
     client
       .from("seofonic_members")
@@ -53,6 +54,13 @@ export async function session(wanted?: string | null) {
       .from("seofonic_accounts")
       .select("trial_end, site_limit")
       .eq("owner_id", user.id)
+      .maybeSingle(),
+    client
+      .from("seofonic_profiles")
+      .select(
+        "full_name, company_name, company_website, job_role, team_size, heard_from, updated_at",
+      )
+      .eq("user_id", user.id)
       .maybeSingle(),
   ]);
   if (sitesRes.error || membersRes.error || accountRes.error)
@@ -79,6 +87,13 @@ export async function session(wanted?: string | null) {
     } | null,
     siteLimit,
     canAddSite: owned < siteLimit,
+    // The sign-up answers. Undefined when they can't be read (for example
+    // before the profiles migration is applied), so nothing asks for them.
+    profile: profileRes.error
+      ? undefined
+      : ((profileRes.data ?? null) as
+          | (Profile & { updated_at: string })
+          | null),
   };
 }
 export async function createWorkspace(hostname: string, state: WorkspaceState) {
@@ -141,4 +156,19 @@ export async function saveWorkspaceState(row: Row) {
       { error: "Could not save. Reload the workspace and retry." },
       { status: 409 },
     );
+}
+/**
+ * Save the signed-in user's sign-up answers: a new row the first time, a
+ * change after that. Row policies keep each person to their own row.
+ */
+export async function storeProfile(
+  userId: string,
+  profile: Profile,
+  exists: boolean,
+) {
+  const profiles = (await account()).from("seofonic_profiles");
+  const { error } = exists
+    ? await profiles.update(profile).eq("user_id", userId)
+    : await profiles.insert(profile);
+  return !error;
 }

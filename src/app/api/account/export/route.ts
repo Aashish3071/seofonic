@@ -37,6 +37,7 @@ export async function GET() {
       trialEndsAt: ctx.account?.trial_end ?? null,
       websiteAllowance: ctx.siteLimit,
     },
+    aboutYou: ctx.profile ?? null,
     websites: owned.map(({ role: _role, ...site }) => ({
       ...site,
       team: (members.data ?? [])
