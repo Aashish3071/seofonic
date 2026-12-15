@@ -31,12 +31,26 @@ export function toLabResult(url: string, data: unknown, fetchedAt: string): LabR
   };
 }
 
-export async function fetchLab(url: string, key = process.env.PAGESPEED_API_KEY): Promise<LabResult | null> {
+/** Runs one lab test. Throws with a plain reason when Google gives no result, so it shows as an error. */
+export async function fetchLab(url: string, key = process.env.PAGESPEED_API_KEY): Promise<LabResult> {
   const q = new URLSearchParams({ url, strategy: "mobile", category: "performance" });
   if (key?.trim()) q.set("key", key.trim());
-  const res = await fetch(`https://www.googleapis.com/pagespeedonline/v5/runPagespeed?${q}`, {
-    signal: AbortSignal.timeout(45_000),
-  });
-  if (!res.ok) return null;
-  return toLabResult(url, await res.json(), new Date().toISOString());
+  let res: Response;
+  try {
+    res = await fetch(`https://www.googleapis.com/pagespeedonline/v5/runPagespeed?${q}`, {
+      signal: AbortSignal.timeout(45_000),
+    });
+  } catch (error) {
+    const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+    throw new Error(timedOut ? "PageSpeed Insights took too long." : "PageSpeed Insights couldn’t be reached.");
+  }
+  if (!res.ok)
+    throw new Error(
+      res.status === 429
+        ? "PageSpeed Insights daily limit reached (HTTP 429). Check PAGESPEED_API_KEY."
+        : `PageSpeed Insights answered HTTP ${res.status}.`,
+    );
+  const lab = toLabResult(url, await res.json(), new Date().toISOString());
+  if (!lab) throw new Error("PageSpeed Insights returned no lab result for this page.");
+  return lab;
 }

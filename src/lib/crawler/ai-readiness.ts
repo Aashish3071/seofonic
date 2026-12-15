@@ -186,10 +186,12 @@ export function assessNoJsRendering($: CheerioAPI): NoJsRendering {
     const el = $(sel).first();
     return el.length > 0 && !el.text().trim();
   });
-  const ok = words >= MIN_READABLE_WORDS && !!h1 && !shell;
+  // A missing H1 has its own check, so it doesn't make the page count as
+  // needing JavaScript when the words are already in the HTML.
+  const ok = words >= MIN_READABLE_WORDS && !shell;
   const notes = [
     `${words} words of readable text in the HTML before JavaScript runs`,
-    h1 ? "H1 present" : "no H1 text",
+    h1 ? "H1 present" : "no H1 in the HTML (see the heading check)",
     shell ? `empty app container ${shell}` : "",
   ].filter(Boolean);
   return { status: ok ? "pass" : "fail", evidence: notes.join("; ") + ".", words };

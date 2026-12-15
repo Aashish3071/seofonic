@@ -232,6 +232,37 @@ describe("Collecting a workspace's data", () => {
     });
     expect(data.sources.find((s) => s.source === "search_console")).toMatchObject({ status: "error" });
   });
+
+  it("shows a failed PageSpeed lab test as an error, not as skipped", async () => {
+    const slow = {
+      ...audit,
+      signals: {
+        ...audit.signals!,
+        fieldData: {
+          scope: "page" as const,
+          key: audit.url,
+          collectedTo: "2026-12-01",
+          lcp: { p75: 5200, rating: "poor" as const },
+          inp: null,
+          cls: null,
+        },
+        fieldDataStatus: "ok" as const,
+      },
+    };
+    const data = await collectDataset({ ...state, latestAudit: slow } as WorkspaceState, {
+      today: "2026-12-03",
+      env: {},
+      fetchers: {
+        lab: async () => {
+          throw Error("PageSpeed Insights answered HTTP 429.");
+        },
+      },
+    });
+    expect(data.sources.find((s) => s.source === "pagespeed")).toMatchObject({
+      status: "error",
+      reason: "PageSpeed Insights answered HTTP 429.",
+    });
+  });
 });
 
 describe("Content score", () => {

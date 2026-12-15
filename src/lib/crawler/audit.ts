@@ -18,11 +18,62 @@ import {
 
 const MAX_REDIRECTS = 4;
 
+/** Crawler names whose robots rules apply to Google Search. */
+const GOOGLE_AGENTS = new Set(["robots", "googlebot"]);
+const DIRECTIVES = new Set([
+  "all", "noindex", "nofollow", "none", "noarchive", "nosnippet", "notranslate", "noimageindex",
+  "indexifembedded", "unavailable_after", "max-snippet", "max-image-preview", "max-video-preview",
+  "index", "follow", "noodp", "noydir",
+]);
+
+/**
+ * Reads every robots rule that applies to Google: meta robots and meta
+ * googlebot tags, plus the X-Robots-Tag header. "none" means noindex and
+ * nofollow, so it blocks indexing too. Exported for tests.
+ */
+export function readRobotsDirectives(
+  $: cheerio.CheerioAPI,
+  header: string,
+): { noindex: boolean; evidence: string } {
+  const found: string[] = [];
+  const directives: string[] = [];
+  $("meta[name]").each((_, el) => {
+    const name = ($(el).attr("name") ?? "").trim().toLowerCase();
+    if (!GOOGLE_AGENTS.has(name)) return;
+    const content = ($(el).attr("content") ?? "").trim().toLowerCase();
+    found.push(`meta ${name}="${content}"`);
+    directives.push(...content.split(",").map((d) => d.trim()));
+  });
+  const headerText = header.trim().toLowerCase();
+  if (headerText) {
+    found.push(`X-Robots-Tag "${headerText}"`);
+    // A header part can name a crawler first ("otherbot: noindex"); only
+    // parts with no crawler, or naming Googlebot, apply to Google.
+    let agent: string | null = null;
+    for (const raw of headerText.split(",")) {
+      let part = raw.trim();
+      const m = part.match(/^([a-z0-9_-]+)\s*:\s*(.*)$/);
+      if (m && !DIRECTIVES.has(m[1])) {
+        agent = m[1];
+        part = m[2].trim();
+      }
+      if (agent === null || agent === "googlebot") directives.push(part);
+    }
+  }
+  const noindex = directives.some((d) => d === "noindex" || d === "none");
+  return {
+    noindex,
+    evidence: found.length ? found.join("; ") : "no robots tag or X-Robots-Tag header",
+  };
+}
+
 export async function safeFetchHtml(targetUrl: string): Promise<{
   finalUrl: string;
   html: string;
   statusCode: number;
   loadTimeMs: number;
+  /** The X-Robots-Tag response header, which can block indexing like a meta tag. */
+  robotsHeader: string;
 }> {
   let currentUrl = (await validatePublicCrawlUrl(targetUrl)).toString();
   const startedAt = Date.now();
@@ -63,6 +114,7 @@ export async function safeFetchHtml(targetUrl: string): Promise<{
         html,
         statusCode: response.status,
         loadTimeMs: Date.now() - startedAt,
+        robotsHeader: response.headers.get("x-robots-tag") ?? "",
       };
     } finally {
       clearTimeout(timer);
@@ -144,6 +196,8 @@ export function analyzeHtmlForAudit(params: {
   html: string;
   statusCode: number;
   loadTimeMs: number;
+  /** The X-Robots-Tag response header, when the page was fetched. */
+  robotsHeader?: string;
   /** Real-visitor speed data from Google, when it was looked up. */
   fieldData?: FieldDataResult;
   /** Omitted when the caller did not fetch it; the check is then "unknown". */
@@ -159,7 +213,7 @@ export function analyzeHtmlForAudit(params: {
   const title = $("title").first().text().trim();
   const metaDescription = $('meta[name="description"]').attr("content")?.trim() ?? "";
   const canonical = $('link[rel="canonical"]').attr("href")?.trim() ?? null;
-  const robotsMeta = $('meta[name="robots"]').attr("content")?.toLowerCase() ?? "";
+  const robots = readRobotsDirectives($, params.robotsHeader ?? "");
   const viewport = $('meta[name="viewport"]').attr("content")?.trim() ?? "";
   const h1Count = $("h1").length;
   const h2Count = $("h2").length;
@@ -201,7 +255,7 @@ export function analyzeHtmlForAudit(params: {
       ? { status: "unknown" as const, evidence: "llms.txt was not fetched for this check." }
       : assessLlmsTxt(params.llmsTxt);
   const isHttps = parsedUrl.protocol === "https:";
-  const isIndexable = statusCode >= 200 && statusCode < 300 && !robotsMeta.includes("noindex");
+  const isIndexable = statusCode >= 200 && statusCode < 300 && !robots.noindex;
 
   const checks: AuditCheckResult[] = [
     {
@@ -218,7 +272,7 @@ export function analyzeHtmlForAudit(params: {
       category: "indexability",
       status: isIndexable ? "pass" : "fail",
       weight: 18,
-      evidence: `HTTP ${statusCode}; meta robots="${robotsMeta || "none"}"`,
+      evidence: `HTTP ${statusCode}; ${robots.evidence}`,
     },
     {
       id: "chk-title",
@@ -347,7 +401,7 @@ export function analyzeHtmlForAudit(params: {
       title: "Page blocked from indexing or non-200 status",
       category: "indexability",
       severity: "critical",
-      evidence: `HTTP ${statusCode}, robots="${robotsMeta || "none"}"`,
+      evidence: `HTTP ${statusCode}; ${robots.evidence}`,
       fix: "Ensure HTTP 200 response and remove noindex directive on canonical landing pages.",
       effort: "low",
       status: "open",
@@ -606,7 +660,7 @@ export function analyzeHtmlForAudit(params: {
         entityType: schema.entityType,
         entityHasSameAs: schema.entityHasSameAs,
         llmsTxt: llms.status,
-        noindex: robotsMeta.includes("noindex"),
+        noindex: robots.noindex,
         fieldData: field.status === "ok" ? field.data : null,
         fieldDataStatus: field.status,
         // Kept short: used only to check that AI drafts add no new facts.

@@ -139,15 +139,21 @@ export async function collectDataset(state: WorkspaceState, opts: CollectOptions
 
   // Lab tests only when real visitors find the site slow, to explain why.
   let lab: LabResult[] = [];
+  let labError: string | null = null;
   const speed = signals?.fieldData ?? null;
   if (speed && (["lcp", "inp", "cls"] as const).some((k) => speed[k]?.rating === "poor") && pages[0]) {
-    const result = await (opts.fetchers?.lab ?? fetchLab)(pages[0].url).catch(() => null);
-    if (result) lab = [result];
+    try {
+      lab = [await (opts.fetchers?.lab ?? fetchLab)(pages[0].url)];
+    } catch (e) {
+      labError = e instanceof Error ? e.message : "PageSpeed Insights couldn’t be read.";
+    }
   }
   sources.push(
     lab.length
       ? { source: "pagespeed", status: "connected", fetchedAt: lab[0].fetchedAt }
-      : { source: "pagespeed", status: "not_enough_data", reason: "Only run when real visitors find the site slow." },
+      : labError
+        ? { source: "pagespeed", status: "error", reason: labError }
+        : { source: "pagespeed", status: "not_enough_data", reason: "Only run when real visitors find the site slow." },
   );
 
   const fromChatGpt = fromScans(state.scans ?? [], site);
