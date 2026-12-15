@@ -4,11 +4,10 @@
 export const LEGAL_NAME = "SEOFonic";
 
 /**
- * Address for questions, privacy requests and complaints.
- * Left empty until the owner confirms one: the pages show a visible
- * placeholder while it is empty, so do not publish them before it is filled.
+ * Address for questions, privacy requests and complaints, as the owner gave it.
+ * If it is ever emptied, the pages show a visible placeholder instead.
  */
-export const CONTACT_EMAIL = "";
+export const CONTACT_EMAIL = "contact@seofonic.com";
 
 /** The day the current versions of the policy and terms took effect. */
 export const EFFECTIVE_DATE = "2026-12-15";
