@@ -223,7 +223,7 @@ export default async function AccountPage({
               </p>
               <form action={saveProfile} className="account__form">
                 <input type="hidden" name="from" value="account" />
-                <ProfileFields values={ctx.profile ?? {}} />
+                <ProfileFields values={ctx.profile ?? {}} website />
                 <Submit busy="Saving…">Save details</Submit>
               </form>
             </section>

@@ -86,3 +86,25 @@ describe("main address", () => {
     expect(go("https://preview-x.vercel.app/app", false)).toBeNull();
   });
 });
+
+describe("readProfile with a saved row", () => {
+  it("keeps only the answers, so the first website can fill in the company website", () => {
+    const answers = readProfile({
+      full_name: "Asha",
+      company_name: "StacksGPT",
+      company_website: "https://stacksgpt.com",
+      job_role: "owner",
+      team_size: "1",
+      heard_from: "",
+      updated_at: "2026-12-15T18:00:00Z",
+    });
+    expect(answers).toEqual({
+      full_name: "Asha",
+      company_name: "StacksGPT",
+      company_website: "https://stacksgpt.com",
+      job_role: "owner",
+      team_size: "1",
+      heard_from: "",
+    });
+  });
+});
