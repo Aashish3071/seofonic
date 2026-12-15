@@ -5,6 +5,9 @@ import {
   classifyTailType,
   computeOpportunityScore,
 } from "@/lib/keywords/engine";
+import { configured } from "@/lib/engine/sources/env";
+import { GEO, fetchKeywordIdeas } from "@/lib/engine/sources/googleAds";
+import { countryOf } from "@/lib/engine/collect";
 import { access, saveWorkspaceState } from "@/lib/store/workspace";
 import type { KeywordRecord } from "@/lib/types";
 
@@ -32,7 +35,37 @@ export async function POST(request: Request) {
   const data = parsed.data;
   const intent = classifyIntent(data.keyword);
   const tailType = classifyTailType(data.keyword);
-  const avgMonthlySearches = data.avgMonthlySearches ?? null;
+  let avgMonthlySearches = data.avgMonthlySearches ?? null;
+  let advertiserCompetition: KeywordRecord["advertiserCompetition"] = "UNKNOWN";
+  let bidLow: number | null = null;
+  let bidHigh: number | null = null;
+  let source: KeywordRecord["source"] = "seed_analysis";
+
+  // Live volume and cost-per-click from Google Keyword Planner. A number the
+  // user typed is kept; Google fills only what was left blank, and only when
+  // Google returns this exact phrase for the workspace's own country (never a
+  // worldwide figure in its place). Any failure falls back to the manual flow.
+  const country = countryOf(row.state.marketLocale);
+  if (avgMonthlySearches === null && configured("google_ads") && GEO[country]) {
+    try {
+      const ideas = await fetchKeywordIdeas({
+        seeds: [data.keyword.trim()],
+        country,
+        language: "en",
+      });
+      const wanted = data.keyword.trim().toLowerCase();
+      const hit = ideas.find((i) => i.keyword.toLowerCase() === wanted);
+      if (hit && hit.avgMonthlySearches !== null) {
+        avgMonthlySearches = hit.avgMonthlySearches;
+        advertiserCompetition = hit.competition === "UNSPECIFIED" ? "UNKNOWN" : hit.competition;
+        bidLow = hit.bidLow;
+        bidHigh = hit.bidHigh;
+        source = "google_ads_keyword_planner";
+      }
+    } catch {
+      // Keep the manual flow; the score then says it lacks volume.
+    }
+  }
   const organicDifficultyEstimate = data.organicDifficultyEstimate ?? null;
 
   const { score, confidence } = computeOpportunityScore({
@@ -47,7 +80,9 @@ export async function POST(request: Request) {
     id: `kw-${Date.now()}`,
     keyword: data.keyword.trim(),
     avgMonthlySearches,
-    advertiserCompetition: "UNKNOWN",
+    advertiserCompetition,
+    bidLow,
+    bidHigh,
     organicDifficultyEstimate,
     tailType,
     intent,
@@ -57,7 +92,7 @@ export async function POST(request: Request) {
     currentGscPosition: null,
     opportunityScore: score,
     confidence,
-    source: "seed_analysis",
+    source,
     refreshedAt: new Date().toISOString(),
   };
 

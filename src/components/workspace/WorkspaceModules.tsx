@@ -417,7 +417,7 @@ export function KeywordsModule({ state, busy, onAddKeyword }: ModuleProps) {
           aria-label="Monthly searches"
           value={vol}
           onChange={(e) => setVol(e.target.value)}
-          placeholder="Monthly searches"
+          placeholder="Monthly searches (blank: Google fills it if connected)"
           className="rounded-lg border border-[var(--line)] px-3 py-2 tabular-nums text-sm"
         />
         <input
@@ -469,6 +469,14 @@ export function KeywordsModule({ state, busy, onAddKeyword }: ModuleProps) {
                   {k.avgMonthlySearches !== null
                     ? k.avgMonthlySearches.toLocaleString()
                     : "unknown"}
+                  {k.source === "google_ads_keyword_planner" && (
+                    <p className="text-[11px] font-normal text-[var(--ink-faint)]">
+                      Google estimate
+                      {k.bidLow != null && k.bidHigh != null
+                        ? ` · top-of-page bid ${k.bidLow.toFixed(2)}–${k.bidHigh.toFixed(2)} (Google Ads account currency)`
+                        : ""}
+                    </p>
+                  )}
                 </td>
                 <td className="px-4 py-3 tabular-nums tabular-nums">
                   {k.organicDifficultyEstimate !== null

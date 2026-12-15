@@ -1,5 +1,5 @@
 /**
- * Rules for traditional search (T1 to T7). Thresholds are starting values
+ * Rules for traditional search (T1 to T8). Thresholds are starting values
  * and are versioned with each rule.
  */
 import { bandFor } from "../ctrCurve";
@@ -467,4 +467,73 @@ export const T7: Rule = {
   },
 };
 
-export const TRADITIONAL_RULES = [T1, T2, T3, T4, T5, T6, T7];
+/**
+ * Lab speed when Google has no real-visitor data. A lab test runs one page on
+ * a simulated mid-range phone, so it is labelled as a lab result and never
+ * stands in for what visitors get. When real-visitor data exists, T7 judges
+ * speed and this rule steps aside.
+ */
+export const T8: Rule = {
+  id: "T8",
+  version: 1,
+  kind: "traditional",
+  name: "Slow in a lab test (no real-visitor data yet)",
+  // Lighthouse's own "poor" lines for a mobile lab run.
+  thresholds: { lcpMs: 4000, tbtMs: 600, cls: 0.25 },
+  action: { type: "speed_fix", effort: "medium", severity: "medium" },
+  checkAfter: { days: null, label: "next analysis with a lab test" },
+  run(ctx) {
+    const d = ctx.data;
+    if (d.speed) return skip("Google has real-visitor speed data for this site, so rule T7 judges its speed instead.");
+    const lab = d.lab[0];
+    if (!lab) {
+      const src = d.sources.find((s) => s.source === "pagespeed");
+      return skip(
+        src?.status === "error" && src.reason
+          ? `The lab speed test didn’t finish: ${src.reason}`
+          : "Add PAGESPEED_API_KEY in Vercel to run a lab speed test on every analysis.",
+      );
+    }
+    const t = this.thresholds;
+    const date = lab.fetchedAt.slice(0, 10);
+    const period = { from: date, to: date };
+    const checks = [
+      { key: "lcp", value: lab.lcpMs, limit: t.lcpMs, what: "Largest content shown (lab, simulated phone)", unit: "ms" },
+      { key: "tbt", value: lab.tbtMs, limit: t.tbtMs, what: "Time the page is blocked (lab, simulated phone)", unit: "ms" },
+      { key: "cls", value: lab.cls, limit: t.cls, what: "Layout shift (lab, simulated phone)", unit: "score" },
+    ];
+    const poor = checks.filter((c) => c.value !== null && c.value > c.limit);
+    if (!poor.length) return ran([]);
+    const evidence: Evidence[] = poor.map((c) => ({
+      what: c.what,
+      metric: metric(c.unit === "ms" ? Math.round(c.value!) : Math.round(c.value! * 100) / 100, c.unit, "measured", "pagespeed", period),
+    }));
+    if (lab.opportunities.length)
+      evidence.push({
+        what: "Likely causes from the lab test",
+        fact: lab.opportunities.slice(0, 3).join("; "),
+        source: "pagespeed",
+        date,
+      });
+    return ran([
+      {
+        id: findingId("T8", 1, lab.url, poor.map((c) => c.key).join()),
+        ruleId: "T8",
+        ruleVersion: 1,
+        subject: { page: lab.url },
+        severity: "medium",
+        why: `A lab test on a simulated mid-range phone found this page slow. ${
+          d.speedStatus === "not_configured"
+            ? "Real-visitor speed data isn’t switched on"
+            : "Google has no real-visitor speed data for the site yet"
+        }, so this shows how a slower phone sees it, not what your visitors measured.`,
+        evidence,
+        margins: poor.map((c) => c.value! / c.limit),
+        usesEstimates: false,
+        data: { poor: poor.map((c) => c.key), scope: "lab" },
+      },
+    ]);
+  },
+};
+
+export const TRADITIONAL_RULES = [T1, T2, T3, T4, T5, T6, T7, T8];

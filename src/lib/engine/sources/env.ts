@@ -39,8 +39,10 @@ export const SOURCE_ENV: Record<
   pagespeed: {
     required: [],
     optional: ["PAGESPEED_API_KEY"],
-    howToConnect: "Works without a key at a low daily limit; a Google Cloud key with the PageSpeed Insights API raises it.",
-    switchesOn: "Lab tests that explain why a page is slow. They never change a score.",
+    howToConnect:
+      "Without a key, a lab test runs only when real visitors find the site slow. A Google Cloud key with the PageSpeed Insights API runs one on every analysis.",
+    switchesOn:
+      "Lab tests that explain why a page is slow (rule T7), and a lab-only speed check while Google has no real-visitor data (rule T8). They never change a score.",
   },
   ai_sampling: {
     required: ["SEO_SCAN_TOKEN"],
