@@ -20,6 +20,9 @@ export const routes = {
   about: "/about",
   pricing: "/pricing",
   platform: "/products",
+  privacy: "/privacy",
+  terms: "/terms",
+  contact: "/contact",
 } as const;
 
 export type RouteName = keyof typeof routes;

@@ -1120,3 +1120,10 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.sf .site-footer__legal {
+  display: flex;
+  gap: var(--space-4);
+}
+.sf .site-footer__legal a {
+  color: inherit;
+}

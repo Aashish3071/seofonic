@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { routes } from "./routes";
+import { LEGAL_NAME } from "./legal";
 
 const columns: { heading: string; links: [string, string][] }[] = [
   {
@@ -39,6 +40,7 @@ const columns: { heading: string; links: [string, string][] }[] = [
       ["About", routes.about],
       ["Pricing", routes.pricing],
       ["Workspace", routes.workspace],
+      ["Contact", routes.contact],
     ],
   },
 ];
@@ -68,11 +70,14 @@ export function SiteFooter() {
           </nav>
         </div>
         <div className="site-footer__bottom">
-          {/* TODO: add the registered legal name, contact, privacy and terms links once they exist. */}
           <p>
-            © {new Date().getFullYear()} Seofonic. Prices and allowances on this
-            site are proposed.
+            © {new Date().getFullYear()} {LEGAL_NAME}. Prices and allowances on
+            this site are proposed.
           </p>
+          <nav aria-label="Legal" className="site-footer__legal">
+            <Link href={routes.privacy}>Privacy</Link>
+            <Link href={routes.terms}>Terms</Link>
+          </nav>
           <p>Made for small businesses that want to be found.</p>
         </div>
       </div>
