@@ -3,6 +3,9 @@
 import { AnswerReview } from "./AnswerReview";
 import { Dashboard } from "./Dashboard";
 import { ActionsModule } from "./ActionsModule";
+import { ComingLater, ConnectionsModule, PerformanceModule, SitePages } from "./EngineModules";
+import type { SourceState } from "@/lib/engine/model";
+import { dueForRerun } from "@/lib/engine/schedule";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -10,7 +13,6 @@ import {
   BarChart3,
   Bot,
   Calendar,
-  CheckSquare,
   FileText,
   Globe,
   ListChecks,
@@ -26,13 +28,9 @@ import {
   AnalyticsModule,
   AuditModule,
   CalendarModule,
-  CompetitorsModule,
-  ContentModule,
-  IntegrationsModule,
   KeywordsModule,
   OverviewModule,
   SettingsModule,
-  TasksModule,
 } from "@/components/workspace/WorkspaceModules";
 import type { WorkspaceState } from "@/lib/types";
 
@@ -40,17 +38,21 @@ const NAV_ITEMS = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "actions", label: "Action list", icon: ListChecks },
   { id: "agent", label: "SEO assistant", icon: Bot },
-  { id: "answers", label: "AI SEO", icon: MessagesSquare, group: "Research" },
-  { id: "audit", label: "Website check", icon: Search },
+  { id: "audit", label: "Website check", icon: Search, group: "Research" },
+  { id: "answers", label: "AI SEO", icon: MessagesSquare },
   { id: "keywords", label: "Keywords", icon: Globe },
-  { id: "competitors", label: "Competitors", icon: Users },
-  { id: "content", label: "Content", icon: FileText, group: "Plan and fix" },
-  { id: "calendar", label: "Calendar", icon: Calendar },
-  { id: "tasks", label: "Tasks", icon: CheckSquare },
   { id: "analytics", label: "Performance", icon: BarChart3, group: "Measure" },
   { id: "integrations", label: "Connections", icon: Plug },
   { id: "settings", label: "Settings", icon: Settings },
+  { id: "competitors", label: "Competitors", icon: Users, group: "Coming later", later: true },
+  { id: "content", label: "Content", icon: FileText, later: true },
+  { id: "calendar", label: "Calendar", icon: Calendar, later: true },
 ] as const;
+
+/** Older links: the task list is now part of the Action list. */
+const ALIASES: Record<string, string> = { tasks: "actions" };
+const pick = (view: string | null | undefined) =>
+  NAV_ITEMS.find((item) => item.id === (view && (ALIASES[view] ?? view)))?.id ?? "overview";
 
 type NavId = (typeof NAV_ITEMS)[number]["id"];
 
@@ -62,7 +64,17 @@ export function WorkspaceShell({
   scansEnabled,
   view,
   readOnly = false,
+  sources = [],
+  serviceAccount = null,
+  ownershipVerified = false,
+  hostname = "",
 }: {
+  /** Source states read from the server's settings, shown until the first analysis. */
+  sources?: SourceState[];
+  /** The Search Console service account email users add, or null when it isn't set up. */
+  serviceAccount?: string | null;
+  ownershipVerified?: boolean;
+  hostname?: string;
   /** Viewers see the workspace with every control switched off. */
   readOnly?: boolean;
   expires: number;
@@ -73,9 +85,7 @@ export function WorkspaceShell({
   view?: string;
 }) {
   const [state, setState] = useState<WorkspaceState>(initialState);
-  const [activeTab, setActiveTab] = useState<NavId>(
-    NAV_ITEMS.find((item) => item.id === view)?.id ?? "overview",
-  );
+  const [activeTab, setActiveTab] = useState<NavId>(pick(view));
   useEffect(() => {
     const timer = setTimeout(
       () => window.location.reload(),
@@ -91,8 +101,7 @@ export function WorkspaceShell({
   }
   useEffect(() => {
     function restore() {
-      const tab = new URLSearchParams(location.search).get("view");
-      setActiveTab(NAV_ITEMS.find((item) => item.id === tab)?.id ?? "overview");
+      setActiveTab(pick(new URLSearchParams(location.search).get("view")));
     }
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
@@ -105,6 +114,60 @@ export function WorkspaceShell({
     const t = setTimeout(() => setToast(null), 4000);
     return () => clearTimeout(t);
   }, [toast]);
+
+  // The automatic run: the whole-site check, then the analysis. It starts
+  // by itself when the site has never had a whole-site check or the last
+  // analysis is a week old, and after every single-page check.
+  const [running, setRunning] = useState<string | null>(null);
+  const canRun = !readOnly && workspaceId !== "preview";
+
+  async function runAnalysis() {
+    setRunning("Running the analysis…");
+    try {
+      const res = await fetch("/api/analysis", {
+        method: "POST",
+        headers: { "x-workspace": workspaceId, "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "run" }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) setToast(data.error ?? "The analysis didn’t finish. Try again from the Action list.");
+      else setState((prev) => ({ ...prev, analysis: data.analysis }));
+    } catch {
+      setToast("Could not reach the workspace. Please try again.");
+    } finally {
+      setRunning(null);
+    }
+  }
+
+  async function checkSiteAndAnalyse() {
+    setRunning("Checking your website, up to 25 pages. This takes about a minute…");
+    try {
+      const res = await fetch("/api/site-check", {
+        method: "POST",
+        headers: { "x-workspace": workspaceId, "Content-Type": "application/json" },
+        body: "{}",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) setToast(data.error ?? "The website check didn’t finish. The analysis uses the last check.");
+      else setState((prev) => ({ ...prev, siteCheck: data.siteCheck, latestAudit: data.latestAudit }));
+    } catch {
+      setToast("Could not reach the workspace. Please try again.");
+    }
+    await runAnalysis();
+  }
+
+  useEffect(() => {
+    if (!canRun) return;
+    const today = new Date().toISOString().slice(0, 10);
+    if (state.siteCheck && !dueForRerun(state.analysis?.ranAt, today)) return;
+    // Once per browser session, so a failing site isn't fetched on every reload.
+    const key = "sf-autorun-" + workspaceId;
+    if (sessionStorage.getItem(key) === today) return;
+    sessionStorage.setItem(key, today);
+    void checkSiteAndAnalyse();
+    // Runs once when the workspace opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function handlePatch(payload: Record<string, unknown>) {
     setBusy(true);
@@ -157,6 +220,7 @@ export function WorkspaceShell({
           tasks: data.tasks ?? prev.tasks,
         }));
         setToast(`Check complete: ${data.report.healthScore}/100`);
+        if (canRun) void runAnalysis();
       }
     } catch {
       setToast("Could not reach the workspace. Please try again.");
@@ -236,28 +300,23 @@ export function WorkspaceShell({
     answers:
       "Track brand mentions and cited pages across a fixed set of customer questions.",
     overview:
-      "Choose a page to improve or review a change that needs your approval.",
+      "What to fix first, from your latest website check and the sources you’ve connected.",
     actions:
-      "What to fix first, ranked from your own data. Each item shows its evidence, where it came from and how sure Seofonic is.",
+      "Every fix, ranked from your own data, with an owner and a date. Each shows its evidence, where it came from and how sure Seofonic is.",
     agent: "Ask about a finding or a topic in your workspace.",
     audit:
-      "Save the latest check for a public page on your website. Your confirmed business details stay unchanged.",
+      "Check one page now, or see the pages the latest whole-site check read. The Action list updates after each check.",
     keywords:
       "Enter a phrase and optional search estimates. When data is missing, the score leaves it out and shows lower confidence.",
-    competitors:
-      "No competitors tracked yet. Live competitor discovery is coming later.",
-    content: "No drafts yet. Article generation is not enabled.",
-    calendar: "No articles scheduled.",
-    tasks:
-      "Every problem the website check finds, with an owner and a date. Checking the page again closes the ones that are fixed.",
-    analytics: "No search data yet. Search Console syncing is not enabled.",
+    competitors: "Competitor tracking isn’t built yet.",
+    content: "Writing and reviewing articles isn’t built yet.",
+    calendar: "Scheduling articles isn’t built yet.",
+    analytics: "Clicks, impressions and positions measured in Google Search Console.",
     integrations:
-      "No connected accounts yet. Search Console and connecting your website are in development.",
+      "Which data sources are on for this website, and how to switch on the rest.",
     settings: "Preview how a team could review changes before publication.",
   };
-  const openTasks = state.tasks.filter(
-    (task) => task.lifecycle === "queued",
-  ).length;
+  const openActions = (state.analysis?.actions.length ?? 0) + (state.analysis?.worthALook.length ?? 0);
   return (
     <div className="desk">
       <aside>
@@ -276,9 +335,10 @@ export function WorkspaceShell({
                 >
                   <Icon size={17} strokeWidth={1.8} />
                   {item.label}
-                  {item.id === "tasks" && openTasks > 0 && (
-                    <span className="navCount">{openTasks}</span>
+                  {item.id === "actions" && openActions > 0 && (
+                    <span className="navCount">{openActions}</span>
                   )}
+                  {"later" in item && <span className="navLater">Later</span>}
                 </button>
               </React.Fragment>
             );
@@ -337,7 +397,14 @@ export function WorkspaceShell({
             </p>
           )}
           {activeTab === "overview" && (
-            <Dashboard state={state} open={navigate} />
+            <Dashboard
+              state={state}
+              open={navigate}
+              running={running}
+              canRun={canRun}
+              onRun={() => void checkSiteAndAnalyse()}
+              sources={sources}
+            />
           )}
           {/* A disabled fieldset turns off every control inside it. */}
           <fieldset
@@ -357,21 +424,46 @@ export function WorkspaceShell({
               <ActionsModule
                 state={state}
                 workspaceId={workspaceId}
+                readOnly={readOnly}
+                running={running}
                 onAnalysis={(analysis) => setState((prev) => ({ ...prev, analysis }))}
               />
             )}
             {activeTab === "agent" && (
               <AgentModule workspaceId={workspaceId} state={state} />
             )}
-            {activeTab === "audit" && <AuditModule {...moduleProps} />}
+            {activeTab === "audit" && (
+              <>
+                <AuditModule {...moduleProps} />
+                <SitePages state={state} />
+              </>
+            )}
             {activeTab === "keywords" && <KeywordsModule {...moduleProps} />}
-            {activeTab === "competitors" && <CompetitorsModule state={state} />}
-            {activeTab === "content" && <ContentModule {...moduleProps} />}
-            {activeTab === "calendar" && <CalendarModule state={state} />}
-            {activeTab === "tasks" && <TasksModule {...moduleProps} />}
-            {activeTab === "analytics" && <AnalyticsModule state={state} />}
+            {activeTab === "competitors" && (
+              <ComingLater what="Seofonic will compare your pages with the competitors you name. Until then nothing is shown here, so no figures are made up." />
+            )}
+            {activeTab === "content" && (
+              <ComingLater what="Seofonic will draft and check articles from the Action list. Today, title and description drafts appear on the actions that need them." />
+            )}
+            {activeTab === "calendar" && (
+              <ComingLater what="Publishing dates for articles will appear here once article writing is built." />
+            )}
+            {activeTab === "analytics" && (
+              <PerformanceModule state={state} open={navigate} />
+            )}
             {activeTab === "integrations" && (
-              <IntegrationsModule {...moduleProps} />
+              <ConnectionsModule
+                state={state}
+                sources={sources}
+                workspaceId={workspaceId}
+                serviceAccount={serviceAccount}
+                ownershipVerified={ownershipVerified}
+                hostname={hostname}
+                readOnly={!canRun}
+                onState={setState}
+                onCheckSite={() => void checkSiteAndAnalyse()}
+                running={running}
+              />
             )}
             {activeTab === "settings" && <SettingsModule {...moduleProps} />}
           </fieldset>

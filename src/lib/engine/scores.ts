@@ -44,12 +44,24 @@ function searchMetrics(data: Dataset, p: Period) {
 
 export function computeScores(data: Dataset, end: string | null): Scores {
   const home = data.pages[0];
-  const technicalHealth = home
-    ? metric(home.healthScore, "out of 100", "measured", "crawl", {
-        from: home.crawledAt.slice(0, 10),
-        to: home.crawledAt.slice(0, 10),
-      }, { sampleSize: home.knownChecksCount })
-    : notAvailable("out of 100", "crawl", "Run a website check first.");
+  // One page: its own score. Several: the average across the pages checked,
+  // with the number of pages as the sample.
+  const days = data.pages.map((p) => p.crawledAt.slice(0, 10)).sort();
+  const technicalHealth = !home
+    ? notAvailable("out of 100", "crawl", "Run a website check first.")
+    : data.pages.length === 1
+      ? metric(home.healthScore, "out of 100", "measured", "crawl", {
+          from: days[0],
+          to: days[0],
+        }, { sampleSize: home.knownChecksCount })
+      : metric(
+          Math.round(data.pages.reduce((s, p) => s + p.healthScore, 0) / data.pages.length),
+          "out of 100",
+          "measured",
+          "crawl",
+          { from: days[0], to: days[days.length - 1] },
+          { sampleSize: data.pages.length },
+        );
 
   let search: SearchScores;
   if (!end) {

@@ -1,0 +1,356 @@
+"use client";
+
+/**
+ * Workspace pages that read the analysis engine: Connections, Performance,
+ * the pages a website check read, and the honest page for tools that aren't
+ * built yet. Nothing here shows a figure the engine didn't measure.
+ */
+import { useState } from "react";
+import { Loader2, RefreshCw } from "lucide-react";
+import type { SearchConsoleSettings, WorkspaceState } from "@/lib/types";
+import type { SourceState } from "@/lib/engine/model";
+import { SOURCE_ENV } from "@/lib/engine/sources/env";
+import { SOURCE_NAMES, formatDate, type SourceId } from "@/lib/engine/metric";
+import { STATUS_WORD } from "./Dashboard";
+
+const pct = (v: number | null) => (v === null ? "—" : `${(v * 100).toFixed(1)}%`);
+const pos = (v: number | null) => (v === null ? "—" : v.toFixed(1));
+const num = (v: number) => v.toLocaleString("en-US");
+const path = (url: string) => {
+  try {
+    const u = new URL(url);
+    return u.pathname + u.search || "/";
+  } catch {
+    return url;
+  }
+};
+
+function statusLine(s: SourceState) {
+  if (s.status === "connected") return `Read ${formatDate(s.fetchedAt.slice(0, 10))}`;
+  return s.reason;
+}
+
+const WHAT_IT_DOES: Partial<Record<SourceId, string>> = {
+  crawl: "Reads up to 25 pages of your website: titles, descriptions, headings, structured data, robots rules and AI crawler access.",
+  search_console_ai: "Clicks lost to Google’s AI Overviews (rule A6).",
+  ...Object.fromEntries(Object.entries(SOURCE_ENV).map(([k, v]) => [k, v.switchesOn])),
+};
+
+/** The Search Console card: which property, who to add, and a live access check. */
+function SearchConsoleCard({
+  state,
+  source,
+  workspaceId,
+  serviceAccount,
+  ownershipVerified,
+  hostname,
+  onSaved,
+  readOnly,
+}: {
+  state: WorkspaceState;
+  source: SourceState | undefined;
+  workspaceId: string;
+  serviceAccount: string | null;
+  ownershipVerified: boolean;
+  hostname: string;
+  onSaved: (s: SearchConsoleSettings) => void;
+  readOnly: boolean;
+}) {
+  const settings = state.searchConsole;
+  const [property, setProperty] = useState(settings?.property ?? `sc-domain:${hostname}`);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function post(body: Record<string, unknown>) {
+    setBusy(true);
+    setError("");
+    try {
+      const res = await fetch("/api/search-console", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-workspace": workspaceId },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw Error(data.error ?? "That didn’t work. Try again.");
+      onSaved(data.searchConsole);
+      setProperty(data.searchConsole.property);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <article className="connCard" data-status={serviceAccount ? (source?.status ?? "not_connected") : "not_connected"}>
+      <header>
+        <h3>{SOURCE_NAMES.search_console}</h3>
+        <span className="connStatus">{serviceAccount && source ? STATUS_WORD[source.status] : "Off"}</span>
+      </header>
+      <p>{WHAT_IT_DOES.search_console}</p>
+      {!serviceAccount ? (
+        <p className="wsMuted">Search Console isn’t switched on for Seofonic yet, so there is nothing to set up here.</p>
+      ) : (
+        <ol className="connSteps">
+          <li data-done={ownershipVerified || undefined}>
+            {ownershipVerified
+              ? `You’ve verified that you own ${hostname}.`
+              : `Verify that you own ${hostname} with the DNS record at the top of this page. Seofonic reads Search Console only for verified websites.`}
+          </li>
+          <li>
+            In Search Console, open Settings, then Users and permissions, and add <code>{serviceAccount}</code> as a user.
+            Restricted access is enough.
+          </li>
+          <li>
+            <form
+              className="connForm"
+              onSubmit={(e) => {
+                e.preventDefault();
+                post({ action: "save", property });
+              }}
+            >
+              <label>
+                Property
+                <input
+                  value={property}
+                  onChange={(e) => setProperty(e.target.value)}
+                  placeholder={`sc-domain:${hostname}`}
+                  disabled={readOnly}
+                />
+              </label>
+              <button className="wsBtn" disabled={busy || readOnly}>
+                Save
+              </button>
+            </form>
+            <small className="wsMuted">
+              A domain property looks like sc-domain:{hostname}. A URL property looks like https://www.{hostname}/.
+            </small>
+          </li>
+        </ol>
+      )}
+      {serviceAccount && (
+        <div className="connFoot">
+          <button
+            className="wsBtn wsBtn--primary"
+            disabled={busy || readOnly || !ownershipVerified}
+            onClick={() => post({ action: "check" })}
+          >
+            {busy ? <Loader2 size={14} className="animate-spin" /> : null} Check access
+          </button>
+          {settings?.checkedAt && (
+            <span className={settings.ok ? "connOk" : "connBad"}>
+              {settings.message} ({formatDate(settings.checkedAt.slice(0, 10))})
+            </span>
+          )}
+        </div>
+      )}
+      {source && source.status !== "connected" && <p className="wsMuted">Last analysis: {statusLine(source)}</p>}
+      {error && <p className="actionError">{error}</p>}
+    </article>
+  );
+}
+
+export function ConnectionsModule({
+  state,
+  sources,
+  workspaceId,
+  serviceAccount,
+  ownershipVerified,
+  hostname,
+  readOnly,
+  onState,
+  onCheckSite,
+  running,
+}: {
+  state: WorkspaceState;
+  /** Source states from the server, used until the first analysis. */
+  sources: SourceState[];
+  workspaceId: string;
+  serviceAccount: string | null;
+  ownershipVerified: boolean;
+  hostname: string;
+  readOnly: boolean;
+  onState: (fn: (prev: WorkspaceState) => WorkspaceState) => void;
+  onCheckSite: () => void;
+  running: string | null;
+}) {
+  const list = state.analysis?.sources ?? sources;
+  const byId = new Map(list.map((s) => [s.source, s]));
+  const others = list.filter((s) => s.source !== "search_console" && s.source !== "crawl");
+  const crawl = byId.get("crawl");
+  const check = state.siteCheck;
+  return (
+    <div className="connGrid">
+      <article className="connCard" data-status={crawl?.status ?? (check ? "connected" : "not_enough_data")}>
+        <header>
+          <h3>{SOURCE_NAMES.crawl}</h3>
+          <span className="connStatus">{check || crawl?.status === "connected" ? "On" : "Needs data"}</span>
+        </header>
+        <p>{WHAT_IT_DOES.crawl}</p>
+        <p className="wsMuted">
+          {check
+            ? `Last checked ${formatDate(check.checkedAt.slice(0, 10))}: ${check.pages.length} of ${check.found} pages found${
+                check.sitemap ? `, from ${check.sitemap}` : ", from links on the home page (no sitemap found)"
+              }.`
+            : "Only the home page has been checked so far."}
+        </p>
+        {!readOnly && (
+          <div className="connFoot">
+            <button className="wsBtn" disabled={!!running} onClick={onCheckSite}>
+              <RefreshCw size={14} /> Check the whole site again
+            </button>
+          </div>
+        )}
+      </article>
+      <SearchConsoleCard
+        state={state}
+        source={byId.get("search_console")}
+        workspaceId={workspaceId}
+        serviceAccount={serviceAccount}
+        ownershipVerified={ownershipVerified}
+        hostname={hostname}
+        readOnly={readOnly}
+        onSaved={(searchConsole) => onState((prev) => ({ ...prev, searchConsole }))}
+      />
+      {others.map((s) => (
+        <article key={s.source} className="connCard" data-status={s.status}>
+          <header>
+            <h3>{SOURCE_NAMES[s.source]}</h3>
+            <span className="connStatus">{STATUS_WORD[s.status]}</span>
+          </header>
+          {WHAT_IT_DOES[s.source] && <p>{WHAT_IT_DOES[s.source]}</p>}
+          <p className="wsMuted">{statusLine(s)}</p>
+          {s.status === "not_connected" && <p className="wsMuted">{s.howToConnect}</p>}
+        </article>
+      ))}
+      <p className="wsMuted connNote">
+        Keys for Google’s services are set once for all of Seofonic, by its owner. When a source is off, the checks that
+        need it say so in the Action list instead of guessing.
+      </p>
+    </div>
+  );
+}
+
+/** Measured Search Console figures from the latest analysis. */
+export function PerformanceModule({ state, open }: { state: WorkspaceState; open: (v: "integrations") => void }) {
+  const a = state.analysis;
+  const [tab, setTab] = useState<"queries" | "pages">("queries");
+  const sc = a?.sources.find((s) => s.source === "search_console");
+  if (!a?.search || !a.window)
+    return (
+      <div className="wsEmpty">
+        <h2>No search figures yet</h2>
+        <p>
+          {sc && sc.status !== "connected"
+            ? `Search Console: ${sc.reason}`
+            : a
+              ? "Search Console has no finished days for this site yet."
+              : "Run the analysis to read Search Console."}
+        </p>
+        <button className="wsBtn" onClick={() => open("integrations")}>
+          Set up Search Console
+        </button>
+      </div>
+    );
+  type Row = { query?: string; page: string; clicks: number; impressions: number; ctr: number | null; position: number | null };
+  const rows: Row[] = tab === "queries" ? a.search.queries : a.search.pages;
+  return (
+    <div className="perf">
+      <p className="wsMuted">
+        Measured in Google Search Console, {formatDate(a.window.from)} to {formatDate(a.window.to)}. Position is
+        Google’s average, not a live ranking. Top {rows.length} by impressions.
+      </p>
+      <div className="chartSwitch">
+        {(["queries", "pages"] as const).map((t) => (
+          <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>
+            {t === "queries" ? "Searches" : "Pages"}
+          </button>
+        ))}
+      </div>
+      <div className="perfTable">
+        <table>
+          <thead>
+            <tr>
+              <th>{tab === "queries" ? "Search" : "Page"}</th>
+              <th>Clicks</th>
+              <th>Impressions</th>
+              <th>Click rate</th>
+              <th>Position</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={(r.query ?? "") + r.page}>
+                <td>{r.query ?? path(r.page)}</td>
+                <td>{num(r.clicks)}</td>
+                <td>{num(r.impressions)}</td>
+                <td>{pct(r.ctr)}</td>
+                <td>{pos(r.position)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/** The pages the latest whole-site check read, and the ones it skipped. */
+export function SitePages({ state }: { state: WorkspaceState }) {
+  const check = state.siteCheck;
+  if (!check) return null;
+  return (
+    <section className="sitePages">
+      <h2>
+        Pages checked <span>{check.pages.length}</span>
+      </h2>
+      <p className="wsMuted">
+        Whole-site check on {formatDate(check.checkedAt.slice(0, 10))}. {check.found} pages found
+        {check.sitemap ? " in the sitemap and home page links" : " from home page links"}; up to {check.limit} are read
+        each time, shallowest first.
+      </p>
+      <div className="tableWrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Page</th>
+            <th>Score</th>
+            <th>Problems</th>
+          </tr>
+        </thead>
+        <tbody>
+          {check.pages.map((p) => (
+            <tr key={p.url}>
+              <td>{path(p.url)}</td>
+              <td>{p.healthScore}/100</td>
+              <td>{p.issues.filter((i) => i.status === "open").length}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      </div>
+      {check.skipped.length > 0 && (
+        <details>
+          <summary>Pages not read ({check.skipped.length})</summary>
+          <ul>
+            {check.skipped.slice(0, 50).map((s) => (
+              <li key={s.url}>
+                {path(s.url)}: {s.reason}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </section>
+  );
+}
+
+/** Tools that aren't built yet say so, with nothing made up in their place. */
+export function ComingLater({ what }: { what: string }) {
+  return (
+    <div className="wsEmpty">
+      <h2>Coming later</h2>
+      <p>{what}</p>
+    </div>
+  );
+}

@@ -237,7 +237,35 @@ export interface IntegrationStatus {
   quotaDailyLimit?: number;
 }
 
+/** The latest whole-site check: the home page first, then the other pages read. */
+export interface SiteCheck {
+  checkedAt: string;
+  startUrl: string;
+  /** The sitemap the page list came from, or null when only links were followed. */
+  sitemap: string | null;
+  /** Pages found on the site, including the home page. */
+  found: number;
+  /** The most pages one check reads. */
+  limit: number;
+  pages: AuditReport[];
+  /** Pages found but not read, each with the reason. */
+  skipped: { url: string; reason: string }[];
+}
+
+/** Per-website Search Console settings. The service account itself is set on the server. */
+export interface SearchConsoleSettings {
+  /** "sc-domain:example.com" or "https://www.example.com/". Must be this website's. */
+  property: string;
+  /** The last access check, so the Connections page can say how it went. */
+  checkedAt?: string;
+  ok?: boolean;
+  message?: string;
+}
+
 export interface WorkspaceState {
+  /** The latest whole-site check. Older workspaces lack it until the next check. */
+  siteCheck?: SiteCheck;
+  searchConsole?: SearchConsoleSettings;
   scans?: import("./visibility").Scan[];
   /** The latest run of the analysis engine. */
   analysis?: import("./engine/run").Analysis;

@@ -1,46 +1,75 @@
-import { useState } from "react";
 import type { WorkspaceState } from "@/lib/types";
-import { isOpenTask } from "@/lib/tasks/fromAudit";
+import type { SourceState } from "@/lib/engine/model";
+import { SOURCE_NAMES, describeMetric, displayable, formatDate, type Metric } from "@/lib/engine/metric";
+
+const CONFIDENCE = { high: "High confidence", medium: "Medium confidence", low: "Low confidence" } as const;
+
+/** A figure as it should read on a tile: the value alone, or why there is none. */
+function tile(m: Metric | undefined, empty: string): { value: string; note: string } {
+  if (!m || !displayable(m)) return { value: "—", note: m?.reason ?? empty };
+  const value =
+    m.unit === "%" ? `${(m.value! * 100).toFixed(1)}%` : m.unit === "position" ? m.value!.toFixed(1) : m.value!.toLocaleString("en-US");
+  return { value, note: describeMetric(m).replace(/^[^(]*\(/, "").replace(/\)$/, "") };
+}
+
+export const STATUS_WORD: Record<SourceState["status"], string> = {
+  connected: "On",
+  not_connected: "Off",
+  not_enough_data: "Needs data",
+  error: "Error",
+};
+
+export type DashboardTarget = "actions" | "audit" | "analytics" | "integrations";
+
+/**
+ * The overview, led by the analysis: the top fixes first, then the figures
+ * they rest on, each saying whether it was measured and where it came from.
+ */
 export function Dashboard({
   state,
   open,
+  running,
+  canRun,
+  onRun,
+  sources,
 }: {
   state: WorkspaceState;
-  open: (
-    view: "audit" | "keywords" | "tasks" | "analytics" | "content",
-  ) => void;
+  open: (view: DashboardTarget) => void;
+  /** What the automatic run is doing now, or null when idle. */
+  running: string | null;
+  canRun: boolean;
+  onRun: () => void;
+  /** Source states from the server, used until the first analysis. */
+  sources: SourceState[];
 }) {
-  const [metric, setMetric] = useState<"clicks" | "impressions">("clicks");
-  const issues = state.latestAudit.issues.filter((i) => i.status === "open");
-  const openTasks = state.tasks
-    .filter(isOpenTask)
-    .sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999"));
-  const next = openTasks[0];
-  const rows = [...state.gscMetrics].sort((a, b) => b[metric] - a[metric]);
-  const clicks = rows.reduce((sum, row) => sum + row.clicks, 0);
-  const stats = [
+  const a = state.analysis;
+  const check = state.siteCheck;
+  const pages = check?.pages.length ?? (state.latestAudit?.checks.length ? 1 : 0);
+  const health = tile(a?.scores.technicalHealth, "Run a website check first.");
+  const clicks = tile(a?.scores.search.clicks, "Connect Search Console to see clicks.");
+  const openCount = (a?.actions.length ?? 0) + (a?.worthALook.length ?? 0);
+  const top = a?.actions.slice(0, 3) ?? [];
+  const list = a?.sources ?? sources;
+
+  const stats: [string, string, string, DashboardTarget][] = [
+    ["Technical health", health.value === "—" ? "—" : `${health.value}/100`, health.note, "audit"],
+    ["Clicks from Google", clicks.value, clicks.note, "analytics"],
+    ["Open actions", a ? String(openCount) : "—", a ? `Last run ${formatDate(a.ranAt.slice(0, 10))}` : "No analysis yet", "actions"],
     [
-      "Page health",
-      state.latestAudit.healthScore + "/100",
-      issues.length + (issues.length === 1 ? " issue" : " issues"),
+      "Pages checked",
+      pages ? String(pages) : "—",
+      check ? `${check.found} found${check.sitemap ? " in the sitemap and links" : " from links"}` : "Home page only so far",
       "audit",
     ],
-    [
-      "Search clicks",
-      rows.length ? clicks.toLocaleString("en-US") : "—",
-      "Search Console",
-      "analytics",
-    ],
-    ["Keywords", state.keywords.length, "Review topics", "keywords"],
-    [
-      "Open tasks",
-      openTasks.length,
-      next?.dueDate ? "Next due " + next.dueDate : "Review tasks",
-      "tasks",
-    ],
-  ] as const;
+  ];
+
   return (
     <div className="dashboard">
+      {running && (
+        <p className="runBanner" role="status">
+          <span className="runDot" aria-hidden /> {running}
+        </p>
+      )}
       <div className="measures">
         {stats.map(([label, value, hint, target]) => (
           <button key={label} onClick={() => open(target)}>
@@ -52,79 +81,52 @@ export function Dashboard({
       </div>
       <div className="focusGrid">
         <section>
-          <h2>Where to start</h2>
-          {issues.length > 0 && !next && (
-            <button onClick={() => open("audit")}>
-              <small>Website check</small>
-              {issues[0].title}
-            </button>
+          <h2>Do these first</h2>
+          {!a ? (
+            <>
+              <p className="wsMuted">
+                {running
+                  ? "Your ranked list appears here when the analysis finishes."
+                  : "Seofonic checks your website, reads the sources you’ve connected and ranks what to fix."}
+              </p>
+              {canRun && !running && (
+                <button className="wsBtn wsBtn--primary" onClick={onRun}>
+                  Check the site and run the analysis
+                </button>
+              )}
+            </>
+          ) : top.length === 0 ? (
+            <p className="wsMuted">Nothing to fix from the data Seofonic has. Connect more sources to check more.</p>
+          ) : (
+            top.map((r) => (
+              <button key={r.id} onClick={() => open("actions")}>
+                <small>
+                  {r.blocker ? "Blocks search · " : ""}
+                  {CONFIDENCE[r.confidence]} · fix by {formatDate(r.fixBy)}
+                </small>
+                {r.title}
+              </button>
+            ))
           )}
-          {next && (
-            <button onClick={() => open("tasks")}>
-              <small>
-                Task for {next.owner ?? "you"}
-                {next.dueDate && <>, due {next.dueDate}</>}
-              </small>
-              {next.title}
-            </button>
-          )}
-          <button onClick={() => open("keywords")}>
-            <small>Keyword research</small>Score a customer search
-          </button>
-          {state.articles.length > 0 && (
-            <button onClick={() => open("content")}>
-              <small>Content review</small>
-              {
-                state.articles.filter((a) => a.state !== "published").length
-              }{" "}
-              articles in progress
+          {a && openCount > top.length && (
+            <button className="reportLink" onClick={() => open("actions")}>
+              See all {openCount} actions
             </button>
           )}
         </section>
         <section>
-          <h2>Top searches</h2>
-          {!rows.length ? (
-            <p>
-              Search Console isn’t connected. Your page audit is ready to
-              review.
-            </p>
-          ) : (
-            <>
-              <div className="chartSwitch">
-                {(["clicks", "impressions"] as const).map((m) => (
-                  <button
-                    key={m}
-                    onClick={() => setMetric(m)}
-                    aria-pressed={metric === m}
-                  >
-                    {m}
-                  </button>
-                ))}
-              </div>
-              <div aria-live="polite">
-                {rows.slice(0, 4).map((row) => (
-                  <div className="queryBar" key={row.query + row.page}>
-                    <p>
-                      {row.query}
-                      <b>{row[metric].toLocaleString("en-US")}</b>
-                    </p>
-                    <div>
-                      <i
-                        style={{
-                          width:
-                            (100 * row[metric]) / Math.max(1, rows[0][metric]) +
-                            "%",
-                        }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <button className="reportLink" onClick={() => open("analytics")}>
-                See full report
-              </button>
-            </>
-          )}
+          <h2>Data sources</h2>
+          <ul className="sourceMini">
+            {list.map((s) => (
+              <li key={s.source} data-status={s.status}>
+                <span>{SOURCE_NAMES[s.source]}</span>
+                <b>{STATUS_WORD[s.status]}</b>
+              </li>
+            ))}
+          </ul>
+          <button className="reportLink" onClick={() => open("integrations")}>
+            Manage connections
+          </button>
         </section>
       </div>
     </div>

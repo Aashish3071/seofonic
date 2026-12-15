@@ -131,3 +131,47 @@ export async function fetchQueryDays(params: {
   }
   return toQueryDays(rows, params.brandNames);
 }
+
+/** The email users add in Search Console, or null when no valid key is set. */
+export function serviceAccountEmail(json: string | undefined): string | null {
+  return readServiceAccount(json)?.client_email ?? null;
+}
+
+/**
+ * Asks Search Console for one row of the property, to see whether the
+ * service account can read it. Never lists other properties.
+ */
+export async function checkPropertyAccess(params: {
+  serviceAccountJson: string;
+  property: string;
+  today: string;
+  fetchFn?: typeof fetch;
+}): Promise<{ ok: boolean; message: string }> {
+  const sa = readServiceAccount(params.serviceAccountJson);
+  if (!sa) return { ok: false, message: "The server’s Search Console key isn’t valid." };
+  const doFetch = params.fetchFn ?? fetch;
+  let token: string;
+  try {
+    token = await googleAccessToken(sa);
+  } catch (e) {
+    return { ok: false, message: (e as Error).message };
+  }
+  const res = await doFetch(
+    `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(params.property)}/searchAnalytics/query`,
+    {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ startDate: addDays(params.today, -30), endDate: params.today, rowLimit: 1, type: "web" }),
+      signal: AbortSignal.timeout(15_000),
+    },
+  ).catch(() => null);
+  if (!res) return { ok: false, message: "Search Console didn’t answer. Try again in a minute." };
+  if (res.status === 403)
+    return {
+      ok: false,
+      message: `Search Console says the service account isn’t a user on ${params.property} yet.`,
+    };
+  if (res.status === 404) return { ok: false, message: `Search Console has no property called ${params.property}.` };
+  if (!res.ok) return { ok: false, message: `Search Console answered HTTP ${res.status}.` };
+  return { ok: true, message: `Seofonic can read ${params.property}.` };
+}

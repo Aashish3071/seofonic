@@ -129,8 +129,11 @@ function titleFor(f: Finding, data: Dataset): string {
       return `Pick one page for “${f.subject.query}” and merge or redirect the other`;
     case "T5":
       return d.serpChange ? `Test a new title on ${page}` : `Refresh ${page}`;
-    case "T6":
-      return `Fix on ${page}: ${String(d.title).charAt(0).toLowerCase() + String(d.title).slice(1)}`;
+    case "T6": {
+      const issue = String(d.title).charAt(0).toLowerCase() + String(d.title).slice(1);
+      const count = Array.isArray(d.pages) ? d.pages.length : 1;
+      return count > 1 ? `Fix on ${count} pages: ${issue}` : `Fix on ${page}: ${issue}`;
+    }
     case "T7":
       return "Speed up the site for real visitors";
     case "T8":
@@ -226,8 +229,11 @@ function stakeShareFor(f: Finding, data: Dataset, period: Period | null): number
       return answers ? (d.cited as number) / answers : 0;
     case "T6": {
       if (!f.subject.page || !impressions) return 0;
-      const page = [...pageTotals(data.queryDays, period!)].find(([p]) => pathOf(p) === pathOf(f.subject.page!));
-      return page ? page[1].impressions / impressions : 0;
+      const urls = (Array.isArray(d.pages) ? (d.pages as string[]) : [f.subject.page]).map(pathOf);
+      const earned = [...pageTotals(data.queryDays, period!)]
+        .filter(([p]) => urls.includes(pathOf(p)))
+        .reduce((sum, [, t]) => sum + t.impressions, 0);
+      return Math.min(1, earned / impressions);
     }
     default:
       // Site-wide fixes (crawler access, schema, speed, llms.txt) touch every page and answer.
@@ -279,7 +285,10 @@ export function buildRecommendations(
 
 /** A title or description problem on a page that T1 already covers joins T1's action. */
 function mergeOverlaps(recs: Recommendation[], findings: Finding[]): Recommendation[] {
-  const issueOf = new Map(findings.map((f) => [f.id, f.data.issueId as string | undefined]));
+  // Only a problem found on that one page joins T1; a problem on several pages stays its own job.
+  const issueOf = new Map(
+    findings.map((f) => [f.id, ((f.data.pages as string[] | undefined)?.length ?? 1) === 1 ? (f.data.issueId as string | undefined) : undefined]),
+  );
   const t1Pages = new Map(
     recs.filter((r) => r.ruleId === "T1" && r.page).map((r) => [pathOf(r.page!), r]),
   );

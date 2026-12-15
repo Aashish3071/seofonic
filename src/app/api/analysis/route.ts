@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { collectDataset, gatewayWriter } from "@/lib/engine/collect";
-import { analyse, markAction } from "@/lib/engine/run";
-import { access, saveWorkspaceState } from "@/lib/store/workspace";
+import { analyse, assignAction, markAction } from "@/lib/engine/run";
+import { access, saveWorkspaceState, verified } from "@/lib/store/workspace";
 
 // Search Console, Google Ads and the AI drafts can each take several seconds.
 export const maxDuration = 60;
@@ -23,6 +23,12 @@ const body = z.discriminatedUnion("action", [
     id: z.string().min(1).max(200),
     status: z.enum(["done", "dismissed", "open"]),
   }),
+  z.object({
+    action: z.literal("assign"),
+    id: z.string().min(1).max(200),
+    owner: z.string().trim().min(1).max(80).optional(),
+    fixBy: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  }),
 ]);
 
 export async function POST(req: NextRequest) {
@@ -31,7 +37,14 @@ export async function POST(req: NextRequest) {
   const input = body.safeParse(await req.json().catch(() => null));
   if (!input.success) return NextResponse.json({ error: "That request isn’t one Seofonic understands." }, { status: 400 });
   const day = today();
-  const data = await collectDataset(row.state, { today: day });
+  if (input.data.action === "assign") {
+    if (!row.state.analysis) return NextResponse.json({ error: "Run the analysis first." }, { status: 409 });
+    row.state.analysis = assignAction(row.state.analysis, input.data.id, input.data);
+    const conflict = await saveWorkspaceState(row);
+    if (conflict) return conflict;
+    return NextResponse.json({ analysis: row.state.analysis }, noStore);
+  }
+  const data = await collectDataset(row.state, { today: day, ownershipVerified: await verified(row) });
   if (input.data.action === "run") {
     row.state.analysis = await analyse(data, { today: day, writer: gatewayWriter(), previous: row.state.analysis ?? null });
   } else {

@@ -1,0 +1,65 @@
+import { NextResponse } from "next/server";
+import { timingSafeEqual } from "node:crypto";
+import { resolveTxt } from "node:dns/promises";
+import { pickDue, rerun } from "@/lib/engine/weekly";
+import { adminClient } from "@/lib/store/admin";
+import type { WorkspaceState } from "@/lib/types";
+
+export const maxDuration = 60;
+// Stop starting a new website once this much of the minute has gone.
+const BUDGET_MS = 30_000;
+
+function authorised(request: Request) {
+  const secret = process.env.CRON_SECRET?.trim();
+  const sent = request.headers.get("authorization") ?? "";
+  const want = "Bearer " + secret;
+  return !!secret && sent.length === want.length && timingSafeEqual(Buffer.from(sent), Buffer.from(want));
+}
+
+async function ownsDomain(hostname: string, challenge: string) {
+  const records = await resolveTxt("_seofonic." + hostname).catch(() => []);
+  return records.some((r) => r.join("") === "seofonic=" + challenge);
+}
+
+/**
+ * Runs once a day from Vercel Cron. Each run re-checks the websites whose
+ * analysis is a week old or more, oldest first, for as long as the time
+ * allows; the rest wait for the next day.
+ */
+export async function GET(request: Request) {
+  if (!authorised(request)) return NextResponse.json({ error: "Not allowed." }, { status: 401 });
+  const db = adminClient();
+  if (!db) return NextResponse.json({ error: "SUPABASE_SECRET_KEY isn’t set, so the weekly re-run is off." }, { status: 503 });
+
+  const started = Date.now();
+  const today = new Date().toISOString().slice(0, 10);
+  const { data, error } = await db
+    .from("seofonic_workspaces")
+    .select("id, hostname, challenge, ranAt:state->analysis->>ranAt")
+    .gt("trial_end", new Date().toISOString());
+  if (error) return NextResponse.json({ error: "Workspaces couldn’t be read." }, { status: 500 });
+
+  const due = pickDue((data ?? []) as { id: string; hostname: string; challenge: string; ranAt: string | null }[], today);
+  const done: string[] = [];
+  for (const site of due) {
+    if (Date.now() - started > BUDGET_MS) break;
+    const { data: row } = await db
+      .from("seofonic_workspaces")
+      .select("state, revision")
+      .eq("id", site.id)
+      .single();
+    if (!row) continue;
+    const state = await rerun(row.state as WorkspaceState, site.hostname, {
+      today,
+      ownershipVerified: await ownsDomain(site.hostname, site.challenge),
+    });
+    // Saved only if nobody changed the workspace meanwhile.
+    const { error: saveError } = await db
+      .from("seofonic_workspaces")
+      .update({ state, revision: row.revision + 1 })
+      .eq("id", site.id)
+      .eq("revision", row.revision);
+    if (!saveError) done.push(site.hostname);
+  }
+  return NextResponse.json({ due: due.length, rerun: done.length });
+}
