@@ -43,7 +43,7 @@ const errors: Record<string, string> = {
   google: "Google sign-in didn’t finish. Please try again or use email.",
   details: "Enter your website, business name, market and goal.",
   about:
-    "Answer the required questions: your name, company name, role and team size. A company website must be a public address like yourbusiness.com.",
+    "Answer the required questions: your name, company name, role and team size.",
   "about-save": "Your answers couldn’t be saved. Please try again.",
   site: "We couldn’t read that homepage. Check the public address and use its final domain after any redirects.",
   save: "Your website couldn’t be saved. Please try again.",
@@ -246,18 +246,30 @@ export default async function AppPage({
               </div>
             ) : ctx ? (
               <form action={onboard} className="account__form">
-                <label>
-                  Business name
-                  <input
-                    name="name"
-                    placeholder="Your business name"
-                    maxLength={100}
-                    defaultValue={
-                      ctx.sites.length ? "" : (profile?.company_name ?? "")
-                    }
-                    required
-                  />
-                </label>
+                {!ctx.sites.length && profile?.company_name ? (
+                  // First website: the company name from sign-up is the
+                  // business name, so it isn't asked a second time.
+                  <p className="account__note">
+                    <input
+                      type="hidden"
+                      name="name"
+                      value={profile.company_name}
+                    />
+                    Setting up the workspace for{" "}
+                    <strong>{profile.company_name}</strong>.{" "}
+                    <Link href="/app/account">Change the company name</Link>
+                  </p>
+                ) : (
+                  <label>
+                    Business name
+                    <input
+                      name="name"
+                      placeholder="Your business name"
+                      maxLength={100}
+                      required
+                    />
+                  </label>
+                )}
                 <label>
                   Website
                   <input

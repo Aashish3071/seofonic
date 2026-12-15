@@ -60,8 +60,11 @@ reset role;
 -- Bob makes his own website and cannot reach Alice's.
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000b', 'bob@example.com');
 set role authenticated;
-insert into public.seofonic_workspaces (hostname, state) values ('bob.example',
-  '{"organizationName":"Bob","websiteDomain":"https://bob.example","latestAudit":null,"businessProfile":[],"keywords":[]}');
+-- Saved the way the app does it: the new id is read back in the same step.
+with added as (insert into public.seofonic_workspaces (hostname, state) values ('bob.example',
+  '{"organizationName":"Bob","websiteDomain":"https://bob.example","latestAudit":null,"businessProfile":[],"keywords":[]}')
+  returning id)
+select pg_temp.check((select count(*) = 1 from added), 'new website id read back on save');
 select pg_temp.check((select count(*) = 1 from public.seofonic_workspaces), 'bob sees only his site');
 with u as (update public.seofonic_workspaces set state = state
   where hostname = 'alice.example' returning 1)

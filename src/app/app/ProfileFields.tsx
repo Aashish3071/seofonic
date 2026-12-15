@@ -1,7 +1,17 @@
 import { HEARD_FROM, JOB_ROLES, TEAM_SIZES, type Profile } from "@/lib/profile";
 
-/** The sign-up questions, shared by registration, first sign-in and the account page. */
-export function ProfileFields({ values = {} }: { values?: Partial<Profile> }) {
+/**
+ * The sign-up questions, shared by registration, first sign-in and the account
+ * page. Sign-up leaves out the company website, because adding a website to
+ * the workspace asks for it straight after; the account page shows it.
+ */
+export function ProfileFields({
+  values = {},
+  website = false,
+}: {
+  values?: Partial<Profile>;
+  website?: boolean;
+}) {
   return (
     <>
       <label>
@@ -24,19 +34,21 @@ export function ProfileFields({ values = {} }: { values?: Partial<Profile> }) {
           required
         />
       </label>
-      <label>
-        <span>
-          Company website <span className="account__optional">optional</span>
-        </span>
-        <input
-          name="company_website"
-          placeholder="yourbusiness.com"
-          autoCapitalize="none"
-          autoComplete="url"
-          maxLength={200}
-          defaultValue={values.company_website ?? ""}
-        />
-      </label>
+      {website && (
+        <label>
+          <span>
+            Company website <span className="account__optional">optional</span>
+          </span>
+          <input
+            name="company_website"
+            placeholder="yourbusiness.com"
+            autoCapitalize="none"
+            autoComplete="url"
+            maxLength={200}
+            defaultValue={values.company_website ?? ""}
+          />
+        </label>
+      )}
       <div className="account__pair">
         <label>
           Your role

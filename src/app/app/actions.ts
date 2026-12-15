@@ -140,6 +140,15 @@ export async function onboard(form: FormData) {
     integrations: [],
   });
   if (!id) redirect("/app?new=1&error=save");
+  // Sign-up no longer asks for the company website, so the first website
+  // added fills it in on the account page.
+  if (ctx.profile && !ctx.profile.company_website) {
+    const answers = readProfile({
+      ...ctx.profile,
+      company_website: new URL(audit.report.url).origin,
+    });
+    if (answers) await storeProfile(ctx.user.id, answers, true);
+  }
   (await cookies()).set(SITE_COOKIE, id, {
     ...cookieOptions,
     maxAge: 31536000,
