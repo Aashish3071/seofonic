@@ -61,7 +61,10 @@ export function WorkspaceShell({
   expires,
   scansEnabled,
   view,
+  readOnly = false,
 }: {
+  /** Viewers see the workspace with every control switched off. */
+  readOnly?: boolean;
   expires: number;
   scansEnabled: boolean;
   initialState: WorkspaceState;
@@ -327,10 +330,20 @@ export function WorkspaceShell({
               {toast}
             </div>
           )}
+          {readOnly && (
+            <p className="viewOnly" role="note">
+              You can view this website. Only its owner and editors can make
+              changes. You can still ask the SEO assistant.
+            </p>
+          )}
           {activeTab === "overview" && (
             <Dashboard state={state} open={navigate} />
           )}
-          <div className="modules">
+          {/* A disabled fieldset turns off every control inside it. */}
+          <fieldset
+            className="modules"
+            disabled={readOnly && activeTab !== "agent"}
+          >
             {activeTab === "answers" && (
               <AnswerReview
                 enabled={scansEnabled}
@@ -361,7 +374,7 @@ export function WorkspaceShell({
               <IntegrationsModule {...moduleProps} />
             )}
             {activeTab === "settings" && <SettingsModule {...moduleProps} />}
-          </div>
+          </fieldset>
         </main>
       </div>
     </div>

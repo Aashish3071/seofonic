@@ -5,7 +5,12 @@ import { cookies } from "next/headers";
 
 import { z } from "zod";
 import { account, cookieOptions } from "@/lib/account";
-import { session, verified, createWorkspace } from "@/lib/store/workspace";
+import {
+  session,
+  verified,
+  createWorkspace,
+  SITE_COOKIE,
+} from "@/lib/store/workspace";
 import { auditUrl } from "@/lib/crawler/audit";
 import { syncAuditTasks } from "@/lib/tasks/fromAudit";
 import { siteUrl, siteHost } from "@/lib/site";
@@ -58,7 +63,8 @@ export async function logout() {
 }
 export async function onboard(form: FormData) {
   const ctx = await session();
-  if (!ctx || ctx.row) redirect("/app");
+  if (!ctx) redirect("/app");
+  if (!ctx.canAddSite) redirect("/app/account?error=limit");
   const fields = z
     .object({
       name: z.string().trim().min(1).max(100),
@@ -67,7 +73,7 @@ export async function onboard(form: FormData) {
       market: z.string().trim().min(1).max(100),
     })
     .safeParse(Object.fromEntries(form));
-  if (!fields.success) redirect("/app?error=details");
+  if (!fields.success) redirect("/app?new=1&error=details");
   const { name, url, goal, market } = fields.data;
   let audit, host;
   try {
@@ -78,7 +84,7 @@ export async function onboard(form: FormData) {
       throw Error();
     audit = result;
   } catch {
-    redirect("/app?error=site");
+    redirect("/app?new=1&error=site");
   }
   const profile = audit.extractedProfile.map((field) => {
     const value = (
@@ -91,7 +97,9 @@ export async function onboard(form: FormData) {
       ? { ...field, value, status: "verified" as const, evidenceUrl: null }
       : { ...field, status: "assumed" as const };
   });
-  const ok = await createWorkspace(host, {
+  if (ctx.sites.some((s) => s.role === "owner" && s.hostname === host))
+    redirect("/app/account?error=duplicate");
+  const id = await createWorkspace(host, {
     organizationName: name,
     websiteDomain: new URL(audit.report.url).origin,
     marketLocale: market,
@@ -109,12 +117,14 @@ export async function onboard(form: FormData) {
     recommendations: [],
     integrations: [],
   });
-  if (!ok) redirect("/app?error=save");
+  if (!id) redirect("/app?new=1&error=save");
+  (await cookies()).set(SITE_COOKIE, id, { ...cookieOptions, maxAge: 31536000 });
   redirect("/app");
 }
 export async function checkOwnership() {
   const row = (await session())?.row;
-  if (!row || !activeTrial(row.trial_end)) redirect("/app");
+  if (!row || row.role !== "owner" || !activeTrial(row.trial_end))
+    redirect("/app");
   if (!(await verified(row))) redirect("/app?error=dns");
   redirect("/app");
 }
@@ -141,4 +151,18 @@ export async function password(form: FormData) {
     if (error) redirect("/app?error=login");
   }
   redirect("/app");
+}
+export async function resetPassword(form: FormData) {
+  const email = z.string().trim().email().max(254).safeParse(form.get("email"));
+  if (!email.success) redirect("/app?mode=reset&error=email");
+  const jar = await cookies();
+  // The reset link signs the user in, then the callback sends them here.
+  jar.set("sf-next", "/app/account", { ...cookieOptions, maxAge: 3600 });
+  await (
+    await account()
+  ).auth.resetPasswordForEmail(email.data, {
+    redirectTo: origin() + "/auth/callback",
+  });
+  // The same message whether or not the address has an account.
+  redirect("/app?sent=reset");
 }

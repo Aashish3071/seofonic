@@ -1170,7 +1170,7 @@ export function SettingsModule({ state, busy, onPatch }: ModuleProps) {
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-sm font-semibold">Workspace trial</h3>
-            <p className="text-xs text-[var(--ink-muted)]">One private website</p>
+            <p className="text-xs text-[var(--ink-muted)]">One website, shared only with people you invite</p>
           </div>
           <a
             href="/pricing"
