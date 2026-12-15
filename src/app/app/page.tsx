@@ -9,7 +9,9 @@ import Link from "next/link";
 import { WorkspaceShell } from "@/components/workspace/WorkspaceShell";
 import { SiteShell } from "@/components/site/SiteShell";
 import { configured } from "@/lib/account";
-import { session, verified } from "@/lib/store/workspace";
+import { session, storeProfile, verified } from "@/lib/store/workspace";
+import { signupAnswers, suggestedName } from "@/lib/profile";
+import { ProfileFields } from "./ProfileFields";
 import {
   emailCode,
   password,
@@ -19,6 +21,7 @@ import {
   onboard,
   checkOwnership,
   resetPassword,
+  saveProfile,
 } from "./actions";
 import { selectSite } from "./account/actions";
 import { ROLE_LABELS } from "@/lib/store/roles";
@@ -38,6 +41,9 @@ const errors: Record<string, string> = {
     "That sign-in didn’t finish. Request a fresh link in this browser, or try Google again.",
   google: "Google sign-in didn’t finish. Please try again or use email.",
   details: "Enter your website, business name, market and goal.",
+  about:
+    "Answer the required questions: your name, company name, role and team size. A company website must be a public address like yourbusiness.com.",
+  "about-save": "Your answers couldn’t be saved. Please try again.",
   site: "We couldn’t read that homepage. Check the public address and use its final domain after any redirects.",
   save: "Your website couldn’t be saved. Please try again.",
   dns: "The record was not found yet. Check the name and value, then retry after DNS updates.",
@@ -70,6 +76,15 @@ export default async function AppPage({
       </p>
     ) : null;
   const ctx = await session();
+  // Answers given at sign-up wait with the user until the email is
+  // confirmed; save them on the first signed-in visit.
+  let profile = ctx?.profile;
+  if (ctx && profile === null) {
+    const answers = signupAnswers(ctx.user.user_metadata);
+    if (answers && (await storeProfile(ctx.user.id, answers, false)))
+      profile = { ...answers, updated_at: new Date().toISOString() };
+  }
+  const asking = !!ctx && profile === null;
   const addingSite = adding === "1" && !!ctx?.canAddSite;
   const row = addingSite ? null : ctx?.row;
   const signOut = (
@@ -77,7 +92,7 @@ export default async function AppPage({
       <button>Sign out</button>
     </form>
   );
-  if (ctx && row && activeTrial(row.trial_end)) {
+  if (ctx && !asking && row && activeTrial(row.trial_end)) {
     const ownership = (await verified(row)) ? (
       <span>Domain verified</span>
     ) : row.role !== "owner" ? null : (
@@ -143,7 +158,9 @@ export default async function AppPage({
     );
   }
   const checking = code === "1" && (await cookies()).has("sf-email");
-  const title = row
+  const title = asking
+    ? "Tell us about you"
+    : row
     ? "Your trial has ended"
     : ctx
       ? ctx.sites.length
@@ -156,7 +173,9 @@ export default async function AppPage({
           : mode === "reset"
             ? "Set a new password"
             : "Sign in to your workspace";
-  const lead = row
+  const lead = asking
+    ? "A few quick questions so Seofonic fits your business. You only answer them once."
+    : row
     ? "Your seven days are complete. You haven’t been charged."
     : ctx
       ? "We’ll check your homepage and suggest a business profile for you to review."
@@ -173,7 +192,7 @@ export default async function AppPage({
             <p className="label">Seofonic workspace</p>
             <h1 id="account-title">{title}</h1>
             <p className="account__lead">{lead}</p>
-            {!row && (
+            {!row && !asking && (
               <ul className="account__points">
                 <li>
                   <strong>Website check.</strong> 14 checks, a score out of
@@ -202,6 +221,13 @@ export default async function AppPage({
                 Account access is awaiting configuration. You can still check a
                 public page with the free website audit.
               </p>
+            ) : asking && ctx ? (
+              <form action={saveProfile} className="account__form">
+                <ProfileFields
+                  values={{ full_name: suggestedName(ctx.user.user_metadata) }}
+                />
+                <Submit busy="Saving…">Continue</Submit>
+              </form>
             ) : row ? (
               <div className="account__done">
                 <p>
@@ -226,6 +252,9 @@ export default async function AppPage({
                     name="name"
                     placeholder="Your business name"
                     maxLength={100}
+                    defaultValue={
+                      ctx.sites.length ? "" : (profile?.company_name ?? "")
+                    }
                     required
                   />
                 </label>
@@ -235,6 +264,14 @@ export default async function AppPage({
                     name="url"
                     placeholder="yourbusiness.com"
                     autoCapitalize="none"
+                    defaultValue={
+                      ctx.sites.length
+                        ? ""
+                        : (profile?.company_website ?? "").replace(
+                            /^https:\/\//,
+                            "",
+                          )
+                    }
                     required
                   />
                 </label>
@@ -328,6 +365,7 @@ export default async function AppPage({
                       <>
                         <input type="hidden" name="intent" value="register" />
                         <small>Use at least 10 characters.</small>
+                        <ProfileFields />
                       </>
                     )}
                     <Submit busy="Please wait…">

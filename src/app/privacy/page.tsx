@@ -43,6 +43,14 @@ const sections: LegalSection[] = [
           sign you in, and record when your 7-day trial started and ends.
         </li>
         <li>
+          <strong>About you and your company.</strong> When you sign up we ask
+          your name, your company&rsquo;s name and, if you choose to give it,
+          its website, plus your role, your team&rsquo;s size and, if you
+          choose to say, how you heard about Seofonic. We use these to set up
+          your workspace and to understand who uses Seofonic. You can change
+          them on your account page, and they are deleted with your account.
+        </li>
+        <li>
           <strong>Your workspace.</strong> The websites you add, the record you
           publish in your domain&rsquo;s settings to prove you own a site,
           keywords, audit results, tasks, drafts and notes.

@@ -77,7 +77,7 @@
   font-weight: 600;
   color: var(--ink);
 }
-.sf .account__form input {
+.sf .account__form :is(input, select) {
   width: 100%;
   min-height: 46px;
   padding: 0 var(--space-4);
@@ -91,13 +91,31 @@
 .sf .account__form input::placeholder {
   color: var(--ink-faint);
 }
-.sf .account__form input:hover {
+.sf .account__form :is(input, select):hover {
   border-color: var(--ink-faint);
 }
-.sf .account__form input:focus {
+.sf .account__form :is(input, select):focus {
   outline: 2px solid color-mix(in srgb, var(--brand) 30%, transparent);
   outline-offset: 0;
   border-color: var(--brand);
+}
+.sf .account__form select {
+  padding: 0 var(--space-3);
+  font-family: inherit;
+  color: var(--ink);
+}
+.sf .account__optional {
+  font-weight: 400;
+  color: var(--ink-faint);
+}
+.sf .account__pair {
+  display: grid;
+  gap: var(--space-4);
+}
+@media (min-width: 480px) {
+  .sf .account__pair {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 .sf .account__form small {
   margin-top: calc(-1 * var(--space-2));

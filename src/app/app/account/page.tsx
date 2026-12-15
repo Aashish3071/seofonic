@@ -10,7 +10,8 @@ import { session } from "@/lib/store/workspace";
 import { ROLE_LABELS } from "@/lib/store/roles";
 import { activeTrial } from "@/lib/trial";
 import { Submit } from "../Submit";
-import { logout } from "../actions";
+import { logout, saveProfile } from "../actions";
+import { ProfileFields } from "../ProfileFields";
 import {
   acceptInvite,
   cancelInvite,
@@ -46,6 +47,9 @@ const errors: Record<string, string> = {
   "confirm-site": "Type the website’s address exactly to delete it.",
   "delete-site": "The website couldn’t be deleted. Reload and try again.",
   "confirm-account": "Type your email address exactly to delete your account.",
+  about:
+    "Answer the required questions: your name, company name, role and team size. A company website must be a public address like yourbusiness.com.",
+  "about-save": "Your answers weren’t saved. Please try again.",
   "delete-account":
     "Your account couldn’t be deleted. Nothing was removed. Try again, or contact us.",
 };
@@ -54,6 +58,7 @@ const done: Record<string, string> = {
   invited:
     "Invitation saved. Tell them to sign in at seofonic.com/app with that email address.",
   updated: "Saved.",
+  about: "Your details are saved.",
   left: "You’ve left that website.",
   "site-deleted": "The website and everything saved for it have been deleted.",
 };
@@ -209,6 +214,20 @@ export default async function AccountPage({
               </form>
             </div>
           </section>
+
+          {ctx.profile !== undefined && (
+            <section className="settings__card" aria-labelledby="s-about">
+              <h2 id="s-about">About you and your company</h2>
+              <p className="settings__note">
+                What you told us when you signed up. Change it any time.
+              </p>
+              <form action={saveProfile} className="account__form">
+                <input type="hidden" name="from" value="account" />
+                <ProfileFields values={ctx.profile ?? {}} />
+                <Submit busy="Saving…">Save details</Submit>
+              </form>
+            </section>
+          )}
 
           <section className="settings__card" aria-labelledby="s-sites">
             <h2 id="s-sites">Websites</h2>
@@ -372,7 +391,7 @@ export default async function AccountPage({
             <h2 id="s-data">Your data</h2>
             <p className="settings__note">
               Download everything Seofonic holds for your account as a JSON
-              file: your account details, every website you own with its full
+              file: your account details and sign-up answers, every website you own with its full
               workspace, their teams and invitations, and the websites shared
               with you.
             </p>

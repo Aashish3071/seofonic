@@ -9,8 +9,10 @@ import {
   session,
   verified,
   createWorkspace,
+  storeProfile,
   SITE_COOKIE,
 } from "@/lib/store/workspace";
+import { readProfile, SIGNUP_KEY } from "@/lib/profile";
 import { auditUrl } from "@/lib/crawler/audit";
 import { syncAuditTasks } from "@/lib/tasks/fromAudit";
 import { siteUrl, siteHost } from "@/lib/site";
@@ -135,13 +137,20 @@ export async function password(form: FormData) {
     redirect("/app?error=login");
   const client = await account();
   if (form.get("intent") === "register") {
-    if (password.length < 10) redirect("/app?error=register");
+    if (password.length < 10) redirect("/app?mode=register&error=register");
+    const answers = readProfile(form);
+    if (!answers) redirect("/app?mode=register&error=about");
+    // The answers wait with the new user until the email is confirmed, then
+    // the first signed-in visit saves them to the account.
     const { error, data } = await client.auth.signUp({
       email: email.data,
       password,
-      options: { emailRedirectTo: origin() + "/auth/callback" },
+      options: {
+        emailRedirectTo: origin() + "/auth/callback",
+        data: { [SIGNUP_KEY]: answers, full_name: answers.full_name },
+      },
     });
-    if (error) redirect("/app?error=register");
+    if (error) redirect("/app?mode=register&error=register");
     if (!data.session) redirect("/app?sent=yes");
   } else {
     const { error } = await client.auth.signInWithPassword({
@@ -151,6 +160,21 @@ export async function password(form: FormData) {
     if (error) redirect("/app?error=login");
   }
   redirect("/app");
+}
+/**
+ * Save the sign-up questions: on first sign-in for people who used Google or
+ * an email link, and from the account page to change them later.
+ */
+export async function saveProfile(form: FormData) {
+  const ctx = await session();
+  if (!ctx) redirect("/app");
+  const from = form.get("from") === "account" ? "account" : "app";
+  const fail = from === "account" ? "/app/account?error=about" : "/app?error=about";
+  const answers = readProfile(form);
+  if (!answers) redirect(fail);
+  if (!(await storeProfile(ctx.user.id, answers, !!ctx.profile)))
+    redirect(from === "account" ? "/app/account?error=about-save" : "/app?error=about-save");
+  redirect(from === "account" ? "/app/account?done=about" : "/app");
 }
 export async function resetPassword(form: FormData) {
   const email = z.string().trim().email().max(254).safeParse(form.get("email"));
