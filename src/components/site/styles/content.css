@@ -443,3 +443,24 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* ---------- Privacy, terms and contact ---------- */
+.sf .legal ul {
+  display: grid;
+  gap: var(--space-3);
+  padding-left: 1.25rem;
+  list-style: disc;
+  color: var(--ink-muted);
+  font-size: var(--text-md);
+  line-height: var(--leading-body);
+}
+.sf .legal p + p {
+  margin-top: var(--space-2);
+}
+.sf .legal strong {
+  color: var(--ink);
+}
+.sf .legal__links {
+  display: grid;
+  gap: var(--space-2);
+}
