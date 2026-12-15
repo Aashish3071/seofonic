@@ -129,7 +129,7 @@ export function verify(
   if (rec.status !== "done" || !rec.doneAt) return { status: "waiting", summary: "Not marked done yet.", checkedAt: today };
   const days = rec.checkAfter.days;
   if (days !== null && daysBetween(rec.doneAt, today) < days) return waiting(rec, today);
-  if (CRAWL_RULES.has(rec.ruleId) || rec.ruleId === "T7") {
+  if (CRAWL_RULES.has(rec.ruleId) || rec.ruleId === "T7" || rec.ruleId === "T8") {
     if (!rule) return { status: "not_enough_data", summary: "This check no longer exists.", checkedAt: today };
     const result = rule.run(ctx);
     if (result.status !== "ran") return { status: "not_enough_data", summary: result.reason, checkedAt: today };

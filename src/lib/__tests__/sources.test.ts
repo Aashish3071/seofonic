@@ -263,6 +263,20 @@ describe("Collecting a workspace's data", () => {
       reason: "PageSpeed Insights answered HTTP 429.",
     });
   });
+  it("runs the lab test on every analysis when a PageSpeed key is set", async () => {
+    const seen: (string | undefined)[] = [];
+    const lab = async (url: string, key?: string) => {
+      seen.push(key);
+      return { url, fetchedAt: "2026-12-03T10:00:00Z", performance: 40, lcpMs: 5100, tbtMs: 900, cls: 0.02, opportunities: [] };
+    };
+    const none = await collectDataset(state, { today: "2026-12-03", env: {}, fetchers: { lab } });
+    expect(seen).toEqual([]);
+    expect(none.sources.find((s) => s.source === "pagespeed")).toMatchObject({ status: "not_enough_data" });
+    const keyed = await collectDataset(state, { today: "2026-12-03", env: { PAGESPEED_API_KEY: "k" }, fetchers: { lab } });
+    expect(seen).toEqual(["k"]);
+    expect(keyed.lab).toHaveLength(1);
+    expect(keyed.sources.find((s) => s.source === "pagespeed")).toMatchObject({ status: "connected" });
+  });
 });
 
 describe("Content score", () => {

@@ -6,7 +6,7 @@ import {
   computeOpportunityScore,
 } from "@/lib/keywords/engine";
 import { configured } from "@/lib/engine/sources/env";
-import { fetchKeywordIdeas } from "@/lib/engine/sources/googleAds";
+import { GEO, fetchKeywordIdeas } from "@/lib/engine/sources/googleAds";
 import { countryOf } from "@/lib/engine/collect";
 import { access, saveWorkspaceState } from "@/lib/store/workspace";
 import type { KeywordRecord } from "@/lib/types";
@@ -43,10 +43,11 @@ export async function POST(request: Request) {
 
   // Live volume and cost-per-click from Google Keyword Planner. A number the
   // user typed is kept; Google fills only what was left blank, and only when
-  // Google returns this exact phrase. Any failure falls back to the manual flow.
-  if (avgMonthlySearches === null && configured("google_ads")) {
+  // Google returns this exact phrase for the workspace's own country (never a
+  // worldwide figure in its place). Any failure falls back to the manual flow.
+  const country = countryOf(row.state.marketLocale);
+  if (avgMonthlySearches === null && configured("google_ads") && GEO[country]) {
     try {
-      const country = countryOf(row.state.marketLocale);
       const ideas = await fetchKeywordIdeas({
         seeds: [data.keyword.trim()],
         country,

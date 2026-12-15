@@ -27,7 +27,7 @@ import type { Dataset } from "@/lib/engine/model";
 import { confidenceOf, prioritise } from "@/lib/engine/recommend";
 import { A1, A2, A3, A4, A5, A6, A7 } from "@/lib/engine/rules/ai";
 import type { Rule, RuleResult } from "@/lib/engine/rules/rule";
-import { T1, T2, T3, T4, T5, T6, T7 } from "@/lib/engine/rules/traditional";
+import { T1, T2, T3, T4, T5, T6, T7, T8 } from "@/lib/engine/rules/traditional";
 import { analyse, contextFor, markAction } from "@/lib/engine/run";
 import { isBranded, lastFinalDay, pairs, window28 } from "@/lib/engine/searchData";
 import { quantile, roundForDisplay, wilson } from "@/lib/engine/stats";
@@ -249,6 +249,24 @@ describe("traditional rules", () => {
     const [f] = findings(T7, slow);
     expect(f.data.poor).toEqual(["lcp"]);
   });
+
+  it("T8 shows a slow lab test only while Google has no real-visitor data", () => {
+    const labRun = { url: `${SITE}/`, fetchedAt: "2026-12-01T09:00:00Z", performance: 31, lcpMs: 6200, tbtMs: 300, cls: 0.01, opportunities: ["Reduce unused JavaScript"] };
+    expect(run(T8).status).toBe("not_enough_data");
+    const slowLab = bakeryWith((d) => (d.lab = [labRun]));
+    const [f] = findings(T8, slowLab);
+    expect(f.data.poor).toEqual(["lcp"]);
+    expect(f.why).toContain("lab test");
+    for (const e of f.evidence) if ("metric" in e) expect(displayable(e.metric)).toBe(true);
+    const fastLab = bakeryWith((d) => (d.lab = [{ ...labRun, lcpMs: 1800 }]));
+    expect(findings(T8, fastLab)).toHaveLength(0);
+    const withVisitors = bakeryWith((d) => {
+      d.lab = [labRun];
+      d.speedStatus = "ok";
+      d.speed = { scope: "site", key: SITE, collectedTo: "2026-11-28", lcp: { p75: 1900, rating: "good" } as never, inp: null, cls: null };
+    });
+    expect(run(T8, withVisitors).status).toBe("not_enough_data");
+  });
 });
 
 describe("AI search rules", () => {
@@ -367,7 +385,7 @@ describe("the owner's list for Maple Crumb Bakery", () => {
   it("lists the rules that couldn't run and why", async () => {
     const a = await analyse(bakery(), { today: TODAY });
     const skipped = a.ruleRuns.filter((r) => r.status === "not_enough_data").map((r) => r.ruleId);
-    expect(skipped).toEqual(["T7", "A6"]);
+    expect(skipped).toEqual(["T7", "T8", "A6"]);
   });
 
   it("gives the same list for the same data", async () => {

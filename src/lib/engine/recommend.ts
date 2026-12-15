@@ -133,6 +133,8 @@ function titleFor(f: Finding, data: Dataset): string {
       return `Fix on ${page}: ${String(d.title).charAt(0).toLowerCase() + String(d.title).slice(1)}`;
     case "T7":
       return "Speed up the site for real visitors";
+    case "T8":
+      return `Speed up ${page} (slow in a lab test)`;
     case "A1":
       return "Let AI search tools read the site";
     case "A2":
