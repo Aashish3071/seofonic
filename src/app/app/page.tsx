@@ -18,7 +18,10 @@ import {
   logout,
   onboard,
   checkOwnership,
+  resetPassword,
 } from "./actions";
+import { selectSite } from "./account/actions";
+import { ROLE_LABELS } from "@/lib/store/roles";
 import { Submit } from "./Submit";
 export const metadata = {
   title: "Your workspace | Seofonic",
@@ -32,12 +35,20 @@ const errors: Record<string, string> = {
     "We couldn’t send a code. Check your email address and try again in a minute.",
   code: "That code is incorrect or expired. Try again or request a new one.",
   callback:
-    "The sign-in link is invalid or expired. Request a fresh link in this browser.",
+    "That sign-in didn’t finish. Request a fresh link in this browser, or try Google again.",
   google: "Google sign-in didn’t finish. Please try again or use email.",
   details: "Enter your website, business name, market and goal.",
   site: "We couldn’t read that homepage. Check the public address and use its final domain after any redirects.",
   save: "Your website couldn’t be saved. Please try again.",
   dns: "The record was not found yet. Check the name and value, then retry after DNS updates.",
+};
+const sentMessages: Record<string, string> = {
+  yes: "Check your inbox to confirm your email, then sign in here.",
+  reset:
+    "If an account uses that address, we’ve emailed a link to set a new password. Open it in this browser.",
+  signedout: "You’ve been signed out on every device.",
+  deleted:
+    "Your account and the data Seofonic held for it have been deleted.",
 };
 export default async function AppPage({
   searchParams,
@@ -48,26 +59,28 @@ export default async function AppPage({
     code?: string;
     sent?: string;
     mode?: string;
+    new?: string;
   }>;
 }) {
-  const { view, error, code, sent, mode } = await searchParams;
+  const { view, error, code, sent, mode, new: adding } = await searchParams;
   const message =
     error && Object.hasOwn(errors, error) ? (
       <p role="alert" className="account__alert">
         {errors[error]}
       </p>
     ) : null;
-  const ctx = await session(),
-    row = ctx?.row;
+  const ctx = await session();
+  const addingSite = adding === "1" && !!ctx?.canAddSite;
+  const row = addingSite ? null : ctx?.row;
   const signOut = (
     <form action={logout}>
       <button>Sign out</button>
     </form>
   );
-  if (row && activeTrial(row.trial_end)) {
+  if (ctx && row && activeTrial(row.trial_end)) {
     const ownership = (await verified(row)) ? (
       <span>Domain verified</span>
-    ) : (
+    ) : row.role !== "owner" ? null : (
       <details open={error === "dns"}>
         <summary>Verify website ownership</summary>
         <p>
@@ -90,10 +103,33 @@ export default async function AppPage({
       <WorkspaceShell
         key={row.id}
         workspaceId={row.id}
+        readOnly={row.role === "viewer"}
         controls={
           <>
             {ownership}
-            {signOut}
+            <div className="siteTools">
+              {ctx.sites.length > 1 ? (
+                <form action={selectSite} className="siteSwitch">
+                  <select
+                    name="site"
+                    aria-label="Website"
+                    defaultValue={row.id}
+                  >
+                    {ctx.sites.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.hostname}
+                        {s.role === "owner"
+                          ? ""
+                          : ` (${ROLE_LABELS[s.role].toLowerCase()})`}
+                      </option>
+                    ))}
+                  </select>
+                  <button>Open</button>
+                </form>
+              ) : null}
+              <Link href="/app/account">Account and team</Link>
+              {signOut}
+            </div>
           </>
         }
         expires={Date.parse(row.trial_end)}
@@ -110,19 +146,25 @@ export default async function AppPage({
   const title = row
     ? "Your trial has ended"
     : ctx
-      ? "Add your website"
+      ? ctx.sites.length
+        ? "Add another website"
+        : "Add your website"
       : checking
         ? "Check your inbox"
         : mode === "register"
           ? "Create your workspace"
-          : "Sign in to your workspace";
+          : mode === "reset"
+            ? "Set a new password"
+            : "Sign in to your workspace";
   const lead = row
     ? "Your seven days are complete. You haven’t been charged."
     : ctx
       ? "We’ll check your homepage and suggest a business profile for you to review."
       : checking
         ? "Open the sign-in link in this browser, or enter the code if your message includes one."
-        : "Your 7-day trial starts when you add a website. No card needed.";
+        : mode === "reset"
+          ? "We’ll email you a link. It signs you in so you can choose a new password."
+          : "Your 7-day trial starts when you add a website. No card needed.";
   return (
     <SiteShell>
       <section className="account" aria-labelledby="account-title">
@@ -142,17 +184,17 @@ export default async function AppPage({
                   it’s worth to your business.
                 </li>
                 <li>
-                  <strong>Private to you.</strong> Only your account can see
-                  your workspace.
+                  <strong>Private to your team.</strong> Only you and the
+                  people you invite can see your workspace.
                 </li>
               </ul>
             )}
           </div>
           <div className="account__card">
             {message}
-            {sent && (
+            {sent && Object.hasOwn(sentMessages, sent) && (
               <p role="status" className="account__status">
-                Check your inbox to confirm your email, then sign in here.
+                {sentMessages[sent]}
               </p>
             )}
             {!configured() ? (
@@ -163,11 +205,17 @@ export default async function AppPage({
             ) : row ? (
               <div className="account__done">
                 <p>
-                  Your workspace for {row.hostname} is saved. Paid plans aren’t
-                  open yet. The free website audit is still yours to use.
+                  {row.role === "owner"
+                    ? `Your workspace for ${row.hostname} is saved.`
+                    : `The trial for ${row.hostname}, shared with you, has ended.`}{" "}
+                  Paid plans aren’t open yet. The free website audit is still
+                  yours to use.
                 </p>
                 <Link className="btn btn--primary" href="/website-health">
                   Run a free website audit
+                </Link>
+                <Link className="account__link" href="/app/account">
+                  Your websites, team and data
                 </Link>
               </div>
             ) : ctx ? (
@@ -209,6 +257,11 @@ export default async function AppPage({
                   />
                 </label>
                 <Submit busy="Checking your homepage…">Create workspace</Submit>
+                {addingSite && (
+                  <Link className="account__link" href="/app">
+                    Back to your workspace
+                  </Link>
+                )}
               </form>
             ) : checking ? (
               <form action={confirmCode} className="account__form">
@@ -222,6 +275,23 @@ export default async function AppPage({
                   />
                 </label>
                 <Submit busy="Signing in…">Verify code</Submit>
+                <Link className="account__link" href="/app">
+                  Return to sign-in
+                </Link>
+              </form>
+            ) : mode === "reset" ? (
+              <form action={resetPassword} className="account__form">
+                <label>
+                  Email address
+                  <input
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    placeholder="you@company.com"
+                    required
+                  />
+                </label>
+                <Submit busy="Sending…">Email me a reset link</Submit>
                 <Link className="account__link" href="/app">
                   Return to sign-in
                 </Link>
@@ -292,6 +362,9 @@ export default async function AppPage({
                   </>
                 )}
                 <div className="account__links">
+                  {mode !== "register" && (
+                    <Link href="/app?mode=reset">Forgot your password?</Link>
+                  )}
                   {mode === "link" ? (
                     <Link href="/app">Sign in with a password</Link>
                   ) : (
@@ -312,7 +385,10 @@ export default async function AppPage({
             {ctx && (
               <div className="account__signed">
                 Signed in as {ctx.user.email}
-                {signOut}
+                <span className="account__signedLinks">
+                  <Link href="/app/account">Account</Link>
+                  {signOut}
+                </span>
               </div>
             )}
           </div>

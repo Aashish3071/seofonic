@@ -8,7 +8,8 @@ const AgentPromptSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  const row = await access(request);
+  // Asking the assistant changes nothing, so viewers may use it too.
+  const row = await access(request, { write: false });
   if (row instanceof Response) return row;
   const body = await request.json();
   const parsed = AgentPromptSchema.safeParse(body);

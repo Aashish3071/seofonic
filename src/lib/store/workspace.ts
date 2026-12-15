@@ -1,49 +1,104 @@
 import { activeTrial } from "@/lib/trial";
 import { resolveTxt } from "node:dns/promises";
+import { cookies } from "next/headers";
 import { account, configured } from "@/lib/account";
 import type { WorkspaceState } from "@/lib/types";
 import { NextResponse } from "next/server";
+import { canEdit, pickSite, type Role } from "./roles";
+export { canEdit, pickSite, type Role } from "./roles";
 
-type Row = {
+export type Row = {
   id: string;
   owner_id: string;
   hostname: string;
-
   challenge: string;
   revision: number;
   trial_end: string;
+  created_at: string;
   state: WorkspaceState;
+  role: Role;
 };
+/** Cookie that remembers which website the signed-in user last opened. */
+export const SITE_COOKIE = "sf-site";
+
 async function table() {
   return (await account()).from("seofonic_workspaces");
 }
-export async function verified(row: Row) {
+export async function verified(row: Pick<Row, "hostname" | "challenge">) {
   const records = await resolveTxt("_seofonic." + row.hostname).catch(() => []);
   return records.some(
     (parts) => parts.join("") === "seofonic=" + row.challenge,
   );
 }
-export async function session() {
+/**
+ * The signed-in user, every website they can open (their own and the ones
+ * shared with them) with their role on each, and the selected website.
+ * Row policies in the database decide what is returned; the role here only
+ * shapes the page and the API gate.
+ */
+export async function session(wanted?: string | null) {
   if (!configured()) return null;
+  const client = await account();
   const {
     data: { user },
-  } = await (await account()).auth.getUser();
+  } = await client.auth.getUser();
   if (!user?.email_confirmed_at) return null;
-  const { data, error } = await (
-    await table()
-  )
-    .select("*")
-    .eq("owner_id", user.id)
-    .maybeSingle();
-  if (error) throw new Error("Workspace unavailable");
-  return { user, row: data as Row | null };
+  const [sitesRes, membersRes, accountRes] = await Promise.all([
+    client.from("seofonic_workspaces").select("*").order("created_at"),
+    client
+      .from("seofonic_members")
+      .select("workspace_id, role")
+      .eq("user_id", user.id),
+    client
+      .from("seofonic_accounts")
+      .select("trial_end, site_limit")
+      .eq("owner_id", user.id)
+      .maybeSingle(),
+  ]);
+  if (sitesRes.error || membersRes.error || accountRes.error)
+    throw new Error("Workspace unavailable");
+  const roles = new Map<string, Role>(
+    (membersRes.data ?? []).map((m) => [m.workspace_id, m.role as Role]),
+  );
+  const sites: Row[] = [];
+  for (const r of sitesRes.data ?? []) {
+    const role: Role | undefined =
+      r.owner_id === user.id ? "owner" : roles.get(r.id);
+    if (role) sites.push({ ...r, role } as Row);
+  }
+  const remembered = (await cookies()).get(SITE_COOKIE)?.value;
+  const owned = sites.filter((s) => s.role === "owner").length;
+  const siteLimit = accountRes.data?.site_limit ?? 1;
+  return {
+    user,
+    sites,
+    row: pickSite(sites, wanted ?? remembered),
+    account: accountRes.data as {
+      trial_end: string;
+      site_limit: number;
+    } | null,
+    siteLimit,
+    canAddSite: owned < siteLimit,
+  };
 }
 export async function createWorkspace(hostname: string, state: WorkspaceState) {
-  const { error } = await (await table()).insert({ hostname, state });
-  return !error;
+  const { data, error } = await (await table())
+    .insert({ hostname, state })
+    .select("id")
+    .single();
+  return error ? null : (data.id as string);
 }
-export async function access(request: Request) {
-  const ctx = await session();
+/**
+ * Gate for the workspace API. Changes need the x-workspace header naming a
+ * website the user can open, a JSON body, and the owner or editor role.
+ * Pass write: false for requests that change nothing.
+ */
+export async function access(
+  request: Request,
+  { write = request.method !== "GET" }: { write?: boolean } = {},
+) {
+  const header = request.headers.get("x-workspace");
+  const ctx = await session(header);
   if (!ctx)
     return NextResponse.json({ error: "Please sign in." }, { status: 401 });
   const row = ctx.row;
@@ -54,11 +109,19 @@ export async function access(request: Request) {
     );
   if (
     request.method !== "GET" &&
-    (request.headers.get("x-workspace") !== row.id ||
+    (header !== row.id ||
       !request.headers.get("content-type")?.startsWith("application/json"))
   )
     return NextResponse.json(
       { error: "Reload this workspace before making changes." },
+      { status: 403 },
+    );
+  if (write && !canEdit(row.role))
+    return NextResponse.json(
+      {
+        error:
+          "You can view this website but not change it. Ask its owner for editor access.",
+      },
       { status: 403 },
     );
   return row;
@@ -68,7 +131,6 @@ export async function saveWorkspaceState(row: Row) {
     await table()
   )
     .update({ state: row.state, revision: row.revision + 1 })
-    .eq("owner_id", row.owner_id)
     .eq("id", row.id)
     .eq("revision", row.revision)
     .gt("trial_end", new Date().toISOString())
