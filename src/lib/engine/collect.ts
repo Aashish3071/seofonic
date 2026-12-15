@@ -76,6 +76,19 @@ export async function collectDataset(state: WorkspaceState, opts: CollectOptions
       : { source: "crawl", status: "not_enough_data", reason: "Run a website check first." },
   );
 
+  // Start the PageSpeed lab test now; it runs while the other sources are read.
+  const signals = pages[0]?.signals;
+  const speed = signals?.fieldData ?? null;
+  const slowForVisitors = !!speed && (["lcp", "inp", "cls"] as const).some((k) => speed[k]?.rating === "poor");
+  const labKey = env.PAGESPEED_API_KEY?.trim() || undefined;
+  const labRun: Promise<{ result: LabResult } | { error: string }> | null =
+    pages[0] && (slowForVisitors || labKey)
+      ? (opts.fetchers?.lab ?? fetchLab)(pages[0].url, labKey).then(
+          (result) => ({ result }),
+          (e: unknown) => ({ error: e instanceof Error ? e.message : "PageSpeed Insights couldn’t be read." }),
+        )
+      : null;
+
   // Search Console: the last 60 days, and the same weeks a year earlier for rule T5.
   let queryDays: QueryDay[] = [];
   if (!configured("search_console", env)) sources.push(notConnected("search_console"));
@@ -125,7 +138,6 @@ export async function collectDataset(state: WorkspaceState, opts: CollectOptions
   }
 
   // Real-visitor speed comes with the website check.
-  const signals = pages[0]?.signals;
   const speedStatus = signals?.fieldDataStatus ?? (configured("crux", env) ? "no_data" : "not_configured");
   sources.push(
     speedStatus === "ok"
@@ -137,23 +149,30 @@ export async function collectDataset(state: WorkspaceState, opts: CollectOptions
           : { source: "crux", status: "error", reason: "Google’s speed data couldn’t be read." },
   );
 
-  // Lab tests only when real visitors find the site slow, to explain why.
+  // Lab tests explain why a page is slow (rule T7) and, when Google has no
+  // real-visitor data, show how a slow phone sees it (rule T8). With a
+  // PageSpeed key they run on every analysis; without one, only when real
+  // visitors already find the site slow. The test was started above, next to
+  // the other sources, so it doesn't add to the wait.
   let lab: LabResult[] = [];
   let labError: string | null = null;
-  const speed = signals?.fieldData ?? null;
-  if (speed && (["lcp", "inp", "cls"] as const).some((k) => speed[k]?.rating === "poor") && pages[0]) {
-    try {
-      lab = [await (opts.fetchers?.lab ?? fetchLab)(pages[0].url)];
-    } catch (e) {
-      labError = e instanceof Error ? e.message : "PageSpeed Insights couldn’t be read.";
-    }
+  if (labRun) {
+    const outcome = await labRun;
+    if ("result" in outcome) lab = [outcome.result];
+    else labError = outcome.error;
   }
   sources.push(
     lab.length
       ? { source: "pagespeed", status: "connected", fetchedAt: lab[0].fetchedAt }
       : labError
         ? { source: "pagespeed", status: "error", reason: labError }
-        : { source: "pagespeed", status: "not_enough_data", reason: "Only run when real visitors find the site slow." },
+        : {
+            source: "pagespeed",
+            status: "not_enough_data",
+            reason: pages.length
+              ? "Runs only when real visitors find the site slow. Add PAGESPEED_API_KEY in Vercel to test on every analysis."
+              : "Run a website check first.",
+          },
   );
 
   const fromChatGpt = fromScans(state.scans ?? [], site);
