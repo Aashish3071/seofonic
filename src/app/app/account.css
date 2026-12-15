@@ -133,6 +133,17 @@
   cursor: wait;
 }
 
+.sf .account__google {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+.sf .account__google > div {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
 .sf .account__or {
   display: flex;
   align-items: center;

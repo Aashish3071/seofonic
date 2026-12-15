@@ -57,6 +57,26 @@ export async function google() {
   if (error) redirect("/app?error=google");
   redirect(data.url);
 }
+/**
+ * Finish a sign-in from Google's own button: Supabase checks the token
+ * Google signed for Seofonic, and the nonce proves it was made for this page.
+ */
+export async function googleToken(token: string, nonce: string) {
+  if (process.env.GOOGLE_SIGN_IN !== "true") redirect("/app?error=google");
+  if (
+    typeof token !== "string" ||
+    typeof nonce !== "string" ||
+    token.length > 8192 ||
+    nonce.length < 32 ||
+    nonce.length > 128
+  )
+    redirect("/app?error=google");
+  const { error } = await (
+    await account()
+  ).auth.signInWithIdToken({ provider: "google", token, nonce });
+  if (error) redirect("/app?error=google");
+  redirect("/app");
+}
 export async function logout() {
   const { error } = await (await account()).auth.signOut({ scope: "local" });
   if (error) throw new Error("Unable to sign out. Retry.");
@@ -120,7 +140,10 @@ export async function onboard(form: FormData) {
     integrations: [],
   });
   if (!id) redirect("/app?new=1&error=save");
-  (await cookies()).set(SITE_COOKIE, id, { ...cookieOptions, maxAge: 31536000 });
+  (await cookies()).set(SITE_COOKIE, id, {
+    ...cookieOptions,
+    maxAge: 31536000,
+  });
   redirect("/app");
 }
 export async function checkOwnership() {
@@ -169,11 +192,16 @@ export async function saveProfile(form: FormData) {
   const ctx = await session();
   if (!ctx) redirect("/app");
   const from = form.get("from") === "account" ? "account" : "app";
-  const fail = from === "account" ? "/app/account?error=about" : "/app?error=about";
+  const fail =
+    from === "account" ? "/app/account?error=about" : "/app?error=about";
   const answers = readProfile(form);
   if (!answers) redirect(fail);
   if (!(await storeProfile(ctx.user.id, answers, !!ctx.profile)))
-    redirect(from === "account" ? "/app/account?error=about-save" : "/app?error=about-save");
+    redirect(
+      from === "account"
+        ? "/app/account?error=about-save"
+        : "/app?error=about-save",
+    );
   redirect(from === "account" ? "/app/account?done=about" : "/app");
 }
 export async function resetPassword(form: FormData) {

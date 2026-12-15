@@ -12,6 +12,7 @@ import { configured } from "@/lib/account";
 import { session, storeProfile, verified } from "@/lib/store/workspace";
 import { signupAnswers, suggestedName } from "@/lib/profile";
 import { ProfileFields } from "./ProfileFields";
+import { GoogleButton } from "./GoogleButton";
 import {
   emailCode,
   password,
@@ -53,8 +54,7 @@ const sentMessages: Record<string, string> = {
   reset:
     "If an account uses that address, we’ve emailed a link to set a new password. Open it in this browser.",
   signedout: "You’ve been signed out on every device.",
-  deleted:
-    "Your account and the data Seofonic held for it have been deleted.",
+  deleted: "Your account and the data Seofonic held for it have been deleted.",
 };
 export default async function AppPage({
   searchParams,
@@ -161,29 +161,29 @@ export default async function AppPage({
   const title = asking
     ? "Tell us about you"
     : row
-    ? "Your trial has ended"
-    : ctx
-      ? ctx.sites.length
-        ? "Add another website"
-        : "Add your website"
-      : checking
-        ? "Check your inbox"
-        : mode === "register"
-          ? "Create your workspace"
-          : mode === "reset"
-            ? "Set a new password"
-            : "Sign in to your workspace";
+      ? "Your trial has ended"
+      : ctx
+        ? ctx.sites.length
+          ? "Add another website"
+          : "Add your website"
+        : checking
+          ? "Check your inbox"
+          : mode === "register"
+            ? "Create your workspace"
+            : mode === "reset"
+              ? "Set a new password"
+              : "Sign in to your workspace";
   const lead = asking
     ? "A few quick questions so Seofonic fits your business. You only answer them once."
     : row
-    ? "Your seven days are complete. You haven’t been charged."
-    : ctx
-      ? "We’ll check your homepage and suggest a business profile for you to review."
-      : checking
-        ? "Open the sign-in link in this browser, or enter the code if your message includes one."
-        : mode === "reset"
-          ? "We’ll email you a link. It signs you in so you can choose a new password."
-          : "Your 7-day trial starts when you add a website. No card needed.";
+      ? "Your seven days are complete. You haven’t been charged."
+      : ctx
+        ? "We’ll check your homepage and suggest a business profile for you to review."
+        : checking
+          ? "Open the sign-in link in this browser, or enter the code if your message includes one."
+          : mode === "reset"
+            ? "We’ll email you a link. It signs you in so you can choose a new password."
+            : "Your 7-day trial starts when you add a website. No card needed.";
   return (
     <SiteShell>
       <section className="account" aria-labelledby="account-title">
@@ -195,16 +195,16 @@ export default async function AppPage({
             {!row && !asking && (
               <ul className="account__points">
                 <li>
-                  <strong>Website check.</strong> 14 checks, a score out of
-                  100, and each fix turned into a task with an owner and a date.
+                  <strong>Website check.</strong> 14 checks, a score out of 100,
+                  and each fix turned into a task with an owner and a date.
                 </li>
                 <li>
                   <strong>Keyword scoring.</strong> Rate a search by how much
                   it’s worth to your business.
                 </li>
                 <li>
-                  <strong>Private to your team.</strong> Only you and the
-                  people you invite can see your workspace.
+                  <strong>Private to your team.</strong> Only you and the people
+                  you invite can see your workspace.
                 </li>
               </ul>
             )}
@@ -392,11 +392,18 @@ export default async function AppPage({
                     <p className="account__or">
                       <span>or</span>
                     </p>
-                    <form action={google}>
-                      <button className="btn btn--secondary account__wide">
-                        Continue with Google
-                      </button>
-                    </form>
+                    {process.env.GOOGLE_CLIENT_ID ? (
+                      <GoogleButton
+                        clientId={process.env.GOOGLE_CLIENT_ID}
+                        register={mode === "register"}
+                      />
+                    ) : (
+                      <form action={google}>
+                        <button className="btn btn--secondary account__wide">
+                          Continue with Google
+                        </button>
+                      </form>
+                    )}
                   </>
                 )}
                 <div className="account__links">

@@ -43,8 +43,12 @@ describe("sign-up questions", () => {
     expect(readProfile({ ...answers, heard_from: "tv" })).toBeNull();
   });
   it("refuses a website that isn't a public address", () => {
-    expect(readProfile({ ...answers, company_website: "localhost:3000" })).toBeNull();
-    expect(readProfile({ ...answers, company_website: "not a site" })).toBeNull();
+    expect(
+      readProfile({ ...answers, company_website: "localhost:3000" }),
+    ).toBeNull();
+    expect(
+      readProfile({ ...answers, company_website: "not a site" }),
+    ).toBeNull();
   });
   it("picks up answers saved with the user at registration", () => {
     expect(signupAnswers({ [SIGNUP_KEY]: answers })?.team_size).toBe("2-10");

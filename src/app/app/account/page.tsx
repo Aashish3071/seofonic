@@ -238,8 +238,7 @@ export default async function AccountPage({
                 {ctx.sites.map((s) => (
                   <li key={s.id}>
                     <span>
-                      <strong>{s.hostname}</strong> ·{" "}
-                      {ROLE_LABELS[s.role]}
+                      <strong>{s.hostname}</strong> · {ROLE_LABELS[s.role]}
                       {" · "}
                       {activeTrial(s.trial_end)
                         ? `Trial until ${date(s.trial_end)}`
@@ -268,8 +267,8 @@ export default async function AccountPage({
             ) : (
               <p className="settings__note">
                 Your account can have {ctx.siteLimit}{" "}
-                {ctx.siteLimit === 1 ? "website" : "websites"}. The trial
-                covers one.
+                {ctx.siteLimit === 1 ? "website" : "websites"}. The trial covers
+                one.
               </p>
             )}
           </section>
@@ -357,8 +356,8 @@ export default async function AccountPage({
                   <Submit busy="Saving…">Invite</Submit>
                 </form>
                 <p className="settings__note">
-                  Seofonic doesn’t email the invitation. Tell them to sign in
-                  at seofonic.com/app with that address within 14 days; the
+                  Seofonic doesn’t email the invitation. Tell them to sign in at
+                  seofonic.com/app with that address within 14 days; the
                   invitation waits on this page for them.
                 </p>
                 <details className="settings__danger">
@@ -391,9 +390,9 @@ export default async function AccountPage({
             <h2 id="s-data">Your data</h2>
             <p className="settings__note">
               Download everything Seofonic holds for your account as a JSON
-              file: your account details and sign-up answers, every website you own with its full
-              workspace, their teams and invitations, and the websites shared
-              with you.
+              file: your account details and sign-up answers, every website you
+              own with its full workspace, their teams and invitations, and the
+              websites shared with you.
             </p>
             <a
               className="btn btn--secondary"
@@ -405,10 +404,10 @@ export default async function AccountPage({
             <details className="settings__danger">
               <summary>Delete my account</summary>
               <p>
-                This permanently deletes your sign-in, every website you own
-                and everything saved for them, their team access and
-                invitations, your access to websites others shared with you,
-                and invitations sent to your address. It can’t be undone.
+                This permanently deletes your sign-in, every website you own and
+                everything saved for them, their team access and invitations,
+                your access to websites others shared with you, and invitations
+                sent to your address. It can’t be undone.
               </p>
               <p>
                 Download your data first if you want a copy. A DNS record you

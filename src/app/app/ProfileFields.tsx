@@ -1,16 +1,7 @@
-import {
-  HEARD_FROM,
-  JOB_ROLES,
-  TEAM_SIZES,
-  type Profile,
-} from "@/lib/profile";
+import { HEARD_FROM, JOB_ROLES, TEAM_SIZES, type Profile } from "@/lib/profile";
 
 /** The sign-up questions, shared by registration, first sign-in and the account page. */
-export function ProfileFields({
-  values = {},
-}: {
-  values?: Partial<Profile>;
-}) {
+export function ProfileFields({ values = {} }: { values?: Partial<Profile> }) {
   return (
     <>
       <label>
@@ -49,11 +40,7 @@ export function ProfileFields({
       <div className="account__pair">
         <label>
           Your role
-          <select
-            name="job_role"
-            defaultValue={values.job_role ?? ""}
-            required
-          >
+          <select name="job_role" defaultValue={values.job_role ?? ""} required>
             <option value="" disabled>
               Choose one
             </option>

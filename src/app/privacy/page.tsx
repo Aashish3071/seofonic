@@ -127,7 +127,9 @@ const sections: LegalSection[] = [
           sign-in codes.
         </li>
         <li>
-          <strong>Google</strong> provides Tag Manager, PageSpeed Insights,
+          <strong>Google</strong> provides sign-in with Google (its button
+          loads from Google on our sign-in page), Tag Manager, PageSpeed
+          Insights,
           Chrome UX Report data, Search Console, Keyword Planner and, when
           used, Gemini. Page addresses and keywords you check may be sent to
           these services.
