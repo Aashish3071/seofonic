@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" role="img" aria-labelledby="title desc">
+  <title id="title">AI Visibility Four-Metric Measurement Workflow</title>
+  <desc id="desc">Flowchart mapping four AI visibility metrics (Brand Mention, Linked Citation, Recommendation, and Referral Visit) to the tools that measure each: multi-run prompt audits, Google Search Console, Bing Webmaster Tools, and GA4.</desc>
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8f7f4"/>
+      <stop offset="100%" stop-color="#eef3ef"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#14532d"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="440" rx="20" fill="url(#bgGrad)" stroke="#d6d3cb" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="40" y="48" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="20" font-weight="700" fill="#111110">
+    How to Measure the Four AI Visibility Metrics
+  </text>
+  <text x="40" y="72" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" fill="#57534e">
+    Separate each outcome before choosing a measurement tool or reporting to stakeholders
+  </text>
+
+  <!-- Column headers -->
+  <text x="40" y="112" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#14532d">
+    1. METRIC TO TRACK
+  </text>
+  <text x="340" y="112" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#14532d">
+    2. WHAT IT SIGNALS
+  </text>
+  <text x="640" y="112" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#14532d">
+    3. WHERE TO MEASURE IT
+  </text>
+
+  <!-- Row 1: Brand Mention -->
+  <rect x="40" y="128" width="240" height="62" rx="12" fill="#ffffff" stroke="#d6d3cb" stroke-width="1.2"/>
+  <text x="58" y="155" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="14" font-weight="700" fill="#111110">Brand Mention</text>
+  <text x="58" y="175" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" fill="#57534e">Named in text without a link</text>
+  <line x1="284" y1="159" x2="328" y2="159" stroke="#14532d" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="340" y="128" width="240" height="62" rx="12" fill="#ffffff" stroke="#d6d3cb" stroke-width="1.2"/>
+  <text x="358" y="155" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="600" fill="#1c1917">Entity recall in model output</text>
+  <text x="358" y="175" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" fill="#57534e">No click or source verification</text>
+  <line x1="584" y1="159" x2="628" y2="159" stroke="#14532d" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="640" y="128" width="280" height="62" rx="12" fill="#ffffff" stroke="#86efac" stroke-width="1.4"/>
+  <text x="658" y="155" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#14532d">Multi-Run Prompt Audit</text>
+  <text x="658" y="175" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" fill="#166534">Log model, mode, date, 3–5 runs</text>
+
+  <!-- Row 2: Recommendation -->
+  <rect x="40" y="204" width="240" height="62" rx="12" fill="#ffffff" stroke="#d6d3cb" stroke-width="1.2"/>
+  <text x="58" y="231" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="14" font-weight="700" fill="#111110">Recommendation</text>
+  <text x="58" y="251" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" fill="#57534e">Suggested as a buyer fit</text>
+  <line x1="284" y1="235" x2="328" y2="235" stroke="#14532d" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="340" y="204" width="240" height="62" rx="12" fill="#ffffff" stroke="#d6d3cb" stroke-width="1.2"/>
+  <text x="358" y="231" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="600" fill="#1c1917">Commercial positioning</text>
+  <text x="358" y="251" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" fill="#57534e">Varies across runs and markets</text>
+  <line x1="584" y1="235" x2="628" y2="235" stroke="#14532d" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="640" y="204" width="280" height="62" rx="12" fill="#ffffff" stroke="#86efac" stroke-width="1.4"/>
+  <text x="658" y="231" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#14532d">Unbranded Prompt Panel</text>
+  <text x="658" y="251" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" fill="#166534">Track primary vs. alternative</text>
+
+  <!-- Row 3: Linked Citation -->
+  <rect x="40" y="280" width="240" height="62" rx="12" fill="#ffffff" stroke="#d6d3cb" stroke-width="1.2"/>
+  <text x="58" y="307" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="14" font-weight="700" fill="#111110">Linked Citation</text>
+  <text x="58" y="327" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" fill="#57534e">Clickable source URL to site</text>
+  <line x1="284" y1="311" x2="328" y2="311" stroke="#14532d" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="340" y="280" width="240" height="62" rx="12" fill="#ffffff" stroke="#d6d3cb" stroke-width="1.2"/>
+  <text x="358" y="307" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="600" fill="#1c1917">Retrieval &amp; grounding match</text>
+  <text x="358" y="327" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" fill="#57534e">Shows page used to back claim</text>
+  <line x1="584" y1="311" x2="628" y2="311" stroke="#14532d" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="640" y="280" width="280" height="62" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.4"/>
+  <text x="658" y="307" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#064e3b">GSC &amp; Bing AI Performance</text>
+  <text x="658" y="327" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" fill="#047857">First-party impressions &amp; citations</text>
+
+  <!-- Row 4: Referral Visit -->
+  <rect x="40" y="356" width="240" height="62" rx="12" fill="#ffffff" stroke="#d6d3cb" stroke-width="1.2"/>
+  <text x="58" y="383" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="14" font-weight="700" fill="#111110">Referral Visit</text>
+  <text x="58" y="403" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" fill="#57534e">Session from AI interface click</text>
+  <line x1="284" y1="387" x2="328" y2="387" stroke="#14532d" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="340" y="356" width="240" height="62" rx="12" fill="#ffffff" stroke="#d6d3cb" stroke-width="1.2"/>
+  <text x="358" y="383" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="600" fill="#1c1917">Direct site traffic &amp; behavior</text>
+  <text x="358" y="403" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" fill="#57534e">Excludes unclicked brand reads</text>
+  <line x1="584" y1="387" x2="628" y2="387" stroke="#14532d" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="640" y="356" width="280" height="62" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.4"/>
+  <text x="658" y="383" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#064e3b">GA4 &amp; Search Console Clicks</text>
+  <text x="658" y="403" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" fill="#047857">utm_source=chatgpt.com &amp; GSC</text>
+</svg>

@@ -236,4 +236,33 @@ export const guides = [
       ],
     ],
   },
+  {
+    slug: "blog/track-ai-brand-mentions-vs-citations",
+    description:
+      "Learn how to separate AI brand mentions, linked citations, recommendations, and referral visits using Google Search Console, Bing Webmaster Tools, GA4, and repeatable prompt audits.",
+    published: "2026-12-15",
+    updated: "2026-12-15",
+    name: "How to track and report AI brand mentions vs. citations",
+    summary:
+      "Separate mentions, linked citations, recommendations, and referral visits using first-party search reports and repeatable prompt audits.",
+    tool: 6,
+    sections: [
+      [
+        "Define the four AI visibility metrics",
+        "Separate brand mentions, linked citations, recommendations, and referral visits before choosing a measurement tool or reporting to stakeholders.",
+      ],
+      [
+        "Check first-party search and analytics reports",
+        "Use Google Search Console’s Generative AI performance report, Bing Webmaster Tools’ AI Performance report, and GA4 referral tracking (including utm_source=chatgpt.com).",
+      ],
+      [
+        "Run a repeatable multi-run prompt audit",
+        "Document platform, model, search mode, exact prompt, date, market/language, and 3–5 runs per prompt to account for probabilistic variation.",
+      ],
+      [
+        "Match reporting to your site or agency workflow",
+        "Tailor cadence and checks for local businesses, larger in-house teams, and agencies managing multiple client domains.",
+      ],
+    ],
+  },
 ];

@@ -44,6 +44,11 @@ const cards: Record<string, { name: string; summary: string }> = {
     summary:
       "A swimming school gets a mention while a directory gets the link. Find out which details a parent can verify.",
   },
+  "blog/track-ai-brand-mentions-vs-citations": {
+    name: "Track and report AI brand mentions vs. citations",
+    summary:
+      "Separate mentions, linked citations, recommendations, and referral visits using Search Console, Bing Webmaster Tools, GA4, and prompt audits.",
+  },
 };
 
 export default function BlogPage() {
