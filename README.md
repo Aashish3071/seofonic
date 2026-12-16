@@ -36,4 +36,6 @@ It stays off until `TRIGGER_SECRET_KEY` is set in Vercel. To switch it on:
 3. Deploy the job: connect this repo with Trigger.dev's GitHub app (production branch `main`), or run `npx trigger.dev@latest deploy`. For a local test run, `npx trigger.dev@latest login` then `npx trigger.dev@latest dev`.
 4. Set `TRIGGER_SECRET_KEY` in Vercel and redeploy.
 
+With Trigger.dev's Vercel integration connected, each Vercel deploy also deploys the crawl job, Trigger.dev writes `TRIGGER_SECRET_KEY` into Vercel, and Vercel's variables are copied into Trigger.dev before each build. Steps 3 and 4 then come down to one new Vercel deploy.
+
 Tests: `npm test` runs the crawler against a small local website. With `CHROMIUM_PATH` pointing at a Chromium build, the browser part runs too.
