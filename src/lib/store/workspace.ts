@@ -139,7 +139,9 @@ export async function access(
       },
       { status: 403 },
     );
-  return row;
+  // Who made a change, for records such as article versions and approvals.
+  const actor: string = ctx.profile?.full_name?.trim() || ctx.user.email || "A team member";
+  return Object.assign(row, { actor });
 }
 export async function saveWorkspaceState(row: Row) {
   const { error } = await (

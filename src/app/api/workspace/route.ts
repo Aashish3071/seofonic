@@ -1,8 +1,8 @@
-import { evaluateArticleQa } from "@/lib/content/qa";
 import { NextResponse } from "next/server";
+import { publicState } from "@/lib/content/publish";
 import { z } from "zod";
 import { access, saveWorkspaceState } from "@/lib/store/workspace";
-import type { ArticleState, TaskLifecycleState } from "@/lib/types";
+import type { TaskLifecycleState } from "@/lib/types";
 
 const PatchWorkspaceSchema = z.discriminatedUnion("action", [
   z.object({
@@ -42,21 +42,6 @@ const PatchWorkspaceSchema = z.discriminatedUnion("action", [
       .optional(),
   }),
   z.object({
-    action: z.literal("transition_article"),
-    articleId: z.string(),
-    state: z.enum([
-      "discovered",
-      "researched",
-      "drafting",
-      "QA",
-      "pending approval",
-      "scheduled",
-      "published",
-      "failed",
-      "archived",
-    ]),
-  }),
-  z.object({
     action: z.literal("toggle_integration"),
     integrationId: z.enum([
       "google_ads",
@@ -71,8 +56,7 @@ const PatchWorkspaceSchema = z.discriminatedUnion("action", [
 export async function GET(request: Request) {
   const row = await access(request);
   if (row instanceof Response) return row;
-  const state = row.state;
-  return NextResponse.json(state);
+  return NextResponse.json(publicState(row.state));
 }
 
 export async function PATCH(request: Request) {
@@ -118,46 +102,6 @@ export async function PATCH(request: Request) {
           }
         : task,
     );
-  } else if (payload.action === "transition_article") {
-    const target = state.articles.find((a) => a.id === payload.articleId);
-    if (!target) {
-      return NextResponse.json(
-        { error: "Article not found." },
-        { status: 404 },
-      );
-    }
-    // Score the saved draft again, so a draft scored by the old fixed values can't pass on them.
-    const qa = evaluateArticleQa(target);
-    if (
-      (payload.state === "scheduled" || payload.state === "published") &&
-      !qa.passed
-    ) {
-      return NextResponse.json(
-        {
-          error: `QA Gate blocked transition: score ${qa.weightedScore}/100 or hard failures present.`,
-        },
-        { status: 422 },
-      );
-    }
-    state.articles = state.articles.map((article) =>
-      article.id === payload.articleId
-        ? {
-            ...article,
-            state: payload.state as ArticleState,
-            wordpressStatus:
-              payload.state === "published"
-                ? "publish"
-                : payload.state === "scheduled"
-                  ? "scheduled"
-                  : article.wordpressStatus,
-            wordpressPostId:
-              payload.state === "published" && !article.wordpressPostId
-                ? 4821
-                : article.wordpressPostId,
-            updatedAt: new Date().toISOString(),
-          }
-        : article,
-    );
   } else if (payload.action === "toggle_integration") {
     state.integrations = state.integrations.map((item) =>
       item.id === payload.integrationId
@@ -174,5 +118,5 @@ export async function PATCH(request: Request) {
 
   const conflict = await saveWorkspaceState(row);
   if (conflict) return conflict;
-  return NextResponse.json(state);
+  return NextResponse.json(publicState(state));
 }
