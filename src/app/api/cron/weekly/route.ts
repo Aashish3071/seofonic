@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { resolveTxt } from "node:dns/promises";
+import { publishByWebhook } from "@/lib/content/publish";
+import { markPublishFailed, WorkflowError } from "@/lib/content/workflow";
 import { pickDue, rerun } from "@/lib/engine/weekly";
 import { adminClient } from "@/lib/store/admin";
 import type { WorkspaceState } from "@/lib/types";
@@ -8,6 +10,8 @@ import type { WorkspaceState } from "@/lib/types";
 export const maxDuration = 60;
 // Stop starting a new website once this much of the minute has gone.
 const BUDGET_MS = 30_000;
+// Scheduled publishing goes first and gets this much of it.
+const PUBLISH_BUDGET_MS = 20_000;
 
 function authorised(request: Request) {
   const secret = process.env.CRON_SECRET?.trim();
@@ -22,7 +26,8 @@ async function ownsDomain(hostname: string, challenge: string) {
 }
 
 /**
- * Runs once a day from Vercel Cron. Each run re-checks the websites whose
+ * Runs once a day from Vercel Cron. First it sends approved articles whose
+ * date has come to the user's webhook. Then it re-checks the websites whose
  * analysis is a week old or more, oldest first, for as long as the time
  * allows; the rest wait for the next day.
  */
@@ -38,6 +43,8 @@ export async function GET(request: Request) {
     .select("id, hostname, challenge, ranAt:state->analysis->>ranAt")
     .gt("trial_end", new Date().toISOString());
   if (error) return NextResponse.json({ error: "Workspaces couldn’t be read." }, { status: 500 });
+
+  const published = await publishDue(db, today, started);
 
   const due = pickDue((data ?? []) as { id: string; hostname: string; challenge: string; ranAt: string | null }[], today);
   const done: string[] = [];
@@ -61,5 +68,44 @@ export async function GET(request: Request) {
       .eq("revision", row.revision);
     if (!saveError) done.push(site.hostname);
   }
-  return NextResponse.json({ due: due.length, rerun: done.length });
+  return NextResponse.json({ due: due.length, rerun: done.length, published });
+}
+
+/**
+ * Sends scheduled articles whose date has come. If saving loses to a change
+ * made meanwhile, the next run sends the same delivery id again, so the
+ * site can ignore the repeat.
+ */
+async function publishDue(db: NonNullable<ReturnType<typeof adminClient>>, today: string, started: number) {
+  const { data } = await db
+    .from("seofonic_workspaces")
+    .select("id")
+    .gt("trial_end", new Date().toISOString())
+    .filter("state->articles", "cs", JSON.stringify([{ state: "scheduled" }]));
+  let sent = 0;
+  for (const { id } of (data ?? []) as { id: string }[]) {
+    if (Date.now() - started > PUBLISH_BUDGET_MS) break;
+    const { data: row } = await db.from("seofonic_workspaces").select("state, revision").eq("id", id).single();
+    if (!row) continue;
+    const state = row.state as WorkspaceState;
+    const due = state.articles.filter((a) => a.state === "scheduled" && a.scheduledDate && a.scheduledDate <= today);
+    if (!due.length) continue;
+    const now = new Date();
+    for (const article of due) {
+      if (Date.now() - started > PUBLISH_BUDGET_MS) break;
+      try {
+        const result = await publishByWebhook(state, article.id, `Scheduled, approved by ${article.approval?.by ?? "a person"}`, now);
+        if (result.ok) sent += 1;
+      } catch (e) {
+        if (!(e instanceof WorkflowError)) throw e;
+        markPublishFailed(state, article.id, e.message, now.toISOString());
+      }
+    }
+    await db
+      .from("seofonic_workspaces")
+      .update({ state, revision: row.revision + 1 })
+      .eq("id", id)
+      .eq("revision", row.revision);
+  }
+  return sent;
 }

@@ -19,7 +19,8 @@ export const NOT_MEASURED: Record<"factualEvidence" | "intent" | "originality", 
   factualEvidence:
     "Seofonic doesn’t check claims against their sources yet. A person checks each claim before it’s ready.",
   intent: "Seofonic can’t yet tell whether a draft answers what searchers want. A person checks this.",
-  originality: "Seofonic doesn’t run a copy check yet. A person checks the draft isn’t copied.",
+  originality:
+    "Seofonic checks drafts against your own pages only, not the rest of the web. A person checks the draft isn’t copied.",
 };
 
 const STOP = new Set("a an and the of for to in on with by at or is are your you how what best near".split(" "));
@@ -70,10 +71,10 @@ export function evaluateArticleQa(input: QaEvaluationInput): QaBreakdown {
     hardFailures.push("No traceable evidence sources attached (minimum 1 verified source required).");
   }
   if (input.hasUnverifiedClaims) {
-    hardFailures.push("Contains unsupported or unverified factual claims.");
+    hardFailures.push("Has sentences with numbers or outside claims that a person hasn’t checked yet.");
   }
   if (input.hasCopiedText) {
-    hardFailures.push("Plagiarism / copied content check triggered.");
+    hardFailures.push("Repeats a passage of 12 or more words from one of your own pages.");
   }
   if (wordCount < 300) {
     hardFailures.push(`Draft is too thin (${wordCount} words); minimum 300 words required for evaluation.`);

@@ -4,6 +4,7 @@ import { AnswerReview } from "./AnswerReview";
 import { Dashboard } from "./Dashboard";
 import { ActionsModule } from "./ActionsModule";
 import { ComingLater, ConnectionsModule, PerformanceModule, SitePages } from "./EngineModules";
+import { CalendarModule, ContentModule } from "./ContentModules";
 import type { SourceState } from "@/lib/engine/model";
 import { dueForRerun } from "@/lib/engine/schedule";
 import React, { useEffect, useState } from "react";
@@ -27,7 +28,6 @@ import {
   AgentModule,
   AnalyticsModule,
   AuditModule,
-  CalendarModule,
   KeywordsModule,
   OverviewModule,
   SettingsModule,
@@ -41,12 +41,12 @@ const NAV_ITEMS = [
   { id: "audit", label: "Website check", icon: Search, group: "Research" },
   { id: "answers", label: "AI SEO", icon: MessagesSquare },
   { id: "keywords", label: "Keywords", icon: Globe },
+  { id: "content", label: "Content", icon: FileText, group: "Write" },
+  { id: "calendar", label: "Calendar", icon: Calendar },
   { id: "analytics", label: "Performance", icon: BarChart3, group: "Measure" },
   { id: "integrations", label: "Connections", icon: Plug },
   { id: "settings", label: "Settings", icon: Settings },
   { id: "competitors", label: "Competitors", icon: Users, group: "Coming later", later: true },
-  { id: "content", label: "Content", icon: FileText, later: true },
-  { id: "calendar", label: "Calendar", icon: Calendar, later: true },
 ] as const;
 
 /** Older links: the task list is now part of the Action list. */
@@ -68,7 +68,10 @@ export function WorkspaceShell({
   serviceAccount = null,
   ownershipVerified = false,
   hostname = "",
+  aiProvider = null,
 }: {
+  /** The AI model that writes briefs and drafts, or null when no AI key is set. */
+  aiProvider?: string | null;
   /** Source states read from the server's settings, shown until the first analysis. */
   sources?: SourceState[];
   /** The Search Console service account email users add, or null when it isn't set up. */
@@ -309,8 +312,9 @@ export function WorkspaceShell({
     keywords:
       "Enter a phrase and optional search estimates. When data is missing, the score leaves it out and shows lower confidence.",
     competitors: "Competitor tracking isn’t built yet.",
-    content: "Writing and reviewing articles isn’t built yet.",
-    calendar: "Scheduling articles isn’t built yet.",
+    content:
+      "Plan articles from your own data, write and check them, approve them, and publish to any kind of site.",
+    calendar: "Planned topics and articles by week, with their publishing dates.",
     analytics: "Clicks, impressions and positions measured in Google Search Console.",
     integrations:
       "Which data sources are on for this website, and how to switch on the rest.",
@@ -361,7 +365,9 @@ export function WorkspaceShell({
               })}
             </span>
           </span>
-          <Link href="/resources">30-day plan</Link>
+          <button className="headerLink" onClick={() => navigate("content")}>
+            30-day plan
+          </button>
         </header>
         <main>
           <div className="ownerTools">{controls}</div>
@@ -409,7 +415,7 @@ export function WorkspaceShell({
           {/* A disabled fieldset turns off every control inside it. */}
           <fieldset
             className="modules"
-            disabled={readOnly && activeTab !== "agent"}
+            disabled={readOnly && activeTab !== "agent" && activeTab !== "content" && activeTab !== "calendar"}
           >
             {activeTab === "answers" && (
               <AnswerReview
@@ -443,11 +449,15 @@ export function WorkspaceShell({
               <ComingLater what="Seofonic will compare your pages with the competitors you name. Until then nothing is shown here, so no figures are made up." />
             )}
             {activeTab === "content" && (
-              <ComingLater what="Seofonic will draft and check articles from the Action list. Today, title and description drafts appear on the actions that need them." />
+              <ContentModule
+                state={state}
+                workspaceId={workspaceId}
+                readOnly={!canRun}
+                aiProvider={aiProvider}
+                onState={setState}
+              />
             )}
-            {activeTab === "calendar" && (
-              <ComingLater what="Publishing dates for articles will appear here once article writing is built." />
-            )}
+            {activeTab === "calendar" && <CalendarModule state={state} open={navigate} />}
             {activeTab === "analytics" && (
               <PerformanceModule state={state} open={navigate} />
             )}

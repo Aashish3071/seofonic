@@ -1270,3 +1270,280 @@ html:has(.desk) body {
   color: var(--ink);
   font-size: 14px;
 }
+
+/* Content and Calendar */
+.desk .work > header .headerLink {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.desk .contentDesk {
+  display: grid;
+  gap: 20px;
+}
+.desk .contentSection {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.desk .contentSection h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+.desk .contentSection h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.desk .contentSection__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.desk .contentSection__head > div {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.desk .contentNote,
+.desk .contentNotice {
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--brand-soft);
+  font-size: 14px;
+}
+.desk .contentNotice {
+  background: color-mix(in srgb, var(--good) 10%, transparent);
+}
+.desk .contentBasis {
+  display: grid;
+  gap: 4px;
+  padding-left: 18px;
+  list-style: disc;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.desk .contentList {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.desk .contentRow {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+}
+.desk .contentRow:hover {
+  background: var(--surface-sunk);
+}
+.desk .contentRow__title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.desk .contentRow__meta,
+.desk .contentSmall {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.desk .planRow,
+.desk .calendarRow,
+.desk .versionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.desk .planRow[data-status="skipped"] {
+  opacity: 0.6;
+}
+.desk .planRow__main {
+  flex: 1 1 260px;
+  display: grid;
+  gap: 4px;
+}
+.desk .planRow__main summary {
+  font-size: 13px;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.desk .planRow__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.desk .calendarRow__date {
+  min-width: 110px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.desk .calendarRow .contentRow__title {
+  flex: 1 1 240px;
+}
+.desk .versionRow {
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+.desk .contentForm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.desk .contentForm input,
+.desk .contentWideInput,
+.desk .planRow input[type="date"],
+.desk .contentInline input,
+.desk .articleFields input,
+.desk .articleFields textarea {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+.desk .contentForm input:not([type="date"]) {
+  flex: 1 1 240px;
+}
+.desk .contentWide {
+  flex-basis: 100%;
+}
+.desk .contentWideInput {
+  width: 100%;
+}
+.desk .articleFields {
+  display: grid;
+  gap: 12px;
+}
+.desk .articleFields label,
+.desk .contentInline {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.desk .contentInline {
+  justify-items: start;
+}
+.desk .articleBody {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.desk .contentCount {
+  font-weight: 400;
+  color: var(--warn);
+}
+.desk .contentCount[data-ok] {
+  color: var(--good);
+}
+.desk .contentDetails > summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.desk .contentDetails ul {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  padding-left: 18px;
+  list-style: disc;
+  font-size: 14px;
+}
+.desk .contentDetails code,
+.desk .briefLink code,
+.desk .contentSection code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface-sunk);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.desk .briefList {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0;
+  font-size: 14px;
+}
+.desk .briefList dt {
+  margin-top: 6px;
+  font-weight: 600;
+}
+.desk .briefList dd {
+  color: var(--ink-muted);
+}
+.desk .briefList ol {
+  padding-left: 20px;
+  list-style: decimal;
+}
+.desk .briefLink {
+  display: block;
+}
+.desk .contentClaims,
+.desk .contentQa,
+.desk .contentPublish {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunk);
+}
+.desk .contentClaims ul,
+.desk .contentProblems {
+  display: grid;
+  gap: 4px;
+  padding-left: 18px;
+  list-style: disc;
+  font-size: 14px;
+}
+.desk .contentProblems {
+  color: var(--bad);
+}
+.desk .contentChoice {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+.desk .contentChoice label {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.desk .contentLive {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  font-size: 14px;
+}
+.desk .contentLive a {
+  overflow-wrap: anywhere;
+}

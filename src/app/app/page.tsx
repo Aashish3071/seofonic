@@ -28,6 +28,8 @@ import { selectSite } from "./account/actions";
 import { ROLE_LABELS } from "@/lib/store/roles";
 import { Submit } from "./Submit";
 import { sourceStatesFromEnv } from "@/lib/engine/sources/env";
+import { aiProvider } from "@/lib/llm/gateway";
+import { publicState } from "@/lib/content/publish";
 import { serviceAccountEmail } from "@/lib/engine/sources/searchConsole";
 import { pagesFor } from "@/lib/engine/collect";
 import type { SourceState } from "@/lib/engine/model";
@@ -181,7 +183,8 @@ export default async function AppPage({
           (process.env.SEO_SCAN_TOKEN?.length ?? 0) >= 24,
         )}
         view={view}
-        initialState={row.state}
+        aiProvider={aiProvider()}
+        initialState={publicState(row.state)}
       />
     );
   }

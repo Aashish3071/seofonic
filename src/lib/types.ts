@@ -173,6 +173,113 @@ export interface ArticleRecord {
   sources: string[];
   bodyMarkdown: string;
   updatedAt: string;
+  /** The 30-day plan item this article was started from. */
+  planItemId?: string;
+  brief?: ArticleBrief;
+  /** Saved versions, newest first, at most VERSION_LIMIT. */
+  versions?: ArticleVersion[];
+  /**
+   * Sentences in an AI draft with a number that isn't on the user's own
+   * pages or in the verified profile. Each must be checked by a person.
+   */
+  claimsToCheck?: string[];
+  /** Who confirmed the claims to check, and when. */
+  claimsCheckedBy?: { by: string; at: string };
+  /** Who approved the article for publishing, and when. Cleared by any edit. */
+  approval?: { by: string; at: string };
+  /** Who wrote the current body: a person, or an AI model (named). */
+  draftedBy?: string;
+  /** What happened when it was published. Never set without proof. */
+  publication?: PublicationRecord;
+  /** The last failed publish attempt, so the page can say what went wrong. */
+  publishError?: { at: string; message: string };
+}
+
+export interface ArticleBrief {
+  createdAt: string;
+  /** What the searcher wants, in one line. */
+  searcherNeed: string;
+  /** Section headings to cover, in order. Empty until written. */
+  outline: string[];
+  /** Related searches people use, from Search Console or the keyword list. */
+  relatedSearches: string[];
+  /** The user's own pages to link to, by fit. */
+  internalLinks: { url: string; title: string }[];
+  /** Why this article is in the plan: the evidence behind it. */
+  reason: string;
+  /** Written by an AI model (named), or null when built from data only. */
+  aiProvider: string | null;
+  /** Checks the AI parts passed before they were shown. */
+  checks: string[];
+  /** Why there's no outline, when there isn't one. */
+  note?: string;
+}
+
+export interface ArticleVersion {
+  at: string;
+  by: string;
+  title: string;
+  seoTitle: string;
+  metaDescription: string;
+  bodyMarkdown: string;
+  note: string;
+}
+
+export interface PublicationRecord {
+  method: "webhook" | "manual";
+  /** The live address, opened and read back from the site before it's shown. */
+  url: string | null;
+  /** The site's own id for the post, when its webhook returned one. */
+  externalId: string | null;
+  /** The delivery id the site can use to ignore a repeat. */
+  deliveryId: string;
+  at: string;
+  by: string;
+  /** Set after an unpublish request the site accepted. */
+  withdrawnAt?: string;
+  /** Anything the user should know, such as an address that couldn't be opened yet. */
+  note?: string;
+}
+
+/** Where approved articles go. Works with any kind of site. */
+export interface PublishingDestination {
+  kind: "webhook" | "manual";
+  /** An https address on the user's side that accepts the article. */
+  webhookUrl?: string;
+  /**
+   * The key used to sign each request, so the site can tell it came from
+   * Seofonic. Stripped before the state reaches a browser (see publicState).
+   */
+  secret?: string;
+  /** The last test send. */
+  test?: { at: string; ok: boolean; message: string };
+}
+
+export interface PlanItem {
+  id: string;
+  /** The working topic: a search or a question, as found. */
+  topic: string;
+  primaryKeyword: string;
+  intent: KeywordRecord["intent"];
+  /** Where the topic came from. Never invented. */
+  source:
+    | { kind: "action"; actionId: string; ruleId: string; why: string }
+    | { kind: "keyword"; keywordId: string; why: string }
+    | { kind: "user"; why: string };
+  /** YYYY-MM-DD */
+  publishDate: string;
+  status: "planned" | "writing" | "done" | "skipped";
+  articleId?: string;
+}
+
+export interface ContentPlan {
+  createdAt: string;
+  /** First and last day the plan covers. */
+  from: string;
+  to: string;
+  items: PlanItem[];
+  /** What the plan was built from, for the page to say. */
+  basis: string[];
 }
 
 export interface SeoTaskRecord {
@@ -285,6 +392,11 @@ export interface WorkspaceState {
   keywords: KeywordRecord[];
   competitors: CompetitorGap[];
   articles: ArticleRecord[];
+  /** The 30-day content plan. Absent until the user builds one. */
+  contentPlan?: ContentPlan;
+  publishing?: PublishingDestination;
+  /** The month monthlyArticlesUsed counts, as YYYY-MM. */
+  articlesMonth?: string;
   tasks: SeoTaskRecord[];
   gscMetrics: GscMetricRow[];
   recommendations: OptimizationRecommendation[];
