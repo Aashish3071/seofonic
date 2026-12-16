@@ -1,4 +1,5 @@
-import type { KeywordRecord } from "@/lib/types";
+import type { AuditReport, KeywordRecord } from "@/lib/types";
+import { contentWords, coverage } from "@/lib/engine/text";
 
 export interface OpportunityInputs {
   avgMonthlySearches: number | null; // 0..10000+ normalized
@@ -6,7 +7,8 @@ export interface OpportunityInputs {
   businessRelevance: number | null;
   intent: KeywordRecord["intent"];
   organicDifficultyEstimate: number | null; // 0..100 (higher = harder)
-  hasExistingPage: boolean;
+  /** Whether a checked page already covers it; null when no page has been checked. */
+  hasExistingPage: boolean | null;
 }
 
 const INTENT_VALUE_MAP: Record<KeywordRecord["intent"], number> = {
@@ -45,9 +47,13 @@ export function classifyIntent(keyword: string): KeywordRecord["intent"] {
  * A missing signal is left out and the weights of the signals that are known
  * are scaled up, rather than filled with a made-up middle value. Confidence
  * drops with each missing signal, and relevance is never assumed.
+ *
+ * Without monthly searches there is no score at all: intent and content gap
+ * alone come from the phrase's words, not from data, so a number built on
+ * them would only look measured.
  */
 export function computeOpportunityScore(inputs: OpportunityInputs): {
-  score: number;
+  score: number | null;
   confidence: KeywordRecord["confidence"];
 } {
   const parts: { weight: number; value: number | null }[] = [
@@ -72,7 +78,10 @@ export function computeOpportunityScore(inputs: OpportunityInputs): {
           ? null
           : Math.max(0, Math.min(100, 100 - inputs.organicDifficultyEstimate)),
     },
-    { weight: 0.1, value: inputs.hasExistingPage ? 35 : 90 },
+    {
+      weight: 0.1,
+      value: inputs.hasExistingPage === null ? null : inputs.hasExistingPage ? 35 : 90,
+    },
   ];
   const known = parts.filter((p) => p.value !== null);
   const missingSignals = parts.length - known.length;
@@ -83,7 +92,36 @@ export function computeOpportunityScore(inputs: OpportunityInputs): {
     missingSignals === 0 ? "high" : missingSignals === 1 ? "medium" : "reduced";
 
   return {
-    score: Math.round(weighted),
+    score: inputs.avgMonthlySearches === null ? null : Math.round(weighted),
     confidence,
   };
+}
+
+/** A page whose title or main heading has this share of a phrase's words already covers it. */
+const COVERED = 0.75;
+
+/**
+ * Whether one of the checked pages is already about a phrase, read from each
+ * page's title and main heading. Null when no page has been checked, so the
+ * score leaves the content gap out instead of assuming there is none.
+ */
+export function pageCovers(keyword: string, pages: AuditReport[]): boolean | null {
+  if (!pages.length) return null;
+  const words = contentWords(keyword);
+  if (!words.length) return null;
+  return pages.some(
+    (p) => coverage(words, contentWords(`${p.pageSummary.title} ${p.signals?.h1 ?? ""}`)) >= COVERED,
+  );
+}
+
+/** The score of a saved keyword, worked out again from its figures and the pages checked now. */
+export function rescoreKeyword(k: KeywordRecord, pages: AuditReport[]): KeywordRecord {
+  const { score, confidence } = computeOpportunityScore({
+    avgMonthlySearches: k.avgMonthlySearches,
+    businessRelevance: null,
+    intent: k.intent,
+    organicDifficultyEstimate: k.organicDifficultyEstimate,
+    hasExistingPage: k.mappedUrl ? true : pageCovers(k.keyword, pages),
+  });
+  return { ...k, opportunityScore: score, confidence };
 }

@@ -6,10 +6,6 @@ import type { TaskLifecycleState } from "@/lib/types";
 
 const PatchWorkspaceSchema = z.discriminatedUnion("action", [
   z.object({
-    action: z.literal("set_agent_mode"),
-    agentMode: z.enum(["advisory", "supervised", "autonomous"]),
-  }),
-  z.object({
     action: z.literal("update_profile_field"),
     key: z.string().max(100),
     value: z.string().trim().min(1).max(1000),
@@ -41,16 +37,6 @@ const PatchWorkspaceSchema = z.discriminatedUnion("action", [
       .refine((d) => !Number.isNaN(Date.parse(d)))
       .optional(),
   }),
-  z.object({
-    action: z.literal("toggle_integration"),
-    integrationId: z.enum([
-      "google_ads",
-      "search_console",
-      "wordpress",
-      "ga4",
-      "llm_gateway",
-    ]),
-  }),
 ]);
 
 export async function GET(request: Request) {
@@ -74,9 +60,7 @@ export async function PATCH(request: Request) {
   const state = row.state;
   const payload = parsed.data;
 
-  if (payload.action === "set_agent_mode") {
-    state.agentMode = payload.agentMode;
-  } else if (payload.action === "update_profile_field") {
+  if (payload.action === "update_profile_field") {
     if (payload.key === "brand_name") state.organizationName = payload.value;
     if (payload.key === "geography") state.marketLocale = payload.value;
     state.businessProfile = state.businessProfile.map((field) =>
@@ -101,18 +85,6 @@ export async function PATCH(request: Request) {
             ...(payload.dueDate ? { dueDate: payload.dueDate } : {}),
           }
         : task,
-    );
-  } else if (payload.action === "toggle_integration") {
-    state.integrations = state.integrations.map((item) =>
-      item.id === payload.integrationId
-        ? {
-            ...item,
-            connected: !item.connected,
-            lastSyncedAt: !item.connected
-              ? new Date().toISOString()
-              : item.lastSyncedAt,
-          }
-        : item,
     );
   }
 

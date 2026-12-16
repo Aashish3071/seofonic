@@ -26,7 +26,6 @@ import {
 import { BrandLogo } from "../BrandLogo";
 import {
   AgentModule,
-  AnalyticsModule,
   AuditModule,
   KeywordsModule,
   OverviewModule,
@@ -122,7 +121,7 @@ export function WorkspaceShell({
   // by itself when the site has never had a whole-site check or the last
   // analysis is a week old, and after every single-page check.
   const [running, setRunning] = useState<string | null>(null);
-  const canRun = !readOnly && workspaceId !== "preview";
+  const canRun = !readOnly;
 
   async function runAnalysis() {
     setRunning("Running the analysis…");
@@ -169,7 +168,7 @@ export function WorkspaceShell({
   // its result every 30 seconds and show it when it's saved.
   const crawlStatus = state.crawl?.status;
   useEffect(() => {
-    if (workspaceId === "preview" || (crawlStatus !== "queued" && crawlStatus !== "running")) return;
+    if (crawlStatus !== "queued" && crawlStatus !== "running") return;
     const timer = setInterval(async () => {
       try {
         const res = await fetch("/api/workspace", { headers: { "x-workspace": workspaceId }, cache: "no-store" });
@@ -286,7 +285,9 @@ export function WorkspaceShell({
       } else {
         setState((prev) => ({ ...prev, keywords: data.keywords }));
         setToast(
-          `Scored "${data.keyword.keyword}" (${data.keyword.opportunityScore}/100)`,
+          data.keyword.opportunityScore === null
+            ? `Added "${data.keyword.keyword}". It has no score until it has monthly searches.`
+            : `Added "${data.keyword.keyword}" (${data.keyword.opportunityScore}/100)`,
         );
       }
     } catch {
@@ -342,7 +343,7 @@ export function WorkspaceShell({
     audit:
       "Check one page now, or see the pages the latest whole-site check read. The Action list updates after each check.",
     keywords:
-      "Enter a phrase and optional search estimates. When data is missing, the score leaves it out and shows lower confidence.",
+      "Phrases you want to be found for. Search figures come from Google Keyword Planner; a phrase without them gets no score.",
     competitors: "Competitor tracking isn’t built yet.",
     content:
       "Plan articles from your own data, write and check them, approve them, and publish to any kind of site.",
@@ -350,7 +351,7 @@ export function WorkspaceShell({
     analytics: "Clicks, impressions and positions measured in Google Search Console.",
     integrations:
       "Which data sources are on for this website, and how to switch on the rest.",
-    settings: "Preview how a team could review changes before publication.",
+    settings: "Your trial, your team and your account.",
   };
   const openActions = (state.analysis?.actions.length ?? 0) + (state.analysis?.worthALook.length ?? 0);
   return (
@@ -476,7 +477,12 @@ export function WorkspaceShell({
                 <SitePages state={state} />
               </>
             )}
-            {activeTab === "keywords" && <KeywordsModule {...moduleProps} />}
+            {activeTab === "keywords" && (
+              <KeywordsModule
+                {...moduleProps}
+                googleAds={sources.find((s) => s.source === "google_ads")}
+              />
+            )}
             {activeTab === "competitors" && (
               <ComingLater what="Seofonic will compare your pages with the competitors you name. Until then nothing is shown here, so no figures are made up." />
             )}
@@ -507,7 +513,7 @@ export function WorkspaceShell({
                 running={running}
               />
             )}
-            {activeTab === "settings" && <SettingsModule {...moduleProps} />}
+            {activeTab === "settings" && <SettingsModule state={state} expires={expires} />}
           </fieldset>
         </main>
       </div>

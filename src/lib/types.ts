@@ -119,8 +119,13 @@ export interface KeywordRecord {
   cluster: string;
   mappedUrl: string | null;
   currentGscPosition: number | null;
-  opportunityScore: number;
+  /** Null until the phrase has monthly searches, from Google or typed in. */
+  opportunityScore: number | null;
   confidence: "high" | "medium" | "reduced";
+  /**
+   * Where the monthly searches came from. "seed_analysis" is the old name
+   * for "typed in by the user, or none yet".
+   */
   source: "google_ads_explorer" | "google_ads_keyword_planner" | "gsc" | "seed_analysis";
   /** Typical top-of-page bid range in the account currency, from Keyword Planner. */
   bidLow?: number | null;

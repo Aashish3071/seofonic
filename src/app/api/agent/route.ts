@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { generateWithGateway } from "@/lib/llm/gateway";
 import { access } from "@/lib/store/workspace";
+import { pagesFor } from "@/lib/engine/collect";
 
 const AgentPromptSchema = z.object({
   message: z.string().min(1).max(2000),
@@ -21,30 +22,47 @@ export async function POST(request: Request) {
   }
 
   const state = row.state;
+  const a = state.analysis;
+  const pages = pagesFor(state);
+  const openIssues = pages.flatMap((p) =>
+    p.issues.filter((i) => i.status === "open").map((i) => `${i.title} (${p.url})`),
+  );
+  // Only what Seofonic measured or the user entered. Nothing here is a sample.
   const contextSnapshot = {
     domain: state.websiteDomain,
-    agentMode: state.agentMode,
-    auditScore: state.latestAudit.healthScore,
-    openIssues: state.latestAudit.issues
-      .filter((i) => i.status === "open")
-      .map((i) => i.title),
-    topKeywords: state.keywords.slice(0, 3).map((k) => ({
+    business: state.businessProfile
+      .filter((f) => f.status === "verified" && f.value.trim())
+      .map((f) => `${f.label}: ${f.value}`),
+    pagesChecked: pages.length,
+    homePageHealth: state.latestAudit?.healthScore ?? null,
+    openIssues: openIssues.slice(0, 15),
+    analysisRanAt: a?.ranAt ?? null,
+    topActions: (a?.actions ?? []).slice(0, 5).map((r) => ({
+      action: r.title,
+      why: r.why,
+      confidence: r.confidence,
+      fixBy: r.fixBy,
+      page: r.page ?? null,
+    })),
+    dataSources: (a?.sources ?? []).map((s) => ({ source: s.source, status: s.status })),
+    searchConsoleWindow: a?.window ?? null,
+    topSearches: (a?.search?.queries ?? []).slice(0, 10).map((q) => ({
+      query: q.query,
+      clicks: q.clicks,
+      impressions: q.impressions,
+      position: q.position,
+    })),
+    keywords: state.keywords.slice(0, 10).map((k) => ({
       keyword: k.keyword,
+      monthlySearches: k.avgMonthlySearches,
       opportunityScore: k.opportunityScore,
-      searches: k.avgMonthlySearches,
     })),
-    pendingApprovals: state.tasks
-      .filter((t) => t.lifecycle === "awaiting_approval")
-      .map((t) => t.title),
-    recommendations: state.recommendations.map((r) => ({
-      page: r.page,
-      evidence: r.evidence,
-      action: r.recommendedAction,
-    })),
+    articles: state.articles.slice(0, 10).map((x) => ({ title: x.title, state: x.state })),
   };
 
   const llmResult = await generateWithGateway({
-    systemPrompt: `You are Seofonic’s SEO assistant for this business. Only cite metrics and issues present in the provided tenant workspace snapshot. Never invent search volumes, rankings, or unverified facts. Respect the current mode (${state.agentMode}). Keep responses concise, structured, and actionable.`,
+    systemPrompt:
+      "You are Seofonic’s SEO assistant for this business. Only cite figures, issues and actions present in the provided workspace snapshot. When a figure is missing or null, say it isn’t available and which source would provide it. Never invent search volumes, rankings, traffic or facts. Keep responses concise, structured, and actionable.",
     userPrompt: `Workspace snapshot:\n${JSON.stringify(contextSnapshot, null, 2)}\n\nUser request: ${parsed.data.message}`,
   });
 
@@ -52,34 +70,30 @@ export async function POST(request: Request) {
     return NextResponse.json({
       provider: llmResult.provider,
       reply: llmResult.text,
-      mode: state.agentMode,
     });
   }
 
-  // Deterministic grounded fallback when no external AI key is configured in .env.local
-  const topKw = state.keywords[0];
-  const openCount = state.latestAudit.issues.filter(
-    (i) => i.status === "open",
-  ).length;
-  const pendingCount = state.tasks.filter(
-    (t) => t.lifecycle === "awaiting_approval",
-  ).length;
-
+  // No AI key: a plain summary built only from the saved workspace.
+  const top = a?.actions[0];
   const reply = [
-    `Workspace for ${state.websiteDomain} (${state.agentMode} mode):`,
-    `• Technical Health: ${state.latestAudit.healthScore}/100 across ${state.latestAudit.pagesCrawled} pages (${openCount} open issues).`,
-    topKw
-      ? `• Top Keyword Opportunity: "${topKw.keyword}" (Opportunity Score ${topKw.opportunityScore}/100, ${topKw.avgMonthlySearches ?? "unknown"} monthly searches).`
-      : "• No keywords tracked yet.",
-    `• Approval Queue: ${pendingCount} task(s) awaiting your review in Tasks.`,
-    `• Top Optimization Trigger: ${state.recommendations[0]?.recommendedAction ?? "None active"} (${state.recommendations[0]?.evidence ?? "N/A"}).`,
+    `Workspace for ${state.websiteDomain}:`,
+    pages.length
+      ? `• Website check: ${pages.length} ${pages.length === 1 ? "page" : "pages"} read, ${openIssues.length} open ${openIssues.length === 1 ? "problem" : "problems"}.`
+      : "• No website check yet.",
+    a
+      ? top
+        ? `• First action: ${top.title} (${top.confidence} confidence, fix by ${top.fixBy}).`
+        : "• The latest analysis found nothing to fix from the data it has."
+      : "• No analysis yet. Open the Action list to run one.",
+    a?.search
+      ? `• Search Console: ${a.search.queries.length} searches measured${a.window ? ` from ${a.window.from} to ${a.window.to}` : ""}.`
+      : "• Search Console figures aren’t available for this site yet.",
     "",
-    "The assistant is offline. This summary uses your saved project. Open Tasks to review outstanding approvals.",
+    "The AI assistant is off because no AI key is set, so this summary comes straight from your workspace.",
   ].join("\n");
 
   return NextResponse.json({
-    provider: "local-deterministic",
+    provider: "workspace summary",
     reply,
-    mode: state.agentMode,
   });
 }
