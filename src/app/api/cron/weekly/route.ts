@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
-import { resolveTxt } from "node:dns/promises";
 import { publishByWebhook } from "@/lib/content/publish";
 import { markPublishFailed, WorkflowError } from "@/lib/content/workflow";
 import { pickDue, rerun } from "@/lib/engine/weekly";
+import { crawlInFlight, fullCrawlOn, startFullCrawl } from "@/lib/crawler/background";
 import { adminClient } from "@/lib/store/admin";
+import { ownsDomain } from "@/lib/ownership";
 import type { WorkspaceState } from "@/lib/types";
 
 export const maxDuration = 60;
@@ -18,11 +19,6 @@ function authorised(request: Request) {
   const sent = request.headers.get("authorization") ?? "";
   const want = "Bearer " + secret;
   return !!secret && sent.length === want.length && timingSafeEqual(Buffer.from(sent), Buffer.from(want));
-}
-
-async function ownsDomain(hostname: string, challenge: string) {
-  const records = await resolveTxt("_seofonic." + hostname).catch(() => []);
-  return records.some((r) => r.join("") === "seofonic=" + challenge);
 }
 
 /**
@@ -48,6 +44,12 @@ export async function GET(request: Request) {
 
   const due = pickDue((data ?? []) as { id: string; hostname: string; challenge: string; ranAt: string | null }[], today);
   const done: string[] = [];
+  // With Seofonic's own crawler switched on, each due website gets a full
+  // background crawl (up to 100 pages, then the analysis) instead.
+  if (fullCrawlOn()) {
+    const queued = await queueFullCrawls(db, due.map((s) => s.id));
+    return NextResponse.json({ due: due.length, queued, published });
+  }
   for (const site of due) {
     if (Date.now() - started > BUDGET_MS) break;
     const { data: row } = await db
@@ -69,6 +71,33 @@ export async function GET(request: Request) {
     if (!saveError) done.push(site.hostname);
   }
   return NextResponse.json({ due: due.length, rerun: done.length, published });
+}
+
+/** Marks each website's crawl as asked for, then asks the background job to run it. */
+async function queueFullCrawls(db: NonNullable<ReturnType<typeof adminClient>>, ids: string[]) {
+  let queued = 0;
+  for (const id of ids) {
+    const { data: row } = await db.from("seofonic_workspaces").select("state, revision").eq("id", id).single();
+    if (!row) continue;
+    const state = row.state as WorkspaceState;
+    if (crawlInFlight(state.crawl)) continue;
+    const requestedAt = new Date().toISOString();
+    state.crawl = { status: "queued", requestedAt };
+    const { data: saved } = await db
+      .from("seofonic_workspaces")
+      .update({ state, revision: row.revision + 1 })
+      .eq("id", id)
+      .eq("revision", row.revision)
+      .select("id");
+    if (!saved?.length) continue;
+    try {
+      await startFullCrawl(id, requestedAt);
+      queued += 1;
+    } catch {
+      // The crawl stays "queued" and counts as stale after 30 minutes, so the next run asks again.
+    }
+  }
+  return queued;
 }
 
 /**

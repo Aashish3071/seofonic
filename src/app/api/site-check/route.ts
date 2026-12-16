@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { crawlInFlight, fullCrawlOn, startFullCrawl } from "@/lib/crawler/background";
 import { crawlSite } from "@/lib/crawler/site";
 import { siteHost } from "@/lib/site";
 import { access, saveWorkspaceState } from "@/lib/store/workspace";
@@ -10,6 +11,9 @@ export const maxDuration = 60;
 /**
  * Checks the whole website: the home page and up to 24 more pages from its
  * sitemap and links. Saves the result so the analysis reads every page.
+ * When Seofonic's own crawler is switched on (TRIGGER_SECRET_KEY), it also
+ * asks the background job to read up to 100 pages, with a browser for pages
+ * that need JavaScript; that result replaces this one when it's ready.
  */
 export async function POST(request: Request) {
   const row = await access(request);
@@ -25,10 +29,26 @@ export async function POST(request: Request) {
     row.state.siteCheck = check;
     row.state.latestAudit = home.report;
     row.state.tasks = syncAuditTasks(row.state.tasks ?? [], home.report);
+    const queue = fullCrawlOn() && !crawlInFlight(row.state.crawl);
+    if (queue) row.state.crawl = { status: "queued", requestedAt: new Date().toISOString() };
     const conflict = await saveWorkspaceState(row);
     if (conflict) return conflict;
+    if (queue && row.state.crawl) {
+      row.revision += 1;
+      try {
+        await startFullCrawl(row.id, row.state.crawl.requestedAt);
+      } catch {
+        row.state.crawl = {
+          ...row.state.crawl,
+          status: "failed",
+          finishedAt: new Date().toISOString(),
+          message: "Seofonic’s crawler couldn’t be started just now. The quick check above still counts.",
+        };
+        await saveWorkspaceState(row);
+      }
+    }
     return NextResponse.json(
-      { siteCheck: check, latestAudit: home.report },
+      { siteCheck: check, latestAudit: home.report, crawl: row.state.crawl ?? null },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (e) {

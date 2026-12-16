@@ -152,12 +152,44 @@ export function WorkspaceShell({
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) setToast(data.error ?? "The website check didn’t finish. The analysis uses the last check.");
-      else setState((prev) => ({ ...prev, siteCheck: data.siteCheck, latestAudit: data.latestAudit }));
+      else
+        setState((prev) => ({
+          ...prev,
+          siteCheck: data.siteCheck,
+          latestAudit: data.latestAudit,
+          ...(data.crawl ? { crawl: data.crawl } : {}),
+        }));
     } catch {
       setToast("Could not reach the workspace. Please try again.");
     }
     await runAnalysis();
   }
+
+  // While Seofonic's own crawler reads the site in the background, look for
+  // its result every 30 seconds and show it when it's saved.
+  const crawlStatus = state.crawl?.status;
+  useEffect(() => {
+    if (workspaceId === "preview" || (crawlStatus !== "queued" && crawlStatus !== "running")) return;
+    const timer = setInterval(async () => {
+      try {
+        const res = await fetch("/api/workspace", { headers: { "x-workspace": workspaceId }, cache: "no-store" });
+        if (!res.ok) return;
+        const fresh = (await res.json()) as WorkspaceState;
+        if (fresh.crawl?.status === crawlStatus) return;
+        setState((prev) => ({
+          ...prev,
+          crawl: fresh.crawl,
+          siteCheck: fresh.siteCheck,
+          latestAudit: fresh.latestAudit,
+          analysis: fresh.analysis,
+          tasks: fresh.tasks,
+        }));
+      } catch {
+        // Try again on the next tick.
+      }
+    }, 30_000);
+    return () => clearInterval(timer);
+  }, [crawlStatus, workspaceId]);
 
   useEffect(() => {
     if (!canRun) return;
