@@ -52,9 +52,70 @@ export function siteFrom(state: WorkspaceState): Site {
 }
 
 const hasAudit = (a: AuditReport | undefined) => !!a && !!a.url && a.checks.length > 0;
+const pathKey = (url: string) => {
+  try {
+    const u = new URL(url);
+    return (u.pathname.replace(/\/+$/, "") || "/") + u.search;
+  } catch {
+    return url;
+  }
+};
+
+/**
+ * The pages the engine reads: the latest whole-site check, home page first,
+ * with any newer single-page check taking the place of the same page.
+ * Without a whole-site check, the single latest check alone.
+ */
+export function pagesFor(state: WorkspaceState): AuditReport[] {
+  const site = (state.siteCheck?.pages ?? []).filter(hasAudit);
+  const latest = hasAudit(state.latestAudit) ? state.latestAudit : null;
+  if (!site.length) return latest ? [latest] : [];
+  if (!latest) return site;
+  const i = site.findIndex((p) => pathKey(p.url) === pathKey(latest.url));
+  if (i === -1) return [...site, latest];
+  if (latest.crawledAt <= site[i].crawledAt) return site;
+  return site.map((p, j) => (j === i ? latest : p));
+}
+
+/**
+ * The Search Console property this website may read. The service account is
+ * shared by every Seofonic user, so a property counts only when it belongs
+ * to the website's own domain: never another site's.
+ */
+export function allowedProperty(domain: string, wanted: string | undefined): string | null {
+  const root = domain.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "").toLowerCase();
+  if (!root) return null;
+  const w = wanted?.trim();
+  if (!w) return "sc-domain:" + root;
+  if (/^sc-domain:/i.test(w)) return w.slice(10).toLowerCase() === root ? "sc-domain:" + root : null;
+  try {
+    const u = new URL(w);
+    const host = u.hostname.toLowerCase().replace(/^www\./, "");
+    return /^https?:$/.test(u.protocol) && host === root ? u.origin + "/" : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The property to read: the one set for this website, else the server-wide
+ * SEARCH_CONSOLE_PROPERTY when it is this website's, else the domain property.
+ * Null when the one set for this website belongs to another domain.
+ */
+export function propertyFor(domain: string, state: Pick<WorkspaceState, "searchConsole">, env: Env): string | null {
+  const own = state.searchConsole?.property?.trim();
+  if (own) return allowedProperty(domain, own);
+  return allowedProperty(domain, env.SEARCH_CONSOLE_PROPERTY) ?? allowedProperty(domain, undefined);
+}
 
 export interface CollectOptions {
   today: string;
+  /**
+   * Whether the user proved they control the domain (DNS record). Search
+   * Console is read only then, because the service account is shared and
+   * a property could otherwise be read by someone who doesn't own the site.
+   */
+  ownershipVerified?: boolean;
   env?: Env;
   /** For tests: replace network calls. */
   fetchers?: {
@@ -69,10 +130,10 @@ export async function collectDataset(state: WorkspaceState, opts: CollectOptions
   const now = new Date().toISOString();
   const site = siteFrom(state);
   const sources: SourceState[] = [];
-  const pages = hasAudit(state.latestAudit) ? [state.latestAudit] : [];
+  const pages = pagesFor(state);
   sources.push(
     pages.length
-      ? { source: "crawl", status: "connected", fetchedAt: state.latestAudit.crawledAt }
+      ? { source: "crawl", status: "connected", fetchedAt: pages.map((p) => p.crawledAt).sort().pop()! }
       : { source: "crawl", status: "not_enough_data", reason: "Run a website check first." },
   );
 
@@ -93,11 +154,26 @@ export async function collectDataset(state: WorkspaceState, opts: CollectOptions
   let queryDays: QueryDay[] = [];
   if (!configured("search_console", env)) sources.push(notConnected("search_console"));
   else if (!site.domain) sources.push({ source: "search_console", status: "error", reason: "Add the website address first." });
+  else if (!opts.ownershipVerified)
+    sources.push({
+      source: "search_console",
+      status: "not_connected",
+      reason: "Verify that you own this website first.",
+      howToConnect:
+        "Add the DNS record shown at the top of the workspace. Seofonic reads Search Console only for websites their owner has verified.",
+    });
+  else if (!propertyFor(site.domain, state, env))
+    sources.push({
+      source: "search_console",
+      status: "error",
+      reason: "The Search Console property set for this website belongs to another domain. Change it on the Connections page.",
+    });
   else {
     const get = opts.fetchers?.queryDays ?? fetchQueryDays;
     try {
       const names = [site.brandName, ...site.brandAliases];
-      const base = { serviceAccountJson: env.GOOGLE_SERVICE_ACCOUNT_JSON!, domain: site.domain, property: env.SEARCH_CONSOLE_PROPERTY, brandNames: names };
+      const property = propertyFor(site.domain, state, env)!;
+      const base = { serviceAccountJson: env.GOOGLE_SERVICE_ACCOUNT_JSON!, domain: site.domain, property, brandNames: names };
       const recent = await get({ ...base, from: addDays(opts.today, -60), to: opts.today });
       const yearAgo = await get({ ...base, from: addDays(opts.today, -364 - 35), to: addDays(opts.today, -364 + 2) }).catch(() => []);
       queryDays = [...recent, ...yearAgo.map((r) => ({ ...r, provisional: false }))];

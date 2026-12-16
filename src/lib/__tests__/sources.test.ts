@@ -224,6 +224,7 @@ describe("Collecting a workspace's data", () => {
     const data = await collectDataset(state, {
       today: "2026-12-03",
       env: { GOOGLE_SERVICE_ACCOUNT_JSON: "{}" },
+      ownershipVerified: true,
       fetchers: {
         queryDays: async () => {
           throw Error("The service account isn’t a user on this Search Console property.");

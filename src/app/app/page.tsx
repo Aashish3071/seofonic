@@ -27,6 +27,10 @@ import {
 import { selectSite } from "./account/actions";
 import { ROLE_LABELS } from "@/lib/store/roles";
 import { Submit } from "./Submit";
+import { sourceStatesFromEnv } from "@/lib/engine/sources/env";
+import { serviceAccountEmail } from "@/lib/engine/sources/searchConsole";
+import { pagesFor } from "@/lib/engine/collect";
+import type { SourceState } from "@/lib/engine/model";
 export const metadata = {
   title: "Your workspace | Seofonic",
   robots: { index: false },
@@ -93,7 +97,27 @@ export default async function AppPage({
     </form>
   );
   if (ctx && !asking && row && activeTrial(row.trial_end)) {
-    const ownership = (await verified(row)) ? (
+    const owned = await verified(row);
+    // Before the first analysis, show which sources the server has switched
+    // on. Nothing here has been read yet, so "On" only means "switched on".
+    const pages = pagesFor(row.state);
+    const sources: SourceState[] = [
+      pages.length
+        ? { source: "crawl", status: "connected", fetchedAt: pages[0].crawledAt }
+        : { source: "crawl", status: "not_enough_data", reason: "Run a website check first." },
+      ...sourceStatesFromEnv().map((s): SourceState =>
+        s.source === "search_console" && s.status === "connected" && !owned
+          ? {
+              source: "search_console",
+              status: "not_connected",
+              reason: "Verify that you own this website first.",
+              howToConnect:
+                "Add the DNS record shown at the top of the workspace. Seofonic reads Search Console only for websites their owner has verified.",
+            }
+          : s,
+      ),
+    ];
+    const ownership = owned ? (
       <span>Domain verified</span>
     ) : row.role !== "owner" ? null : (
       <details open={error === "dns"}>
@@ -119,6 +143,10 @@ export default async function AppPage({
         key={row.id}
         workspaceId={row.id}
         readOnly={row.role === "viewer"}
+        sources={sources}
+        serviceAccount={serviceAccountEmail(process.env.GOOGLE_SERVICE_ACCOUNT_JSON)}
+        ownershipVerified={owned}
+        hostname={row.hostname}
         controls={
           <>
             {ownership}

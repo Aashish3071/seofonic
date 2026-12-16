@@ -376,7 +376,7 @@ const OTHER_RULES = /^iss-(ai-|cwv$)/;
 
 export const T6: Rule = {
   id: "T6",
-  version: 1,
+  version: 2,
   kind: "traditional",
   name: "Technical problem",
   thresholds: {},
@@ -384,35 +384,71 @@ export const T6: Rule = {
   checkAfter: { days: null, label: "next page check" },
   run(ctx) {
     if (!ctx.data.pages.length) return skip("Run a website check first.");
-    const findings: Finding[] = [];
     const earning = ctx.window ? pageTotals(ctx.data.queryDays, ctx.window) : new Map();
+    const impressionsOf = (url: string) =>
+      [...earning].find(([page]) => pathOf(page) === pathOf(url))?.[1]?.impressions as number | undefined;
+    // The same problem on several pages is one job: one finding per problem,
+    // listing every page it was found on. A page that blocks indexing while
+    // still earning impressions is urgent, so it stays a finding of its own.
+    const groups = new Map<string, { issue: (typeof ctx.data.pages)[number]["issues"][number]; pages: typeof ctx.data.pages }>();
+    const findings: Finding[] = [];
     for (const audit of ctx.data.pages) {
       const date = audit.crawledAt.slice(0, 10);
       for (const issue of audit.issues) {
         if (issue.status === "resolved" || OTHER_RULES.test(issue.id)) continue;
-        const impressions = [...earning].find(([page]) => pathOf(page) === pathOf(audit.url))?.[1]
-          ?.impressions as number | undefined;
-        const blocked = issue.id === "iss-indexability" && !!audit.signals?.noindex && (impressions ?? 0) > 0;
-        const evidence: Evidence[] = [
-          { what: issue.title, fact: issue.evidence, source: "crawl", date },
-        ];
-        if (blocked && ctx.window)
-          evidence.push({ what: "Impressions it is still earning", metric: gsc(impressions!, "impressions", ctx.window) });
-        findings.push({
-          id: findingId("T6", 1, audit.url, issue.id),
-          ruleId: "T6",
-          ruleVersion: 1,
-          subject: { page: audit.url },
-          severity: blocked ? "critical" : issue.severity,
-          why: blocked
-            ? "This page tells search engines not to list it, yet Search Console shows it is still earning impressions."
-            : `The page check found a problem: ${issue.title.charAt(0).toLowerCase() + issue.title.slice(1)}.`,
-          evidence,
-          margins: [2],
-          usesEstimates: false,
-          data: { issueId: issue.id, fix: issue.fix, effort: issue.effort, category: issue.category, title: issue.title },
-        });
+        const impressions = impressionsOf(audit.url);
+        if (issue.id === "iss-indexability" && !!audit.signals?.noindex && (impressions ?? 0) > 0 && ctx.window) {
+          findings.push({
+            id: findingId("T6", 2, audit.url, issue.id),
+            ruleId: "T6",
+            ruleVersion: 2,
+            subject: { page: audit.url },
+            severity: "critical",
+            why: "This page tells search engines not to list it, yet Search Console shows it is still earning impressions.",
+            evidence: [
+              { what: issue.title, fact: issue.evidence, source: "crawl", date },
+              { what: "Impressions it is still earning", metric: gsc(impressions!, "impressions", ctx.window) },
+            ],
+            margins: [2],
+            usesEstimates: false,
+            data: { issueId: issue.id, fix: issue.fix, effort: issue.effort, category: issue.category, title: issue.title, pages: [audit.url] },
+          });
+          continue;
+        }
+        const group = groups.get(issue.id) ?? { issue, pages: [] };
+        group.pages.push(audit);
+        groups.set(issue.id, group);
       }
+    }
+    for (const [issueId, { issue, pages }] of groups) {
+      const one = pages.length === 1;
+      const lower = issue.title.charAt(0).toLowerCase() + issue.title.slice(1);
+      findings.push({
+        id: one ? findingId("T6", 2, pages[0].url, issueId) : findingId("T6", 2, "site", issueId),
+        ruleId: "T6",
+        ruleVersion: 2,
+        subject: { page: pages[0].url },
+        severity: issue.severity,
+        why: one
+          ? `The page check found a problem: ${lower}.`
+          : `The website check found the same problem on ${pages.length} pages: ${lower}.`,
+        evidence: pages.slice(0, 10).map((a) => ({
+          what: one ? issue.title : `${pathOf(a.url) || "/"}: ${lower}`,
+          fact: a.issues.find((i) => i.id === issueId)?.evidence ?? issue.evidence,
+          source: "crawl" as const,
+          date: a.crawledAt.slice(0, 10),
+        })),
+        margins: [2],
+        usesEstimates: false,
+        data: {
+          issueId,
+          fix: issue.fix,
+          effort: issue.effort,
+          category: issue.category,
+          title: issue.title,
+          pages: pages.map((a) => a.url),
+        },
+      });
     }
     return ran(findings);
   },

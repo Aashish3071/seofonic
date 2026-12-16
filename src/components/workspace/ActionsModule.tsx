@@ -52,7 +52,44 @@ function Draft({ r }: { r: Recommendation }) {
   );
 }
 
-function ActionCard({ r, busy, onMark }: { r: Recommendation; busy: boolean; onMark?: (id: string, s: Recommendation["status"]) => void }) {
+function Assign({ r, busy, onAssign }: { r: Recommendation; busy: boolean; onAssign: (id: string, owner: string, fixBy: string) => void }) {
+  const [owner, setOwner] = useState(r.owner);
+  const [fixBy, setFixBy] = useState(r.fixBy);
+  const changed = owner.trim() !== r.owner || fixBy !== r.fixBy;
+  return (
+    <form
+      className="actionAssign"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (changed && owner.trim()) onAssign(r.id, owner.trim(), fixBy);
+      }}
+    >
+      <label>
+        Owner
+        <input value={owner} maxLength={80} onChange={(e) => setOwner(e.target.value)} />
+      </label>
+      <label>
+        Fix by
+        <input type="date" value={fixBy} onChange={(e) => setFixBy(e.target.value)} />
+      </label>
+      <button className="wsBtn" disabled={busy || !changed || !owner.trim()}>
+        Save
+      </button>
+    </form>
+  );
+}
+
+function ActionCard({
+  r,
+  busy,
+  onMark,
+  onAssign,
+}: {
+  r: Recommendation;
+  busy: boolean;
+  onMark?: (id: string, s: Recommendation["status"]) => void;
+  onAssign?: (id: string, owner: string, fixBy: string) => void;
+}) {
   return (
     <article className="taskCard actionCard" data-open={r.status === "open" || undefined}>
       <div className="taskCard__head">
@@ -78,15 +115,20 @@ function ActionCard({ r, busy, onMark }: { r: Recommendation; busy: boolean; onM
       </details>
       <Draft r={r} />
       {r.check && <p className="actionCard__note">{r.check.summary}</p>}
+      {onAssign && r.status === "open" && <Assign r={r} busy={busy} onAssign={onAssign} />}
       <dl className="taskCard__meta">
-        <div>
-          <dt>Owner</dt>
-          <dd>{r.owner}</dd>
-        </div>
-        <div>
-          <dt>{r.status === "open" ? "Fix by" : r.status === "done" ? "Done" : "Dismissed"}</dt>
-          <dd>{formatDate(r.status === "open" ? r.fixBy : (r.doneAt ?? r.fixBy))}</dd>
-        </div>
+        {!(onAssign && r.status === "open") && (
+          <>
+            <div>
+              <dt>Owner</dt>
+              <dd>{r.owner}</dd>
+            </div>
+            <div>
+              <dt>{r.status === "open" ? "Fix by" : r.status === "done" ? "Done" : "Dismissed"}</dt>
+              <dd>{formatDate(r.status === "open" ? r.fixBy : (r.doneAt ?? r.fixBy))}</dd>
+            </div>
+          </>
+        )}
         <div>
           <dt>Rule</dt>
           <dd>{r.ruleId}: {r.ruleName}</dd>
@@ -133,15 +175,20 @@ export function ActionsModule({
   state,
   workspaceId,
   onAnalysis,
+  readOnly: viewOnly = false,
+  running = null,
 }: {
   state: WorkspaceState;
   workspaceId: string;
   onAnalysis: (a: Analysis) => void;
+  readOnly?: boolean;
+  /** What the automatic check is doing now, so the button waits for it. */
+  running?: string | null;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const a = state.analysis;
-  const readOnly = workspaceId === "preview";
+  const readOnly = viewOnly || workspaceId === "preview";
 
   async function post(body: Record<string, unknown>) {
     setBusy(true);
@@ -162,10 +209,11 @@ export function ActionsModule({
     }
   }
   const mark = readOnly ? undefined : (id: string, status: Recommendation["status"]) => post({ action: "mark", id, status });
+  const assign = readOnly ? undefined : (id: string, owner: string, fixBy: string) => post({ action: "assign", id, owner, fixBy });
 
   const runButton = !readOnly && (
-    <button className="wsBtn wsBtn--primary" disabled={busy} onClick={() => post({ action: "run" })}>
-      {busy ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
+    <button className="wsBtn wsBtn--primary" disabled={busy || !!running} onClick={() => post({ action: "run" })}>
+      {busy || running ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
       {a ? "Run again" : "Run the analysis"}
     </button>
   );
@@ -178,6 +226,7 @@ export function ActionsModule({
           Seofonic reads your website check, Search Console, Google keyword data and AI answers, and turns them into a
           ranked list of fixes. Every number shows where it came from and whether it was measured or estimated.
         </p>
+        {running && <p className="wsMuted">{running}</p>}
         <div className="actionRun">{runButton}</div>
         {error && <p className="actionError">{error}</p>}
       </div>
@@ -204,7 +253,7 @@ export function ActionsModule({
         {a.actions.length === 0 ? (
           <p className="wsMuted">Nothing to fix from the data Seofonic has. Connect more sources below to check more.</p>
         ) : (
-          a.actions.map((r) => <ActionCard key={r.id} r={r} busy={busy} onMark={mark} />)
+          a.actions.map((r) => <ActionCard key={r.id} r={r} busy={busy} onMark={mark} onAssign={assign} />)
         )}
       </section>
 
@@ -215,7 +264,7 @@ export function ActionsModule({
           </h2>
           <p className="wsMuted">These rest on estimates close to the rule’s limits, so they may not be worth doing.</p>
           {a.worthALook.map((r) => (
-            <ActionCard key={r.id} r={r} busy={busy} onMark={mark} />
+            <ActionCard key={r.id} r={r} busy={busy} onMark={mark} onAssign={assign} />
           ))}
         </section>
       )}
@@ -271,7 +320,7 @@ export function ActionsModule({
             Done and dismissed <span>{a.closed.length}</span>
           </h2>
           {a.closed.map((r) => (
-            <ActionCard key={r.id} r={r} busy={busy} onMark={mark} />
+            <ActionCard key={r.id} r={r} busy={busy} onMark={mark} onAssign={assign} />
           ))}
         </section>
       )}

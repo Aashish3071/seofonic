@@ -12,7 +12,7 @@ import { AI_RULES } from "./rules/ai";
 import type { Rule, RuleContext } from "./rules/rule";
 import { TRADITIONAL_RULES } from "./rules/traditional";
 import { computeScores, type Scores } from "./scores";
-import { lastFinalDay, pairs, window28 } from "./searchData";
+import { lastFinalDay, pageTotals, pairs, window28, type Pair, type Totals } from "./searchData";
 import { takeBaseline, verify } from "./verify";
 
 export const ENGINE_VERSION = 1;
@@ -35,6 +35,27 @@ export interface Analysis {
   worthALook: Recommendation[];
   /** Actions the user marked done or dismissed, with their checks. */
   closed: Recommendation[];
+  /**
+   * Measured Search Console figures for the window, for the Performance
+   * page: the top searches and pages by impressions. Absent without Search
+   * Console, and on analyses saved before this was added.
+   */
+  search?: { queries: Pair[]; pages: (Totals & { page: string })[] };
+}
+
+const TOP_ROWS = 50;
+
+/** The top searches and pages in the window, by impressions. */
+export function topSearch(data: Dataset, window: Period | null): Analysis["search"] {
+  if (!window) return undefined;
+  const queries = pairs(data.queryDays, window)
+    .sort((a, b) => b.impressions - a.impressions)
+    .slice(0, TOP_ROWS);
+  const pages = [...pageTotals(data.queryDays, window)]
+    .map(([page, t]) => ({ page, ...t }))
+    .sort((a, b) => b.impressions - a.impressions)
+    .slice(0, TOP_ROWS);
+  return queries.length || pages.length ? { queries, pages } : undefined;
 }
 
 export function contextFor(data: Dataset): RuleContext {
@@ -83,9 +104,9 @@ export async function analyse(data: Dataset, opts: AnalyseOptions): Promise<Anal
   const carried = fresh.map((r) => {
     const old = before.get(r.id);
     return old && old.status !== "open"
-      ? { ...r, status: old.status, doneAt: old.doneAt, baseline: old.baseline, fixBy: old.fixBy }
+      ? { ...r, status: old.status, doneAt: old.doneAt, baseline: old.baseline, fixBy: old.fixBy, owner: old.owner }
       : old
-        ? { ...r, fixBy: old.fixBy }
+        ? { ...r, fixBy: old.fixBy, owner: old.owner }
         : r;
   });
   const closedOnly = [...before.values()].filter((r) => r.status !== "open" && !freshIds.has(r.id));
@@ -113,6 +134,7 @@ export async function analyse(data: Dataset, opts: AnalyseOptions): Promise<Anal
     actions: main,
     worthALook,
     closed,
+    search: topSearch(data, ctx.window),
   };
 }
 
@@ -143,4 +165,15 @@ export function markAction(
     worthALook,
     closed: [...rest.filter((r) => r.status !== "open"), ...(updated.status !== "open" ? [updated] : [])],
   };
+}
+
+/** Changes who owns an action and when it is due. Nothing else moves. */
+export function assignAction(analysis: Analysis, id: string, change: { owner?: string; fixBy?: string }): Analysis {
+  const update = (list: Recommendation[]) =>
+    list.map((r) =>
+      r.id === id
+        ? { ...r, ...(change.owner !== undefined ? { owner: change.owner } : {}), ...(change.fixBy ? { fixBy: change.fixBy } : {}) }
+        : r,
+    );
+  return { ...analysis, actions: update(analysis.actions), worthALook: update(analysis.worthALook), closed: update(analysis.closed) };
 }
