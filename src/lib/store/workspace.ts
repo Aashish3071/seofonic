@@ -1,5 +1,5 @@
 import { activeTrial } from "@/lib/trial";
-import { resolveTxt } from "node:dns/promises";
+import { ownsDomain } from "@/lib/ownership";
 import { cookies } from "next/headers";
 import { account, configured } from "@/lib/account";
 import type { WorkspaceState } from "@/lib/types";
@@ -26,10 +26,7 @@ async function table() {
   return (await account()).from("seofonic_workspaces");
 }
 export async function verified(row: Pick<Row, "hostname" | "challenge">) {
-  const records = await resolveTxt("_seofonic." + row.hostname).catch(() => []);
-  return records.some(
-    (parts) => parts.join("") === "seofonic=" + row.challenge,
-  );
+  return ownsDomain(row.hostname, row.challenge);
 }
 /**
  * The signed-in user, every website they can open (their own and the ones

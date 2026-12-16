@@ -24,3 +24,16 @@ StrataRank is a multi-tenant B2B SaaS platform that researches, plans, drafts, Q
    npm test
    npm run dev
    ```
+
+## Seofonic's own crawler (background job)
+
+The whole-site check has two parts. The quick check (`src/lib/crawler/site.ts`) reads up to 25 pages inside the `/api/site-check` request. Seofonic's own crawler (`src/lib/crawler/deep.ts`, built on Crawlee) reads up to 100 pages, respects robots.txt, fetches pages over plain HTTP first and opens a headless Chromium (Playwright) only for pages that show their content with JavaScript. A browser can't run inside a Vercel function, so the crawler runs as a [Trigger.dev](https://trigger.dev) task (`src/trigger/crawl-site.ts`) and saves its result to the workspace with the Supabase secret key.
+
+It stays off until `TRIGGER_SECRET_KEY` is set in Vercel. To switch it on:
+
+1. Create a Trigger.dev project and copy its ref (`proj_...`) and its production secret key.
+2. In Trigger.dev's environment variables, set `SUPABASE_SECRET_KEY` (and optionally `CRUX_API_KEY`, `PAGESPEED_API_KEY`, `GOOGLE_SERVICE_ACCOUNT_JSON`, an AI key) so the job can save and run the analysis.
+3. Deploy the job: `TRIGGER_PROJECT_REF=proj_... npx trigger.dev@4.9.8 deploy` (or connect the repo in Trigger.dev).
+4. Set `TRIGGER_SECRET_KEY` in Vercel and redeploy.
+
+Tests: `npm test` runs the crawler against a small local website. With `CHROMIUM_PATH` pointing at a Chromium build, the browser part runs too.

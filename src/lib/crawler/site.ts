@@ -16,7 +16,7 @@ import { analyzeHtmlForAudit, auditUrl, safeFetchHtml, safeFetchText } from "./a
 export const SITE_PAGE_LIMIT = 25;
 const CONCURRENCY = 4;
 const MAX_SITEMAPS = 4;
-const SKIP_EXTENSIONS =
+export const SKIP_EXTENSIONS =
   /\.(pdf|jpe?g|png|gif|webp|avif|svg|ico|css|js|mjs|json|xml|txt|zip|gz|rar|mp3|mp4|mov|webm|woff2?|ttf|eot|docx?|xlsx?|pptx?|csv)$/i;
 const SPEED_ON_HOME =
   "Not checked on this page: Google’s real-visitor speed is read once for the whole site, on the home page.";
@@ -98,12 +98,18 @@ export function choosePages(home: string, candidates: string[], limit: number): 
   return picked.slice(0, Math.max(0, limit)).map((p) => p.url);
 }
 
-async function sitemapPages(origin: string, robots: FetchedTextFile, fetchText: SiteFetchers["fetchText"]) {
+/** Page addresses from the site's sitemaps, following sitemap indexes. */
+export async function sitemapPages(
+  origin: string,
+  robots: FetchedTextFile,
+  fetchText: SiteFetchers["fetchText"],
+  { maxFiles = MAX_SITEMAPS, maxPages = 500 }: { maxFiles?: number; maxPages?: number } = {},
+) {
   const named = robots && robots.statusCode === 200 ? sitemapsInRobots(robots.text) : [];
   const queue = named.length ? named : [origin + "/sitemap.xml", origin + "/sitemap_index.xml"];
   const pages: string[] = [];
   let used: string | null = null;
-  for (let i = 0; i < queue.length && i < MAX_SITEMAPS; i += 1) {
+  for (let i = 0; i < queue.length && i < maxFiles; i += 1) {
     if (/\.gz$/i.test(queue[i])) continue;
     const file = await fetchText(queue[i]);
     if (!file || file.statusCode !== 200 || !/<(urlset|sitemapindex)/i.test(file.text)) continue;
@@ -111,7 +117,7 @@ async function sitemapPages(origin: string, robots: FetchedTextFile, fetchText: 
     const read = readSitemap(file.text);
     pages.push(...read.pages);
     queue.push(...read.sitemaps);
-    if (pages.length >= 500) break;
+    if (pages.length >= maxPages) break;
   }
   return { pages, used };
 }
@@ -190,5 +196,6 @@ export async function crawlSite(homeUrl: string, opts: CrawlOptions = {}): Promi
     limit,
     pages,
     skipped,
+    mode: "quick",
   };
 }

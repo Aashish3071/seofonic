@@ -203,6 +203,13 @@ export function analyzeHtmlForAudit(params: {
   /** Omitted when the caller did not fetch it; the check is then "unknown". */
   robotsTxt?: FetchedTextFile;
   llmsTxt?: FetchedTextFile;
+  /**
+   * The HTML as the server sent it, when `html` is the page after a browser
+   * ran its JavaScript. The "readable without JavaScript" check then reads
+   * this raw HTML, because AI crawlers don't run JavaScript; every other
+   * check reads the rendered page, as Google does.
+   */
+  rawHtml?: string;
 }): { report: AuditReport; extractedProfile: BusinessProfileField[] } {
   const { url, html, statusCode, loadTimeMs } = params;
   const field: FieldDataResult = params.fieldData ?? { status: "not_configured" };
@@ -219,8 +226,12 @@ export function analyzeHtmlForAudit(params: {
   const h2Count = $("h2").length;
 
   // Count only text a reader sees: script and style contents are excluded.
-  const noJs = assessNoJsRendering($);
-  const wordCount = noJs.words;
+  const rendered = params.rawHtml !== undefined;
+  const raw = assessNoJsRendering(rendered ? cheerio.load(params.rawHtml!) : $);
+  const noJs = rendered
+    ? { ...raw, evidence: raw.evidence + " Seofonic read the rest of this page with a browser that runs JavaScript." }
+    : raw;
+  const wordCount = rendered ? assessNoJsRendering($).words : noJs.words;
 
   const images = $("img");
   const imagesTotal = images.length;
@@ -644,6 +655,7 @@ export function analyzeHtmlForAudit(params: {
       unknownChecksCount: checks.length - knownChecks.length,
       checks,
       issues,
+      ...(rendered ? { rendered: true } : {}),
       signals: {
         blockedSearchCrawlers: crawlers.blockedSearch,
         blockedTrainingCrawlers: crawlers.blockedTraining,

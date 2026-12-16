@@ -31,7 +31,7 @@ function statusLine(s: SourceState) {
 }
 
 const WHAT_IT_DOES: Partial<Record<SourceId, string>> = {
-  crawl: "Reads up to 25 pages of your website: titles, descriptions, headings, structured data, robots rules and AI crawler access.",
+  crawl: "Reads the pages of your website: titles, descriptions, headings, structured data, robots rules and AI crawler access.",
   search_console_ai: "Clicks lost to Google’s AI Overviews (rule A6).",
   ...Object.fromEntries(Object.entries(SOURCE_ENV).map(([k, v]) => [k, v.switchesOn])),
 };
@@ -194,6 +194,7 @@ export function ConnectionsModule({
               }.`
             : "Only the home page has been checked so far."}
         </p>
+        <CrawlLine state={state} />
         {!readOnly && (
           <div className="connFoot">
             <button className="wsBtn" disabled={!!running} onClick={onCheckSite}>
@@ -295,6 +296,29 @@ export function PerformanceModule({ state, open }: { state: WorkspaceState; open
   );
 }
 
+/** Where Seofonic's own background crawler stands, if it has run. */
+function CrawlLine({ state }: { state: WorkspaceState }) {
+  const crawl = state.crawl;
+  const check = state.siteCheck;
+  if (crawl?.status === "queued" || crawl?.status === "running")
+    return (
+      <p className="wsMuted">
+        Seofonic’s crawler is reading up to 100 pages in the background, with a browser for pages that need JavaScript.
+        The result shows here when it’s done.
+      </p>
+    );
+  if (crawl?.status === "failed")
+    return <p className="wsMuted">The last full crawl didn’t finish. {crawl.message ?? ""}</p>;
+  if (check?.mode === "full")
+    return (
+      <p className="wsMuted">
+        Full crawl: {check.rendered ?? 0} {check.rendered === 1 ? "page needed" : "pages needed"} a browser to read.
+        {check.renderNote ? ` ${check.renderNote}` : ""}
+      </p>
+    );
+  return null;
+}
+
 /** The pages the latest whole-site check read, and the ones it skipped. */
 export function SitePages({ state }: { state: WorkspaceState }) {
   const check = state.siteCheck;
@@ -308,6 +332,8 @@ export function SitePages({ state }: { state: WorkspaceState }) {
         Whole-site check on {formatDate(check.checkedAt.slice(0, 10))}. {check.found} pages found
         {check.sitemap ? " in the sitemap and home page links" : " from home page links"}; up to {check.limit} are read
         each time, shallowest first.
+        {check.mode === "full" &&
+          ` Read by Seofonic’s crawler; ${check.rendered ?? 0} needed a browser because they show their content with JavaScript.`}
       </p>
       <div className="tableWrap">
       <table>

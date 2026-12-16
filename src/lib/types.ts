@@ -60,6 +60,8 @@ export interface AuditReport {
   issues: SeoIssue[];
   /** Raw facts read on the page, used by the analysis engine. Older reports lack it. */
   signals?: PageSignals;
+  /** True when the page was read with a browser that ran its JavaScript. */
+  rendered?: boolean;
   pageSummary: {
     title: string;
     metaDescription: string;
@@ -357,6 +359,26 @@ export interface SiteCheck {
   pages: AuditReport[];
   /** Pages found but not read, each with the reason. */
   skipped: { url: string; reason: string }[];
+  /**
+   * "quick": read during the request, up to 25 pages, without a browser.
+   * "full": Seofonic's own crawler, in the background, up to 100 pages,
+   * with a browser for pages that need JavaScript. Older checks lack it.
+   */
+  mode?: "quick" | "full";
+  /** How many pages were read with a browser because their HTML needed JavaScript. */
+  rendered?: number;
+  /** Why pages that need JavaScript were read without a browser, when that happened. */
+  renderNote?: string;
+}
+
+/** The latest run of the full crawl in the background. */
+export interface CrawlRun {
+  status: "queued" | "running" | "done" | "failed";
+  requestedAt: string;
+  startedAt?: string;
+  finishedAt?: string;
+  /** What went wrong, in plain words, when status is "failed". */
+  message?: string;
 }
 
 /** Per-website Search Console settings. The service account itself is set on the server. */
@@ -372,6 +394,8 @@ export interface SearchConsoleSettings {
 export interface WorkspaceState {
   /** The latest whole-site check. Older workspaces lack it until the next check. */
   siteCheck?: SiteCheck;
+  /** The full crawl in the background, when Seofonic's crawler is switched on. */
+  crawl?: CrawlRun;
   searchConsole?: SearchConsoleSettings;
   scans?: import("./visibility").Scan[];
   /** The latest run of the analysis engine. */
