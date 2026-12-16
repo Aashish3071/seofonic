@@ -19,7 +19,13 @@ export interface ContentWriter {
   write(system: string, user: string, maxTokens: number): Promise<{ text: string; provider: string } | null>;
 }
 
-const PROVIDER_NAMES: Record<string, string> = { gemini: "Gemini", openai: "OpenAI", anthropic: "Claude" };
+const PROVIDER_NAMES: Record<string, string> = { freemodel: "FreeModel", gemini: "Gemini", openai: "OpenAI", anthropic: "Claude" };
+
+/** The name shown beside AI work, with the model when the provider says which. */
+export function providerLabel(provider: string, model?: string): string {
+  const name = PROVIDER_NAMES[provider] ?? provider;
+  return model ? `${name} (${model})` : name;
+}
 
 export { AI_KEYS_NOTE } from "./labels";
 
@@ -29,7 +35,7 @@ export function gatewayContentWriter(): ContentWriter | null {
     async write(system, user, maxTokens) {
       const res = await generateWithGateway({ systemPrompt: system, userPrompt: user, maxTokens, timeoutMs: 45_000 });
       if (!res || res.provider === "local-deterministic") return null;
-      return { text: res.text, provider: PROVIDER_NAMES[res.provider] ?? res.provider };
+      return { text: res.text, provider: providerLabel(res.provider, res.model) };
     },
   };
 }

@@ -49,7 +49,7 @@ export const SOURCE_ENV: Record<
     optional: ["OPENAI_API_KEY", "GEMINI_API_KEY"],
     howToConnect:
       "Add OPENAI_API_KEY for ChatGPT answers and GEMINI_API_KEY for Gemini answers, with SEO_SCAN_TOKEN to allow sampling runs.",
-    switchesOn: "Sampled AI answer rates with ranges (rules A4 and A5). AI-written drafts need only OPENAI_API_KEY or GEMINI_API_KEY.",
+    switchesOn: "Sampled AI answer rates with ranges (rules A4 and A5). AI-written drafts need only FREEMODEL_API_KEY, OPENAI_API_KEY or GEMINI_API_KEY; sampling still needs the official keys, because it measures what ChatGPT and Gemini themselves answer.",
   },
 };
 

@@ -18,12 +18,20 @@ StrataRank is a multi-tenant B2B SaaS platform that researches, plans, drafts, Q
    ```bash
    npm install
    ```
-2. Copy `.env.example` to `.env.local` and add your keys (`GEMINI_API_KEY` / `OPENAI_API_KEY` / `ANTHROPIC_API_KEY`, Google Ads Explorer credentials, Search Console credentials).
+2. Copy `.env.example` to `.env.local` and add your keys (`FREEMODEL_API_KEY` / `GEMINI_API_KEY` / `OPENAI_API_KEY` / `ANTHROPIC_API_KEY`, Google Ads Explorer credentials, Search Console credentials).
 3. Run tests and start the dev server:
    ```bash
    npm test
    npm run dev
    ```
+
+## AI writing with FreeModel
+
+Briefs, drafts, the AI agent and the analysis's suggested titles can run on a [FreeModel](https://freemodel.in) key, which reaches several vendors' models through one OpenAI-style endpoint. Set `FREEMODEL_API_KEY` in Vercel and redeploy. When `AI_PROVIDER` is empty, FreeModel is used first; set `AI_PROVIDER=freemodel` to use it alone.
+
+`FREEMODEL_MODEL` is an optional comma-separated list of model ids, tried in order (default `gemini-4-hydrogen,gpt-6.2-astra`). A model that isn't on the key's plan, an exhausted allowance, an error or an empty answer moves on to the next one. `FREEMODEL_BASE_URL` defaults to `https://freemodel.in/v1`.
+
+AI answer sampling (rules A4 and A5) and the visibility pilot still use `GEMINI_API_KEY` and `OPENAI_API_KEY`, because they measure what Gemini and ChatGPT themselves answer.
 
 ## Seofonic's own crawler (background job)
 

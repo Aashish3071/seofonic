@@ -4,7 +4,7 @@
  * fails, is recorded as such and adds no data; the rules that need it then
  * say they couldn't run, and why.
  */
-import { generateWithGateway } from "@/lib/llm/gateway";
+import { aiProvider, generateWithGateway } from "@/lib/llm/gateway";
 import type { AuditReport, WorkspaceState } from "@/lib/types";
 import type { Writer } from "./drafts";
 import type { AiAnswer, Dataset, KeywordIdea, LabResult, ListingCheck, QueryDay, Site, SourceState } from "./model";
@@ -280,7 +280,7 @@ export async function collectDataset(state: WorkspaceState, opts: CollectOptions
 
 /** The AI model that writes drafts, or null when no AI key is set. */
 export function gatewayWriter(env: Env = process.env): Writer | null {
-  if (!env.GEMINI_API_KEY?.trim() && !env.OPENAI_API_KEY?.trim() && !env.ANTHROPIC_API_KEY?.trim()) return null;
+  if (!aiProvider(env)) return null;
   return {
     async write(system, user) {
       const res = await generateWithGateway({ systemPrompt: system, userPrompt: user }).catch(() => null);
