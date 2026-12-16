@@ -15,3 +15,14 @@ export function siteUrl(input: string) {
     throw Error("Use a public website domain");
   return new URL(url.origin);
 }
+/**
+ * Whether a checked page belongs to a workspace's website. "www." is ignored,
+ * so www.example.com and example.com are the same website.
+ */
+export function onWorkspaceSite(workspaceHost: string, pageUrl: string) {
+  try {
+    return siteHost(pageUrl) === workspaceHost.replace(/^www\./, "");
+  } catch {
+    return false;
+  }
+}

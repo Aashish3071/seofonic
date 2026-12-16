@@ -27,6 +27,7 @@ import { BrandLogo } from "../BrandLogo";
 import {
   AgentModule,
   AuditModule,
+  type OtherSiteCheck,
   KeywordsModule,
   OverviewModule,
   SettingsModule,
@@ -110,6 +111,8 @@ export function WorkspaceShell({
   }, []);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  // A check of a page from another website: shown, never saved.
+  const [otherSite, setOtherSite] = useState<OtherSiteCheck | null>(null);
 
   useEffect(() => {
     if (!toast) return;
@@ -247,7 +250,11 @@ export function WorkspaceShell({
       const data = await res.json();
       if (!res.ok) {
         setToast(data.error ?? "Audit failed");
+      } else if (data.saved === false) {
+        setOtherSite({ report: data.report, host: data.checkedHost });
+        setToast(`Checked ${data.checkedHost}: ${data.report.healthScore}/100. Not saved to this workspace.`);
       } else {
+        setOtherSite(null);
         setState((prev) => ({
           ...prev,
           latestAudit: data.report,
@@ -473,7 +480,12 @@ export function WorkspaceShell({
             )}
             {activeTab === "audit" && (
               <>
-                <AuditModule {...moduleProps} />
+                <AuditModule
+                  {...moduleProps}
+                  hostname={hostname}
+                  otherSite={otherSite}
+                  onClearOtherSite={() => setOtherSite(null)}
+                />
                 <SitePages state={state} />
               </>
             )}

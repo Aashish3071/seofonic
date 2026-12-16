@@ -17,6 +17,7 @@ import { auditUrl } from "@/lib/crawler/audit";
 import { syncAuditTasks } from "@/lib/tasks/fromAudit";
 import { siteUrl, siteHost } from "@/lib/site";
 import { origin } from "@/lib/origin";
+import { signInErrorKey, signUpErrorKey } from "@/lib/authErrors";
 export async function emailCode(form: FormData) {
   const email = z.string().trim().email().max(254).safeParse(form.get("email"));
   if (!email.success) redirect("/app?error=email");
@@ -182,14 +183,15 @@ export async function password(form: FormData) {
         data: { [SIGNUP_KEY]: answers, full_name: answers.full_name },
       },
     });
-    if (error) redirect("/app?mode=register&error=register");
+    if (error)
+      redirect("/app?mode=register&error=" + signUpErrorKey(error));
     if (!data.session) redirect("/app?sent=yes");
   } else {
     const { error } = await client.auth.signInWithPassword({
       email: email.data,
       password,
     });
-    if (error) redirect("/app?error=login");
+    if (error) redirect("/app?error=" + signInErrorKey(error));
   }
   redirect("/app");
 }
