@@ -38,3 +38,6 @@ next-env.d.ts
 
 # local runtime workspace data
 /.stratarank-data/
+
+# Trigger.dev
+.trigger

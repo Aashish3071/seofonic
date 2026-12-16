@@ -31,9 +31,9 @@ The whole-site check has two parts. The quick check (`src/lib/crawler/site.ts`) 
 
 It stays off until `TRIGGER_SECRET_KEY` is set in Vercel. To switch it on:
 
-1. Create a Trigger.dev project and copy its ref (`proj_...`) and its production secret key.
+1. The Trigger.dev project is `proj_qxdmygtqkymvgnjtcwfs` (set in `trigger.config.ts`). Copy its production secret key.
 2. In Trigger.dev's environment variables, set `SUPABASE_SECRET_KEY` (and optionally `CRUX_API_KEY`, `PAGESPEED_API_KEY`, `GOOGLE_SERVICE_ACCOUNT_JSON`, an AI key) so the job can save and run the analysis.
-3. Deploy the job: `TRIGGER_PROJECT_REF=proj_... npx trigger.dev@4.9.8 deploy` (or connect the repo in Trigger.dev).
+3. Deploy the job: connect this repo with Trigger.dev's GitHub app (production branch `main`), or run `npx trigger.dev@latest deploy`. For a local test run, `npx trigger.dev@latest login` then `npx trigger.dev@latest dev`.
 4. Set `TRIGGER_SECRET_KEY` in Vercel and redeploy.
 
 Tests: `npm test` runs the crawler against a small local website. With `CHROMIUM_PATH` pointing at a Chromium build, the browser part runs too.
