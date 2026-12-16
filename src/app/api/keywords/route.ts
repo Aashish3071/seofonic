@@ -4,10 +4,11 @@ import {
   classifyIntent,
   classifyTailType,
   computeOpportunityScore,
+  pageCovers,
 } from "@/lib/keywords/engine";
 import { configured } from "@/lib/engine/sources/env";
 import { GEO, fetchKeywordIdeas } from "@/lib/engine/sources/googleAds";
-import { countryOf } from "@/lib/engine/collect";
+import { countryOf, pagesFor } from "@/lib/engine/collect";
 import { access, saveWorkspaceState } from "@/lib/store/workspace";
 import type { KeywordRecord } from "@/lib/types";
 
@@ -73,7 +74,7 @@ export async function POST(request: Request) {
     businessRelevance: data.businessRelevance ?? null,
     intent,
     organicDifficultyEstimate,
-    hasExistingPage: Boolean(data.mappedUrl),
+    hasExistingPage: data.mappedUrl ? true : pageCovers(data.keyword, pagesFor(row.state)),
   });
 
   const newRecord: KeywordRecord = {

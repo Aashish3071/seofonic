@@ -83,7 +83,7 @@ function uncoveredKeywords(state: WorkspaceState): Candidate[] {
       const words = contentWords(k.keyword);
       return words.length > 0 && !pages.some((p) => coverage(words, p) >= COVERED);
     })
-    .sort((a, b) => b.opportunityScore - a.opportunityScore || a.keyword.localeCompare(b.keyword))
+    .sort((a, b) => (b.opportunityScore ?? -1) - (a.opportunityScore ?? -1) || a.keyword.localeCompare(b.keyword))
     .map((k) => ({
       topic: k.keyword.trim(),
       intent: k.intent,

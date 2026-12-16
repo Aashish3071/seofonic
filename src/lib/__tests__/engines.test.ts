@@ -68,7 +68,8 @@ describe("Keyword Opportunity Engine", () => {
       hasExistingPage: false,
     });
     expect(missing.confidence).toBe("reduced");
-    expect(missing.score).toBeGreaterThan(0);
+    // No monthly searches: no score, rather than one built from the phrase's words.
+    expect(missing.score).toBeNull();
   });
 });
 
