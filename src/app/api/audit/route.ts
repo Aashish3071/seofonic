@@ -1,4 +1,4 @@
-import { siteHost } from "@/lib/site";
+import { onWorkspaceSite, siteHost } from "@/lib/site";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auditUrl } from "@/lib/crawler/audit";
@@ -32,11 +32,16 @@ export async function POST(request: Request) {
     } = await auditUrl(parsed.data.url);
 
     if (row) {
-      if (siteHost(fetched.finalUrl) !== row.hostname)
-        return NextResponse.json(
-          { error: "Use a page from your registered website." },
-          { status: 400 },
-        );
+      // A page from another website is checked but not saved: the workspace's
+      // check, tasks and analysis stay about the workspace's own website.
+      if (!onWorkspaceSite(row.hostname, fetched.finalUrl))
+        return NextResponse.json({
+          report,
+          extractedProfile,
+          saved: false,
+          checkedHost: siteHost(fetched.finalUrl),
+          workspaceHost: row.hostname,
+        });
       const state = row.state;
 
       state.latestAudit = report;
@@ -44,7 +49,12 @@ export async function POST(request: Request) {
 
       const conflict = await saveWorkspaceState(row);
       if (conflict) return conflict;
-      return NextResponse.json({ report, extractedProfile, tasks: state.tasks });
+      return NextResponse.json({
+        report,
+        extractedProfile,
+        tasks: state.tasks,
+        saved: true,
+      });
     }
 
     return NextResponse.json({ report, extractedProfile });

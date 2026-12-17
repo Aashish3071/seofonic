@@ -45,7 +45,11 @@ const errors: Record<string, string> = {
     "We couldn’t send a code. Check your email address and try again in a minute.",
   code: "That code is incorrect or expired. Try again or request a new one.",
   callback:
-    "That sign-in didn’t finish. Request a fresh link in this browser, or try Google again.",
+    "That sign-in didn’t finish. If you were confirming your email, it’s usually confirmed already, so sign in with your password. Otherwise request a fresh link in this browser, or try Google again.",
+  send: "We couldn’t send your confirmation email just now. Please try again later, or continue with Google.",
+  exists: "An account already uses that email address. Sign in, or reset your password.",
+  unconfirmed:
+    "Confirm your email first with the link we sent you. Can’t find it? Use “Sign in without a password” to get a new link.",
   google: "Google sign-in didn’t finish. Please try again or use email.",
   details: "Enter your website, business name, market and goal.",
   about:
@@ -172,6 +176,9 @@ export default async function AppPage({
                   <button>Open</button>
                 </form>
               ) : null}
+              {ctx.canAddSite && (
+                <Link href="/app?new=1">Add a website</Link>
+              )}
               <Link href="/app/account">Account and team</Link>
               {signOut}
             </div>
@@ -277,30 +284,21 @@ export default async function AppPage({
               </div>
             ) : ctx ? (
               <form action={onboard} className="account__form">
-                {!ctx.sites.length && profile?.company_name ? (
-                  // First website: the company name from sign-up is the
-                  // business name, so it isn't asked a second time.
-                  <p className="account__note">
-                    <input
-                      type="hidden"
-                      name="name"
-                      value={profile.company_name}
-                    />
-                    Setting up the workspace for{" "}
-                    <strong>{profile.company_name}</strong>.{" "}
-                    <Link href="/app/account">Change the company name</Link>
-                  </p>
-                ) : (
-                  <label>
-                    Business name
-                    <input
-                      name="name"
-                      placeholder="Your business name"
-                      maxLength={100}
-                      required
-                    />
-                  </label>
-                )}
+                {/* The company name from sign-up fills the first website's
+                    business name, but it stays editable: a website can be
+                    added under any name. */}
+                <label>
+                  Business name
+                  <input
+                    name="name"
+                    placeholder="Your business name"
+                    defaultValue={
+                      ctx.sites.length ? "" : (profile?.company_name ?? "")
+                    }
+                    maxLength={100}
+                    required
+                  />
+                </label>
                 <label>
                   Website
                   <input

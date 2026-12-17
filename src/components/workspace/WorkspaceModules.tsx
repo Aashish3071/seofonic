@@ -9,7 +9,7 @@ import {
   Send,
   ShieldAlert,
 } from "lucide-react";
-import type { KeywordRecord, WorkspaceState } from "@/lib/types";
+import type { AuditReport, KeywordRecord, WorkspaceState } from "@/lib/types";
 import type { SourceState } from "@/lib/engine/model";
 
 interface ModuleProps {
@@ -260,16 +260,36 @@ export function AgentModule({
   );
 }
 
-export function AuditModule({ state, busy, onRunAudit }: ModuleProps) {
+/** A page from another website that was checked but not saved. */
+export interface OtherSiteCheck {
+  report: AuditReport;
+  host: string;
+}
+
+export function AuditModule({
+  state,
+  busy,
+  onRunAudit,
+  hostname = "",
+  otherSite = null,
+  onClearOtherSite,
+}: ModuleProps & {
+  hostname?: string;
+  otherSite?: OtherSiteCheck | null;
+  onClearOtherSite?: () => void;
+}) {
   const [targetUrl, setTargetUrl] = useState(state.websiteDomain);
+  const own = hostname || state.websiteDomain.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
+  const report = otherSite?.report ?? state.latestAudit;
 
   return (
     <div className="space-y-6">
       <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
         <h2 className="text-sm font-semibold">Check a web page</h2>
         <p className="mt-1 text-xs text-[var(--ink-muted)]">
-          Check a page on your website. Each problem found becomes a task,
-          with an owner and a date to fix it by.
+          Check a page on {own || "your website"}. Each problem found becomes a
+          task, with an owner and a date to fix it by. You can check a page from
+          any other website too: it’s shown here but not saved.
         </p>
         <form
           onSubmit={(e) => {
@@ -301,17 +321,48 @@ export function AuditModule({ state, busy, onRunAudit }: ModuleProps) {
         </form>
       </div>
 
+      {otherSite && (
+        <div
+          role="status"
+          className="rounded-xl border border-[var(--line)] bg-[var(--surface-sunk)] p-5 text-xs text-[var(--ink-muted)]"
+        >
+          <h2 className="text-sm font-semibold text-[var(--ink)]">
+            This check of {otherSite.host} isn’t saved
+          </h2>
+          <p className="mt-1">
+            This workspace is for {own || "another website"}, so its fixes don’t
+            go on your Action list. To track {otherSite.host}, add it as a
+            website from{" "}
+            <a className="underline" href="/app/account">
+              Account and team
+            </a>
+            .
+          </p>
+          {onClearOtherSite && (
+            <button
+              type="button"
+              onClick={onClearOtherSite}
+              className="mt-2 cursor-pointer font-medium text-[var(--brand)] underline"
+            >
+              Show {own || "your website"}’s check again
+            </button>
+          )}
+        </div>
+      )}
+
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
           <div className="flex items-center justify-between border-b border-[var(--line)] pb-3">
-            <h3 className="text-sm font-semibold">Page checks</h3>
+            <h3 className="text-sm font-semibold">
+              Page checks{otherSite ? ` for ${otherSite.host}` : ""}
+            </h3>
             <span className="tabular-nums text-xs text-[var(--ink-muted)]">
-              Score: {state.latestAudit.healthScore}/100 (
-              {state.latestAudit.unknownChecksCount} unknown)
+              Score: {report.healthScore}/100 (
+              {report.unknownChecksCount} unknown)
             </span>
           </div>
           <div className="mt-3 divide-y divide-[var(--line)]">
-            {state.latestAudit.checks.map((chk) => (
+            {report.checks.map((chk) => (
               <div
                 key={chk.id}
                 className="flex items-start justify-between gap-3 py-2.5 text-xs"
@@ -337,16 +388,16 @@ export function AuditModule({ state, busy, onRunAudit }: ModuleProps) {
 
         <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
           <h3 className="border-b border-[var(--line)] pb-3 text-sm font-semibold">
-            Suggested fixes ({state.latestAudit.issues.length})
+            Suggested fixes ({report.issues.length})
           </h3>
-          {state.latestAudit.issues.length > 0 && (
+          {!otherSite && report.issues.length > 0 && (
             <p className="mt-3 text-xs text-[var(--ink-muted)]">
               Each fix is also in Tasks, with an owner and a date. Checking the
               page again closes the ones you’ve fixed.
             </p>
           )}
           <div className="mt-3 space-y-3">
-            {state.latestAudit.issues.map((iss) => (
+            {report.issues.map((iss) => (
               <div
                 key={iss.id}
                 className="rounded-lg border border-[var(--line)] bg-[var(--surface-sunk)] p-3.5 text-xs"
