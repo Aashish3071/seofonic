@@ -37,7 +37,7 @@ export function ManualReview({ name, host }: { name: string; host: string }) {
             setText("");
           }}
         >
-          Clear example
+          Clear
         </button>
       </div>
       <div aria-live="polite">

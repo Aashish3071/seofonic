@@ -6,6 +6,7 @@ import type { WorkspaceState } from "@/lib/types";
 import { NextResponse } from "next/server";
 import { canEdit, pickSite, type Role } from "./roles";
 import type { Profile } from "@/lib/profile";
+import { tidyState } from "./tidy";
 export { canEdit, pickSite, type Role } from "./roles";
 
 export type Row = {
@@ -69,7 +70,8 @@ export async function session(wanted?: string | null) {
   for (const r of sitesRes.data ?? []) {
     const role: Role | undefined =
       r.owner_id === user.id ? "owner" : roles.get(r.id);
-    if (role) sites.push({ ...r, role } as Row);
+    // Older websites may still hold sample data; it is cleared as they're read.
+    if (role) sites.push({ ...r, state: tidyState(r.state), role } as Row);
   }
   const remembered = (await cookies()).get(SITE_COOKIE)?.value;
   const owned = sites.filter((s) => s.role === "owner").length;

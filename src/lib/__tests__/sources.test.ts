@@ -313,7 +313,11 @@ describe("Keyword score", () => {
     const partial = computeOpportunityScore({ avgMonthlySearches: null, businessRelevance: null, intent: "commercial", organicDifficultyEstimate: null, hasExistingPage: false });
     expect(full.confidence).toBe("high");
     expect(partial.confidence).toBe("reduced");
-    // Only intent (85) and no page yet (90) are known: (0.2*85 + 0.1*90) / 0.3.
-    expect(partial.score).toBe(Math.round((0.2 * 85 + 0.1 * 90) / 0.3));
+    // Only intent and the content gap are known, both from the phrase itself: no score.
+    expect(partial.score).toBeNull();
+    // With searches but no page checked, the content gap is left out too.
+    const unchecked = computeOpportunityScore({ avgMonthlySearches: 1000, businessRelevance: null, intent: "commercial", organicDifficultyEstimate: null, hasExistingPage: null });
+    // Searches (75) and intent (85) only: (0.2*75 + 0.2*85) / 0.4.
+    expect(unchecked.score).toBe(Math.round((0.2 * 75 + 0.2 * 85) / 0.4));
   });
 });

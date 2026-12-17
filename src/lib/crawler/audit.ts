@@ -606,6 +606,9 @@ export function analyzeHtmlForAudit(params: {
   const firstH1 = $("h1").first().text().trim();
   const ogSiteName = $('meta[property="og:site_name"]').attr("content")?.trim();
 
+  // Only what the page itself says. A detail the page doesn't give stays
+  // empty and "assumed", so the workspace asks for it instead of guessing.
+  const lang = $("html").attr("lang")?.trim() ?? "";
   const extractedProfile: BusinessProfileField[] = [
     {
       key: "brand_name",
@@ -617,28 +620,28 @@ export function analyzeHtmlForAudit(params: {
     {
       key: "positioning",
       label: "Core Positioning",
-      value: firstH1 || title || "Inferred from primary landing page",
+      value: firstH1 || title || "",
       status: firstH1 || title ? "verified" : "assumed",
-      evidenceUrl: url,
+      evidenceUrl: firstH1 || title ? url : null,
     },
     {
       key: "offerings",
       label: "Primary Value Proposition",
-      value: metaDescription || "Pending manual confirmation from product pages",
+      value: metaDescription || "",
       status: metaDescription ? "verified" : "assumed",
-      evidenceUrl: url,
+      evidenceUrl: metaDescription ? url : null,
     },
     {
       key: "geography",
       label: "Target Geography & Locale",
-      value: $("html").attr("lang") || "en-US (assumed default)",
-      status: $("html").attr("lang") ? "verified" : "assumed",
-      evidenceUrl: url,
+      value: lang,
+      status: "assumed",
+      evidenceUrl: lang ? url : null,
     },
     {
       key: "conversion_goal",
       label: "Primary Conversion Goal",
-      value: "Organic demo requests / free trial signups (verify with owner)",
+      value: "",
       status: "assumed",
       evidenceUrl: null,
     },

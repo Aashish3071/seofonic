@@ -1021,10 +1021,6 @@ html:has(.desk) {
 html:has(.desk) body {
   background: light-dark(#f3f6f4, #0f1a17);
 }
-.desk .ownerTools > .previewNote {
-  color: var(--warn);
-}
-
 /* ---------- Website switcher, account link and view-only note ---------- */
 .desk .ownerTools .siteTools {
   display: flex;
