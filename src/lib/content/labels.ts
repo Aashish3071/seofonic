@@ -22,4 +22,4 @@ export const PLAN_SOURCE_LABEL: Record<PlanItem["source"]["kind"], string> = {
 
 /** Shown wherever AI writing would be, when no AI key is set. */
 export const AI_KEYS_NOTE =
-  "AI writing is off because no AI key is set. Add GEMINI_API_KEY (or OPENAI_API_KEY) in Vercel’s environment variables and redeploy.";
+  "AI writing is off because no AI key is set. Add FREEMODEL_API_KEY (or GEMINI_API_KEY or OPENAI_API_KEY) in Vercel’s environment variables and redeploy.";
