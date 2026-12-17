@@ -71,7 +71,7 @@ export async function session(wanted?: string | null) {
     const role: Role | undefined =
       r.owner_id === user.id ? "owner" : roles.get(r.id);
     // Older websites may still hold sample data; it is cleared as they're read.
-    if (role) sites.push({ ...r, state: tidyState(r.state), role } as Row);
+    if (role) sites.push({ ...r, state: tidyState(r.state, r.hostname), role } as Row);
   }
   const remembered = (await cookies()).get(SITE_COOKIE)?.value;
   const owned = sites.filter((s) => s.role === "owner").length;
@@ -116,7 +116,7 @@ export async function access(
   if (!ctx)
     return NextResponse.json({ error: "Please sign in." }, { status: 401 });
   const row = ctx.row;
-  if (!row || !activeTrial(row.trial_end))
+  if (!row || (header !== null && header !== row.id) || !activeTrial(row.trial_end))
     return NextResponse.json(
       { error: "An active workspace is required." },
       { status: 403 },

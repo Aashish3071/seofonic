@@ -1,5 +1,6 @@
 "use client";
 
+import { visibleCrawl } from "@/lib/crawler/lifecycle";
 import { AnswerReview } from "./AnswerReview";
 import { Dashboard } from "./Dashboard";
 import { ActionsModule } from "./ActionsModule";
@@ -169,16 +170,30 @@ export function WorkspaceShell({
 
   // While Seofonic's own crawler reads the site in the background, look for
   // its result every 30 seconds and show it when it's saved.
-  const crawlStatus = state.crawl?.status;
+  const crawl = state.crawl;
   useEffect(() => {
-    if (crawlStatus !== "queued" && crawlStatus !== "running") return;
+    if (crawl?.status !== "queued" && crawl?.status !== "running") return;
+    const controller = new AbortController();
+    let pending = false;
     const timer = setInterval(async () => {
+      const display = visibleCrawl(crawl);
+      if (display?.status === "failed") {
+        clearInterval(timer);
+        controller.abort();
+        setState((prev) => prev.crawl === crawl ? { ...prev, crawl: display } : prev);
+        return;
+      }
+      if (pending) return;
+      pending = true;
       try {
-        const res = await fetch("/api/workspace", { headers: { "x-workspace": workspaceId }, cache: "no-store" });
+        const res = await fetch("/api/workspace", {
+          headers: { "x-workspace": workspaceId }, cache: "no-store", signal: controller.signal,
+        });
         if (!res.ok) return;
         const fresh = (await res.json()) as WorkspaceState;
-        if (fresh.crawl?.status === crawlStatus) return;
-        setState((prev) => ({
+        if (controller.signal.aborted || (fresh.crawl?.status === crawl.status &&
+            fresh.crawl.requestedAt === crawl.requestedAt)) return;
+        setState((prev) => prev.crawl !== crawl ? prev : ({
           ...prev,
           crawl: fresh.crawl,
           siteCheck: fresh.siteCheck,
@@ -187,11 +202,16 @@ export function WorkspaceShell({
           tasks: fresh.tasks,
         }));
       } catch {
-        // Try again on the next tick.
+        // Retry transient network failures only until the deadline.
+      } finally {
+        pending = false;
       }
     }, 30_000);
-    return () => clearInterval(timer);
-  }, [crawlStatus, workspaceId]);
+    return () => {
+      controller.abort();
+      clearInterval(timer);
+    };
+  }, [crawl, workspaceId]);
 
   useEffect(() => {
     if (!canRun) return;

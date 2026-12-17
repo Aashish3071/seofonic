@@ -13,10 +13,12 @@ export const crawlSiteTask = task({
   maxDuration: 900,
   queue: { concurrencyLimit: 2 },
   retry: { maxAttempts: 2 },
-  run: async (payload: { workspaceId: string }) => {
+  run: async (payload: { workspaceId: string; requestedAt: string }) => {
+    // Old payloads have no request identity. Never attach them to a newer crawl.
+    if (!payload.requestedAt) return { status: "gone", message: "Please request a fresh crawl." };
     const db = adminClient();
     if (!db) throw new Error("SUPABASE_SECRET_KEY isn’t set in Trigger.dev, so the crawl can’t save its result.");
-    const result = await runFullCheck(db, payload.workspaceId);
+    const result = await runFullCheck(db, payload.workspaceId, { requestedAt: payload.requestedAt });
     logger.info("crawl finished", { ...result });
     return result;
   },

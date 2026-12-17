@@ -192,7 +192,7 @@ export function AnswerReview({
       ? {
           ...def,
           brand: last.brand,
-          domain: last.domain,
+          domain,
           competitors: last.competitors,
         }
       : def,
@@ -295,6 +295,7 @@ export function AnswerReview({
                   <label key={field}>
                     {label}
                     <input
+                      readOnly={field === "domain"}
                       value={site[field]}
                       onChange={(e) => {
                         setSite({ ...site, [field]: e.target.value });

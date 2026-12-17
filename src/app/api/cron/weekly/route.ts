@@ -4,6 +4,7 @@ import { publishByWebhook } from "@/lib/content/publish";
 import { markPublishFailed, WorkflowError } from "@/lib/content/workflow";
 import { pickDue, rerun } from "@/lib/engine/weekly";
 import { crawlInFlight, fullCrawlOn, startFullCrawl } from "@/lib/crawler/background";
+import { visibleCrawl } from "@/lib/crawler/lifecycle";
 import { adminClient } from "@/lib/store/admin";
 import { ownsDomain } from "@/lib/ownership";
 import type { WorkspaceState } from "@/lib/types";
@@ -36,12 +37,26 @@ export async function GET(request: Request) {
   const today = new Date().toISOString().slice(0, 10);
   const { data, error } = await db
     .from("seofonic_workspaces")
-    .select("id, hostname, challenge, ranAt:state->analysis->>ranAt")
+    .select("id, hostname, challenge, ranAt:state->analysis->>ranAt, crawl:state->crawl")
     .gt("trial_end", new Date().toISOString());
   if (error) return NextResponse.json({ error: "Workspaces couldn’t be read." }, { status: 500 });
 
   const published = await publishDue(db, today, started);
 
+  // Reconcile stale runs even if the quick analysis is too recent for a weekly check.
+  for (const site of data ?? []) {
+    if (Date.now() - started > BUDGET_MS) break;
+    const crawl = site.crawl as unknown as WorkspaceState["crawl"];
+    if (!crawl || visibleCrawl(crawl) === crawl) continue;
+    const { data: row } = await db.from("seofonic_workspaces").select("state, revision").eq("id", site.id).single();
+    if (!row) continue;
+    const state = row.state as WorkspaceState;
+    const failed = visibleCrawl(state.crawl);
+    if (failed === state.crawl) continue;
+    await db.from("seofonic_workspaces")
+      .update({ state: { ...state, crawl: failed }, revision: row.revision + 1 })
+      .eq("id", site.id).eq("revision", row.revision);
+  }
   const due = pickDue((data ?? []) as { id: string; hostname: string; challenge: string; ranAt: string | null }[], today);
   const done: string[] = [];
   // With Seofonic's own crawler switched on, each due website gets a full
@@ -94,7 +109,14 @@ async function queueFullCrawls(db: NonNullable<ReturnType<typeof adminClient>>, 
       await startFullCrawl(id, requestedAt);
       queued += 1;
     } catch {
-      // The crawl stays "queued" and counts as stale after 30 minutes, so the next run asks again.
+      state.crawl = {
+        status: "failed", requestedAt, finishedAt: new Date().toISOString(),
+        message: "The scheduled check couldn’t start. Try again from Connections.",
+      };
+      console.error("Scheduled crawl submission failed", { requestedAt });
+      await db.from("seofonic_workspaces")
+        .update({ state, revision: row.revision + 2 })
+        .eq("id", id).eq("revision", row.revision + 1);
     }
   }
   return queued;

@@ -183,3 +183,20 @@ describe("Production code holds no sample workspace", () => {
     }
   });
 });
+
+it("keeps only visibility scans belonging to the selected website", () => {
+  const scans = ["old.test", "www.plumbing.test"].map((domain) => ({ project: { domain } })) as WorkspaceState["scans"];
+  const result = tidyState(state({ websiteDomain: "https://old.test", scans }), "plumbing.test");
+  expect(result.websiteDomain).toBe("https://plumbing.test");
+  expect(result.scans?.map((s) => s.project.domain)).toEqual(["www.plumbing.test"]);
+});
+
+it("does not seed a customer brand in workspace controls or onboarding", () => {
+  const root = path.resolve(__dirname, "../..");
+  for (const name of ["components/workspace", "app/app"]) {
+    const dir = path.join(root, name);
+    for (const file of readdirSync(dir).filter((f) => f.endsWith(".tsx"))) {
+      expect(readFileSync(path.join(dir, file), "utf8"), file).not.toMatch(/stacks[ -]?gpt/i);
+    }
+  }
+});

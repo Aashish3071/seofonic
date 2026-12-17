@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { crawlInFlight, fullCrawlOn, startFullCrawl } from "@/lib/crawler/background";
 import { crawlSite } from "@/lib/crawler/site";
-import { siteHost } from "@/lib/site";
+import { siteHost, workspaceOrigin } from "@/lib/site";
 import { access, saveWorkspaceState } from "@/lib/store/workspace";
 import { syncAuditTasks } from "@/lib/tasks/fromAudit";
 
@@ -18,7 +18,7 @@ export const maxDuration = 60;
 export async function POST(request: Request) {
   const row = await access(request);
   if (row instanceof Response) return row;
-  const start = row.state.websiteDomain || "https://" + row.hostname;
+  const start = workspaceOrigin(row.hostname, row.state.websiteDomain);
   try {
     const { home, ...check } = await crawlSite(start, { budgetMs: 40_000 });
     if (siteHost(home.page.finalUrl) !== row.hostname)

@@ -26,3 +26,12 @@ export function onWorkspaceSite(workspaceHost: string, pageUrl: string) {
     return false;
   }
 }
+
+/** Keep a registered www origin, but never crawl an unrelated saved URL. */
+export function workspaceOrigin(hostname: string, saved?: string) {
+  if (saved && onWorkspaceSite(hostname, saved)) {
+    const url = new URL(saved);
+    if (/^https?:$/.test(url.protocol) && !url.username && !url.password) return url.origin;
+  }
+  return "https://" + hostname;
+}

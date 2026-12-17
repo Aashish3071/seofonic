@@ -320,7 +320,7 @@ export default async function AppPage({
                   Target market
                   <input
                     name="market"
-                    placeholder="English-speaking small businesses worldwide"
+                    placeholder="Who do you serve and where?"
                     required
                     maxLength={100}
                   />
@@ -329,7 +329,7 @@ export default async function AppPage({
                   What should visitors do?
                   <input
                     name="goal"
-                    placeholder="Create their first website"
+                    placeholder="What action should customers take?"
                     required
                     maxLength={200}
                   />
