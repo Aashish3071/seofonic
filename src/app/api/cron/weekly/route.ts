@@ -46,7 +46,7 @@ export async function GET(request: Request) {
   // Reconcile stale runs even if the quick analysis is too recent for a weekly check.
   for (const site of data ?? []) {
     if (Date.now() - started > BUDGET_MS) break;
-    const crawl = site.crawl as WorkspaceState["crawl"];
+    const crawl = site.crawl as unknown as WorkspaceState["crawl"];
     if (!crawl || visibleCrawl(crawl) === crawl) continue;
     const { data: row } = await db.from("seofonic_workspaces").select("state, revision").eq("id", site.id).single();
     if (!row) continue;
