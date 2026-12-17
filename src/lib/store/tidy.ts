@@ -13,6 +13,9 @@
  * - Keyword scores are worked out again, so a phrase without monthly searches
  *   shows no score, and the content gap comes from the pages checked.
  */
+import { visibleCrawl } from "@/lib/crawler/lifecycle";
+import { workspaceOrigin } from "@/lib/site";
+import { hostName } from "@/lib/answers";
 import type { BusinessProfileField, WorkspaceState } from "@/lib/types";
 import { pagesFor } from "@/lib/engine/collect";
 import { rescoreKeyword } from "@/lib/keywords/engine";
@@ -30,11 +33,14 @@ function tidyDetail(field: BusinessProfileField): BusinessProfileField {
   return { ...field, value: "", status: "assumed", evidenceUrl: null };
 }
 
-export function tidyState<T extends WorkspaceState>(state: T): T {
+export function tidyState<T extends WorkspaceState>(state: T, hostname = hostName(state?.websiteDomain ?? "")): T {
   if (!state || typeof state !== "object") return state;
   const pages = pagesFor(state);
   return {
     ...state,
+    websiteDomain: hostname ? workspaceOrigin(hostname, state.websiteDomain) : state.websiteDomain,
+    crawl: visibleCrawl(state.crawl),
+    scans: state.scans?.filter((scan) => hostname && hostName(scan.project.domain) === hostname),
     businessProfile: (state.businessProfile ?? []).map(tidyDetail),
     keywords: (state.keywords ?? []).map((k) => rescoreKeyword(k, pages)),
     tasks: (state.tasks ?? []).filter((t) => !!t.sourceIssueId),

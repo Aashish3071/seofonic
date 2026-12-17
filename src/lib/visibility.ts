@@ -4,12 +4,12 @@ import { hostName, reviewAnswer } from "./answers";
 export function discovery(category: string, feature: string) {
   return [
     "Which " + category + " would you recommend and why?",
-    "Which tools can " + feature + "?",
-    "Which " + category + " offer a free publishing option?",
+    "What are the best ways to " + feature + "?",
+    "Which " + category + " should I compare before deciding?",
     "What are affordable alternatives for someone who wants to " +
       feature +
       "?",
-    "Which " + category + " support online bookings and enquiries?",
+    "Which " + category + " are a good fit if I want to " + feature + "?",
   ];
 }
 export const projectSchema = z

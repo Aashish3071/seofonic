@@ -197,8 +197,8 @@ export function ConnectionsModule({
         <CrawlLine state={state} />
         {!readOnly && (
           <div className="connFoot">
-            <button className="wsBtn" disabled={!!running} onClick={onCheckSite}>
-              <RefreshCw size={14} /> Check the whole site again
+            <button className="wsBtn" disabled={!!running || state.crawl?.status === "queued" || state.crawl?.status === "running"} onClick={onCheckSite}>
+              <RefreshCw size={14} /> {state.crawl?.status === "failed" ? "Retry website check" : "Check the whole site again"}
             </button>
           </div>
         )}
@@ -300,7 +300,9 @@ export function PerformanceModule({ state, open }: { state: WorkspaceState; open
 function CrawlLine({ state }: { state: WorkspaceState }) {
   const crawl = state.crawl;
   const check = state.siteCheck;
-  if (crawl?.status === "queued" || crawl?.status === "running")
+  if (crawl?.status === "queued")
+    return <p className="wsMuted" role="status">Waiting for the background check to start. You can keep working.</p>;
+  if (crawl?.status === "running")
     return (
       <p className="wsMuted">
         Seofonic’s crawler is reading up to 100 pages in the background, with a browser for pages that need JavaScript.

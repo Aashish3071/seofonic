@@ -3,7 +3,8 @@
  * checks on actions marked done happen without anyone pressing a button.
  */
 import { crawlSite } from "@/lib/crawler/site";
-import { siteHost } from "@/lib/site";
+import { siteHost, workspaceOrigin } from "@/lib/site";
+import { tidyState } from "@/lib/store/tidy";
 import { syncAuditTasks } from "@/lib/tasks/fromAudit";
 import type { WorkspaceState } from "@/lib/types";
 import { collectDataset, gatewayWriter } from "./collect";
@@ -19,7 +20,7 @@ export async function rerun(
 ): Promise<WorkspaceState> {
   const next: WorkspaceState = { ...state };
   try {
-    const { home, ...check } = await crawlSite(state.websiteDomain || "https://" + hostname, {
+    const { home, ...check } = await crawlSite(workspaceOrigin(hostname, state.websiteDomain), {
       budgetMs: opts.crawlBudgetMs ?? 25_000,
     });
     if (siteHost(home.page.finalUrl) === hostname) {
@@ -30,7 +31,7 @@ export async function rerun(
   } catch {
     // The site didn't answer; the analysis still runs on the last check.
   }
-  const data = await collectDataset(next, { today: opts.today, ownershipVerified: opts.ownershipVerified });
+  const data = await collectDataset(tidyState(next, hostname), { today: opts.today, ownershipVerified: opts.ownershipVerified });
   next.analysis = await analyse(data, { today: opts.today, writer: gatewayWriter(), previous: state.analysis ?? null });
   return next;
 }

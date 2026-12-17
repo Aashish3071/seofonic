@@ -130,3 +130,31 @@ describe("runFullCheck", () => {
     expect(row.state.siteCheck).toBeUndefined();
   });
 });
+
+describe("Trigger delivery identity", () => {
+  it("does not pick up a newer request on behalf of an older job", async () => {
+    const row = workspace({ crawl: { status: "queued", requestedAt: new Date().toISOString() } });
+    const db = fakeDb(row);
+    const result = await runFullCheck(asDb(db), "w1", { requestedAt: "older", crawl, analyse: false });
+    expect(result.status).toBe("gone");
+    expect(db.updates).toBe(0);
+  });
+
+  it("cannot overwrite a retry that arrived while saving a result", async () => {
+    const requestedAt = new Date().toISOString();
+    const row = workspace({ crawl: { status: "queued", requestedAt } });
+    const next = new Date(Date.now() + 1000).toISOString();
+    const db = fakeDb(row, {
+      beforeUpdate() {
+        if (row.state.crawl?.status === "running") {
+          row.state.crawl = { status: "queued", requestedAt: next };
+          row.revision++;
+        }
+      },
+    });
+    await runFullCheck(asDb(db), "w1", { requestedAt, crawl, analyse: false });
+    expect(row.state.crawl).toEqual({ status: "queued", requestedAt: next });
+    expect(row.state.siteCheck).toBeUndefined();
+    expect(db.updates).toBe(1);
+  });
+});
