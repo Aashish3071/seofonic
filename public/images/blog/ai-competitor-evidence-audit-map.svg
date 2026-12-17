@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" role="img" aria-labelledby="title desc">
+  <title id="title">AI Competitor Evidence Audit Map</title>
+  <desc id="desc">Diagram showing three evidence layers behind AI recommendations—crawler access, clear on-page facts, and third-party corroboration—mapped to concrete audit actions.</desc>
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8f7f4"/>
+      <stop offset="100%" stop-color="#eef3ef"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#14532d"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="400" rx="20" fill="url(#bgGrad)" stroke="#d6d3cb" stroke-width="1.5"/>
+
+  <text x="40" y="48" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="20" font-weight="700" fill="#111110">
+    Three Evidence Layers Behind AI Recommendations
+  </text>
+  <text x="40" y="72" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" fill="#57534e">
+    Audit what retrieval systems can fetch, corroborate on your pages, and verify off-site
+  </text>
+
+  <!-- Column headers -->
+  <text x="40" y="112" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#14532d">
+    1. EVIDENCE LAYER
+  </text>
+  <text x="340" y="112" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#14532d">
+    2. COMMON GAP
+  </text>
+  <text x="640" y="112" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#14532d">
+    3. AUDIT ACTION
+  </text>
+
+  <!-- Row 1 -->
+  <rect x="40" y="128" width="240" height="70" rx="12" fill="#ffffff" stroke="#d6d3cb" stroke-width="1.2"/>
+  <text x="58" y="158" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="14" font-weight="700" fill="#111110">Crawler &amp; Render Access</text>
+  <text x="58" y="178" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" fill="#57534e">Can bots fetch &amp; read the page?</text>
+  <line x1="284" y1="163" x2="328" y2="163" stroke="#14532d" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="340" y="128" width="240" height="70" rx="12" fill="#ffffff" stroke="#d6d3cb" stroke-width="1.2"/>
+  <text x="358" y="158" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="600" fill="#1c1917">Blocked or JS-hidden copy</text>
+  <text x="358" y="178" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" fill="#57534e">noindex, WAF block, client-only JS</text>
+  <line x1="584" y1="163" x2="628" y2="163" stroke="#14532d" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="640" y="128" width="280" height="70" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.4"/>
+  <text x="658" y="158" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#064e3b">Verify Bot &amp; HTML Output</text>
+  <text x="658" y="178" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" fill="#047857">Check Googlebot, Bingbot, OAI-SearchBot</text>
+
+  <!-- Row 2 -->
+  <rect x="40" y="214" width="240" height="70" rx="12" fill="#ffffff" stroke="#d6d3cb" stroke-width="1.2"/>
+  <text x="58" y="244" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="14" font-weight="700" fill="#111110">On-Page Specificity</text>
+  <text x="58" y="264" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" fill="#57534e">Does copy answer sub-queries?</text>
+  <line x1="284" y1="249" x2="328" y2="249" stroke="#14532d" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="340" y="214" width="240" height="70" rx="12" fill="#ffffff" stroke="#d6d3cb" stroke-width="1.2"/>
+  <text x="358" y="244" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="600" fill="#1c1917">Vague marketing slogans</text>
+  <text x="358" y="264" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" fill="#57534e">Missing pricing, scope, or fit rules</text>
+  <line x1="584" y1="249" x2="628" y2="249" stroke="#14532d" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="640" y="214" width="280" height="70" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.4"/>
+  <text x="658" y="244" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#064e3b">Publish Verifiable Facts</text>
+  <text x="658" y="264" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" fill="#047857">State audience, pricing, SLAs &amp; area</text>
+
+  <!-- Row 3 -->
+  <rect x="40" y="300" width="240" height="70" rx="12" fill="#ffffff" stroke="#d6d3cb" stroke-width="1.2"/>
+  <text x="58" y="330" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="14" font-weight="700" fill="#111110">Off-Site Corroboration</text>
+  <text x="58" y="350" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" fill="#57534e">Do external sources confirm it?</text>
+  <line x1="284" y1="335" x2="328" y2="335" stroke="#14532d" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="340" y="300" width="240" height="70" rx="12" fill="#ffffff" stroke="#d6d3cb" stroke-width="1.2"/>
+  <text x="358" y="330" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="600" fill="#1c1917">Missing or stale profiles</text>
+  <text x="358" y="350" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" fill="#57534e">Competitors dominate cited lists</text>
+  <line x1="584" y1="335" x2="628" y2="335" stroke="#14532d" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="640" y="300" width="280" height="70" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.4"/>
+  <text x="658" y="330" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#064e3b">Audit Cited Source URLs</text>
+  <text x="658" y="350" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" fill="#047857">Update directories &amp; review coverage</text>
+</svg>

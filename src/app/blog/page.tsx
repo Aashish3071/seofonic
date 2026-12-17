@@ -49,6 +49,11 @@ const cards: Record<string, { name: string; summary: string }> = {
     summary:
       "Separate mentions, linked citations, recommendations, and referral visits using Search Console, Bing Webmaster Tools, GA4, and prompt audits.",
   },
+  "blog/why-ai-recommends-competitors": {
+    name: "Audit why AI recommends competitors instead of you",
+    summary:
+      "Inspect crawler access, vague on-page claims, and third-party citation gaps when competitors appear in AI answers.",
+  },
 };
 
 export default function BlogPage() {

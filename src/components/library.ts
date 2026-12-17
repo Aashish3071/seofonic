@@ -265,4 +265,33 @@ export const guides = [
       ],
     ],
   },
+  {
+    slug: "blog/why-ai-recommends-competitors",
+    description:
+      "Competitors showing up in ChatGPT, Google AI Overviews, or Copilot while you are left out? Learn how to audit crawler access, on-page evidence, and third-party citations.",
+    published: "2026-12-17",
+    updated: "2026-12-17",
+    name: "Why AI recommends competitors instead of your business",
+    summary:
+      "Audit the crawler access, on-page evidence, and third-party citation gaps behind competitor recommendations.",
+    tool: 6,
+    sections: [
+      [
+        "Check crawler access and rendering",
+        "Confirm Googlebot, Bingbot, and OAI-SearchBot can fetch and read your key service and pricing pages without noindex, nosnippet, or client-side rendering gaps.",
+      ],
+      [
+        "Audit vague copy against buyer sub-questions",
+        "Replace broad slogans with concrete scope, pricing conditions, audience fit, and verifiable facts that retrieval systems can corroborate.",
+      ],
+      [
+        "Inspect third-party citations",
+        "Log the exact URLs cited alongside competitor recommendations across 3–5 runs per prompt to spot missing directories, reviews, and comparisons.",
+      ],
+      [
+        "Prioritize fixes by business model",
+        "Focus on service-area clarity and local listings for local businesses, use-case specificity for B2B/SaaS, and repeatable audits for agencies.",
+      ],
+    ],
+  },
 ];
