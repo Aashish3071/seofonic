@@ -155,7 +155,7 @@ describe("Which sources are connected", () => {
     expect(byId.pagespeed.status).toBe("connected");
     expect(byId.search_console).toMatchObject({ status: "not_connected", envVars: ["GOOGLE_SERVICE_ACCOUNT_JSON"] });
     expect(byId.google_ads.status).toBe("not_connected");
-    expect(byId.google_ads.status === "not_connected" && byId.google_ads.envVars).toContain("GOOGLE_ADS_DEVELOPER_TOKEN");
+    expect(byId.google_ads.status === "not_connected" && byId.google_ads.envVars).not.toContain("GOOGLE_ADS_DEVELOPER_TOKEN");
   });
 
   it("needs an AI key as well as the scan token for AI sampling", () => {
@@ -200,7 +200,6 @@ describe("Collecting a workspace's data", () => {
 
   it("marks only the user's own keywords as relevant", async () => {
     const env = {
-      GOOGLE_ADS_DEVELOPER_TOKEN: "a",
       GOOGLE_ADS_CUSTOMER_ID: "b",
       GOOGLE_ADS_CLIENT_ID: "c",
       GOOGLE_ADS_CLIENT_SECRET: "d",

@@ -93,7 +93,8 @@ export function propertyFor(domain: string, explicit?: string) {
 
 /** Reads every row in the date range, 25,000 at a time. */
 export async function fetchQueryDays(params: {
-  serviceAccountJson: string;
+  serviceAccountJson?: string;
+  accessToken?: string;
   domain: string;
   property?: string;
   from: string;
@@ -102,8 +103,8 @@ export async function fetchQueryDays(params: {
   maxRows?: number;
 }): Promise<QueryDay[]> {
   const sa = readServiceAccount(params.serviceAccountJson);
-  if (!sa) throw new Error("GOOGLE_SERVICE_ACCOUNT_JSON isn’t a valid service account key.");
-  const token = await googleAccessToken(sa);
+  if (!sa && !params.accessToken) throw new Error("GOOGLE_SERVICE_ACCOUNT_JSON isn’t a valid service account key.");
+  const token = params.accessToken ?? await googleAccessToken(sa!);
   const site = encodeURIComponent(propertyFor(params.domain, params.property));
   const rows: GscRow[] = [];
   const max = params.maxRows ?? 200_000;
@@ -123,7 +124,7 @@ export async function fetchQueryDays(params: {
       signal: AbortSignal.timeout(20_000),
     });
     if (res.status === 403)
-      throw new Error("The service account isn’t a user on this Search Console property yet.");
+      throw new Error("Check the selected property, Google account permissions and Search Console API access.");
     if (!res.ok) throw new Error(`Search Console answered HTTP ${res.status}.`);
     const page = ((await res.json()) as { rows?: GscRow[] }).rows ?? [];
     rows.push(...page);
@@ -142,17 +143,18 @@ export function serviceAccountEmail(json: string | undefined): string | null {
  * service account can read it. Never lists other properties.
  */
 export async function checkPropertyAccess(params: {
-  serviceAccountJson: string;
+  serviceAccountJson?: string;
+  accessToken?: string;
   property: string;
   today: string;
   fetchFn?: typeof fetch;
 }): Promise<{ ok: boolean; message: string }> {
   const sa = readServiceAccount(params.serviceAccountJson);
-  if (!sa) return { ok: false, message: "The server’s Search Console key isn’t valid." };
+  if (!sa && !params.accessToken) return { ok: false, message: "The server’s Search Console key isn’t valid." };
   const doFetch = params.fetchFn ?? fetch;
   let token: string;
   try {
-    token = await googleAccessToken(sa);
+    token = params.accessToken ?? await googleAccessToken(sa!);
   } catch (e) {
     return { ok: false, message: (e as Error).message };
   }
@@ -169,7 +171,7 @@ export async function checkPropertyAccess(params: {
   if (res.status === 403)
     return {
       ok: false,
-      message: `Search Console says the service account isn’t a user on ${params.property} yet.`,
+      message: `Google denied access to ${params.property}. Check the property and account permissions.`,
     };
   if (res.status === 404) return { ok: false, message: `Search Console has no property called ${params.property}.` };
   if (!res.ok) return { ok: false, message: `Search Console answered HTTP ${res.status}.` };

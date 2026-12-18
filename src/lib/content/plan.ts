@@ -66,8 +66,8 @@ function fromAction(rec: Recommendation): Candidate | null {
 function keywordWhy(k: KeywordRecord): string {
   const volume =
     typeof k.avgMonthlySearches === "number" &&
-    (k.source === "google_ads_explorer" || k.source === "google_ads_keyword_planner")
-      ? ` Google Ads estimates ${k.avgMonthlySearches.toLocaleString("en")} searches a month.`
+    (k.source === "dataforseo" || k.source === "google_ads_explorer" || k.source === "google_ads_keyword_planner")
+      ? ` ${k.source === "dataforseo" ? "DataForSEO" : "Google Ads"} estimates ${k.avgMonthlySearches.toLocaleString("en")} searches a month.`
       : "";
   return `“${k.keyword}” is in your keyword list and no page on the site is about it.${volume}`;
 }

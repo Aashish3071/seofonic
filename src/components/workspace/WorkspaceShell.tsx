@@ -67,6 +67,7 @@ export function WorkspaceShell({
   view,
   readOnly = false,
   sources = [],
+  searchOAuth,
   serviceAccount = null,
   ownershipVerified = false,
   hostname = "",
@@ -77,6 +78,7 @@ export function WorkspaceShell({
   /** Source states read from the server's settings, shown until the first analysis. */
   sources?: SourceState[];
   /** The Search Console service account email users add, or null when it isn't set up. */
+  searchOAuth?: "linked" | "ready" | "error";
   serviceAccount?: string | null;
   ownershipVerified?: boolean;
   hostname?: string;
@@ -138,7 +140,7 @@ export function WorkspaceShell({
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) setToast(data.error ?? "The analysis didn’t finish. Try again from the Action list.");
-      else setState((prev) => ({ ...prev, analysis: data.analysis }));
+      else setState((prev) => ({ ...prev, analysis: data.analysis, keywords: data.keywords ?? prev.keywords }));
     } catch {
       setToast("Could not reach the workspace. Please try again.");
     } finally {
@@ -371,7 +373,7 @@ export function WorkspaceShell({
     audit:
       "Check one page now, or see the pages the latest whole-site check read. The Action list updates after each check.",
     keywords:
-      "Phrases you want to be found for. Search figures come from Google Keyword Planner; a phrase without them gets no score.",
+      "Choose your target market and find phrases your customers search for.",
     competitors: "Competitor tracking isn’t built yet.",
     content:
       "Plan articles from your own data, write and check them, approve them, and publish to any kind of site.",
@@ -516,7 +518,7 @@ export function WorkspaceShell({
                 onChange={result => setState(prev => ({ ...prev, ...result }))} />}
               <KeywordsModule
                 {...moduleProps}
-                googleAds={sources.find((s) => s.source === "google_ads")}
+                googleAds={sources.find((s) => s.source === "google_ads" || s.source === "dataforseo")}
               />
               </>
             )}
@@ -541,6 +543,8 @@ export function WorkspaceShell({
                 state={state}
                 sources={sources}
                 workspaceId={workspaceId}
+                searchOAuth={searchOAuth}
+                onAnalyse={() => void runAnalysis()}
                 serviceAccount={serviceAccount}
                 ownershipVerified={ownershipVerified}
                 hostname={hostname}

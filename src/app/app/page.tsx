@@ -30,6 +30,7 @@ import { Submit } from "./Submit";
 import { sourceStatesFromEnv } from "@/lib/engine/sources/env";
 import { aiProvider } from "@/lib/llm/gateway";
 import { publicState } from "@/lib/content/publish";
+import { consoleConfig, connection } from "@/lib/seo/console";
 import { serviceAccountEmail } from "@/lib/engine/sources/searchConsole";
 import { pagesFor } from "@/lib/engine/collect";
 import type { SourceState } from "@/lib/engine/model";
@@ -123,6 +124,9 @@ export default async function AppPage({
           : s,
       ),
     ];
+    const oauth = consoleConfig() && row.role === "owner"
+      ? await connection(row.id,"",true).then(p => p ? "linked" as const : "ready" as const).catch(() => "error" as const)
+      : undefined;
     const ownership = owned ? (
       <span>Domain verified</span>
     ) : row.role !== "owner" ? null : (
@@ -150,6 +154,7 @@ export default async function AppPage({
         workspaceId={row.id}
         readOnly={row.role === "viewer"}
         sources={sources}
+        searchOAuth={oauth}
         serviceAccount={serviceAccountEmail(process.env.GOOGLE_SERVICE_ACCOUNT_JSON)}
         ownershipVerified={owned}
         hostname={row.hostname}

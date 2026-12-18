@@ -6,16 +6,13 @@ import {
   computeOpportunityScore,
   pageCovers,
 } from "@/lib/keywords/engine";
-import { configured } from "@/lib/engine/sources/env";
-import { GEO, fetchKeywordIdeas } from "@/lib/engine/sources/googleAds";
+import { keywordProvider, research, phraseKey } from "@/lib/seo/keywords";
 import { countryOf, pagesFor } from "@/lib/engine/collect";
 import { access, saveWorkspaceState } from "@/lib/store/workspace";
 import type { KeywordRecord } from "@/lib/types";
 
 const AddKeywordSchema = z.object({
-  keyword: z.string().min(2).max(160),
-  avgMonthlySearches: z.number().int().min(0).nullable().optional(),
-  organicDifficultyEstimate: z.number().min(0).max(100).nullable().optional(),
+  keyword: z.string().trim().min(2).max(160),
   businessRelevance: z.number().min(0).max(100).nullable().optional().default(null),
   cluster: z.string().min(2).max(80).optional().default("General Discovery"),
   mappedUrl: z.string().nullable().optional().default(null),
@@ -36,38 +33,31 @@ export async function POST(request: Request) {
   const data = parsed.data;
   const intent = classifyIntent(data.keyword);
   const tailType = classifyTailType(data.keyword);
-  let avgMonthlySearches = data.avgMonthlySearches ?? null;
+  let avgMonthlySearches = null as number | null;
   let advertiserCompetition: KeywordRecord["advertiserCompetition"] = "UNKNOWN";
   let bidLow: number | null = null;
   let bidHigh: number | null = null;
   let source: KeywordRecord["source"] = "seed_analysis";
 
-  // Live volume and cost-per-click from Google Keyword Planner. A number the
-  // user typed is kept; Google fills only what was left blank, and only when
-  // Google returns this exact phrase for the workspace's own country (never a
-  // worldwide figure in its place). Any failure falls back to the manual flow.
-  const country = countryOf(row.state.marketLocale);
-  if (avgMonthlySearches === null && configured("google_ads") && GEO[country]) {
+  const country = row.state.discovery?.country || countryOf(row.state.marketLocale);
+  const provider = keywordProvider();
+  let organicDifficultyEstimate: number | null = null;
+  if (provider && country) {
     try {
-      const ideas = await fetchKeywordIdeas({
-        seeds: [data.keyword.trim()],
-        country,
-        language: "en",
-      });
-      const wanted = data.keyword.trim().toLowerCase();
-      const hit = ideas.find((i) => i.keyword.toLowerCase() === wanted);
-      if (hit && hit.avgMonthlySearches !== null) {
+      const ideas = await research(provider, { seeds: [data.keyword], country, language: "en", exact: true });
+      const hit = ideas.find(i => phraseKey(i.keyword) === phraseKey(data.keyword));
+      if (hit) {
         avgMonthlySearches = hit.avgMonthlySearches;
+        organicDifficultyEstimate = hit.organicDifficultyEstimate ?? null;
         advertiserCompetition = hit.competition === "UNSPECIFIED" ? "UNKNOWN" : hit.competition;
         bidLow = hit.bidLow;
         bidHigh = hit.bidHigh;
-        source = "google_ads_keyword_planner";
+        source = provider.id === "dataforseo" ? "dataforseo" : "google_ads_keyword_planner";
       }
     } catch {
-      // Keep the manual flow; the score then says it lacks volume.
+      // Keep the phrase even if a provider is down. Unknown values remain null.
     }
   }
-  const organicDifficultyEstimate = data.organicDifficultyEstimate ?? null;
 
   const { score, confidence } = computeOpportunityScore({
     avgMonthlySearches,
@@ -94,6 +84,7 @@ export async function POST(request: Request) {
     opportunityScore: score,
     confidence,
     source,
+    market: country || undefined,
     refreshedAt: new Date().toISOString(),
   };
 

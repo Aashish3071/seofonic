@@ -1,3 +1,5 @@
+import { refreshKeywords } from "@/lib/seo/keywords";
+import { rescoreKeyword } from "@/lib/keywords/engine";
 /**
  * One full check of a workspace's website, run by the background job:
  * Seofonic's own crawler reads up to 100 pages, the result is saved over the
@@ -129,10 +131,12 @@ export async function runFullCheck(
       const today = opts.today ?? new Date().toISOString().slice(0, 10);
       const data = await collectDataset(tidyState(fresh.state, fresh.hostname), {
         today,
+        workspaceId,
         ownershipVerified: await ownsDomain(fresh.hostname, fresh.challenge),
       });
       const analysis = await analyse(data, { today, writer: gatewayWriter(), previous: fresh.state.analysis ?? null });
       await saveChange(db, workspaceId, (state) => {
+        if (data.keywords.length) state.keywords = refreshKeywords(state.keywords, data.keywords, new Date().toISOString()).map(k => rescoreKeyword(k, data.pages));
         state.analysis = analysis;
       }, (latest) => latest.state.crawl?.startedAt === startedAt && latest.state.crawl.status === "done" && latest.state.analysis?.ranAt === fresh.state.analysis?.ranAt);
     }

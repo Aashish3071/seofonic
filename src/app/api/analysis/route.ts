@@ -1,3 +1,5 @@
+import { refreshKeywords } from "@/lib/seo/keywords";
+import { rescoreKeyword } from "@/lib/keywords/engine";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { collectDataset, gatewayWriter } from "@/lib/engine/collect";
@@ -44,8 +46,9 @@ export async function POST(req: NextRequest) {
     if (conflict) return conflict;
     return NextResponse.json({ analysis: row.state.analysis }, noStore);
   }
-  const data = await collectDataset(row.state, { today: day, ownershipVerified: await verified(row) });
+  const data = await collectDataset(row.state, { workspaceId: row.id, today: day, ownershipVerified: await verified(row) });
   if (input.data.action === "run") {
+    if (data.keywords.length) row.state.keywords = refreshKeywords(row.state.keywords, data.keywords, new Date().toISOString()).map(k => rescoreKeyword(k, data.pages));
     row.state.analysis = await analyse(data, { today: day, writer: gatewayWriter(), previous: row.state.analysis ?? null });
   } else {
     if (!row.state.analysis) return NextResponse.json({ error: "Run the analysis first." }, { status: 409 });
@@ -53,5 +56,5 @@ export async function POST(req: NextRequest) {
   }
   const conflict = await saveWorkspaceState(row);
   if (conflict) return conflict;
-  return NextResponse.json({ analysis: row.state.analysis }, noStore);
+  return NextResponse.json({ analysis: row.state.analysis, keywords: row.state.keywords }, noStore);
 }

@@ -46,7 +46,7 @@ export function KeywordDiscovery({ workspaceId, state, onChange, disabled }: {
       <p>Start with your page titles, headings and available Search Console queries. Review the suggestions before adding them.</p>
       <fieldset disabled={!!running || disabled} className="space-y-3">
         <div className="flex flex-wrap items-center gap-3">
-          <select className="rounded-lg border border-[var(--line)] p-2 text-sm" aria-label="Keyword Planner market" value={country} onChange={e => setCountry(e.target.value)}>
+          <select className="rounded-lg border border-[var(--line)] p-2 text-sm" aria-label="Target market" value={country} onChange={e => setCountry(e.target.value)}>
             <option value="">Use my website data only</option>
             <option value="IN">India · English</option>
             <option value="US">United States · English</option>
@@ -67,7 +67,8 @@ export function KeywordDiscovery({ workspaceId, state, onChange, disabled }: {
                 <strong>{k.keyword}</strong>
                 <span className="block text-xs">{k.cluster} · {k.tailType} · {k.intent}</span>
                 <span className="block text-xs">{k.mappedUrl ?? "No matching page in the current check"}</span>
-                <span className="block text-xs">{k.avgMonthlySearches == null ? "Search volume unknown" :
+                {k.organicDifficultyEstimate != null && <span className="block text-xs">SEO difficulty {k.organicDifficultyEstimate}/100</span>}
+                <span className="block text-xs">{k.avgMonthlySearches == null ? "Monthly estimate unavailable" :
                   k.avgMonthlySearches.toLocaleString() + " estimated monthly searches · Opportunity " + k.opportunityScore + "/100"}</span>
               </span>
             </label>)}

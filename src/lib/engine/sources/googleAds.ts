@@ -1,7 +1,6 @@
 /**
  * Google Ads Keyword Planner (generateKeywordIdeas). Volumes are Google's
- * approximate figures, so every one is labelled Estimated. Needs a developer
- * token with Basic access: Explorer access can't call Keyword Planner.
+ * approximate figures, so every one is labelled Estimated. Needs project access: Explorer access can't call Keyword Planner.
  */
 import type { KeywordIdea } from "../model";
 
@@ -17,7 +16,7 @@ interface IdeaResult {
   };
 }
 
-const num = (v: string | number | undefined) => (v === undefined || v === "" ? null : Number(v));
+const num = (v: string | number | undefined) => (v == null || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
 const micros = (v: string | number | undefined) => {
   const n = num(v);
   return n === null ? null : Math.round(n / 10_000) / 100;
@@ -79,14 +78,15 @@ export async function fetchKeywordIdeas(params: {
   language: string;
   env?: Env;
   today?: string;
+  exact?: boolean;
 }): Promise<KeywordIdea[]> {
   const env = params.env ?? process.env;
   const version = env.GOOGLE_ADS_API_VERSION?.trim() || DEFAULT_ADS_API_VERSION;
-  const customer = env.GOOGLE_ADS_CUSTOMER_ID!.replace(/-/g, "");
+  const customer = env.GOOGLE_ADS_CUSTOMER_ID!.replace(/[-\s]/g, "");
+  if (!/^v\d+$/.test(version) || !/^\d{10}$/.test(customer)) throw Error("Check the Google Ads customer ID and version.");
   const token = await adsAccessToken(env);
   const headers: Record<string, string> = {
     Authorization: `Bearer ${token}`,
-    "developer-token": env.GOOGLE_ADS_DEVELOPER_TOKEN!,
     "Content-Type": "application/json",
   };
   if (env.GOOGLE_ADS_LOGIN_CUSTOMER_ID?.trim())
@@ -97,8 +97,9 @@ export async function fetchKeywordIdeas(params: {
       : params.url
         ? { urlSeed: { url: params.url } }
         : { keywordSeed: { keywords: params.seeds.slice(0, 20) } };
+  const method = params.exact ? "generateKeywordHistoricalMetrics" : "generateKeywordIdeas";
   const res = await fetch(
-    `https://googleads.googleapis.com/${version}/customers/${customer}:generateKeywordIdeas`,
+    `https://googleads.googleapis.com/${version}/customers/${customer}:${method}`,
     {
       method: "POST",
       headers,
@@ -106,18 +107,16 @@ export async function fetchKeywordIdeas(params: {
         language: `languageConstants/${LANGUAGE[params.language] ?? LANGUAGE.en}`,
         geoTargetConstants: GEO[params.country] ? [`geoTargetConstants/${GEO[params.country]}`] : [],
         keywordPlanNetwork: "GOOGLE_SEARCH",
-        includeAdultKeywords: false,
-        pageSize: 500,
-        ...seed,
+        ...(params.exact ? { keywords: params.seeds.slice(0, 100) } : { includeAdultKeywords: false, pageSize: 500, ...seed }),
       }),
       signal: AbortSignal.timeout(20_000),
     },
   );
   if (res.status === 403)
-    throw new Error("Google Ads refused the call. Keyword Planner needs Basic access for the developer token.");
+    throw new Error("Google Ads refused the call. Keyword Planner needs Basic access for the Google Cloud project.");
   if (!res.ok) throw new Error(`Google Ads answered HTTP ${res.status}.`);
-  const data = (await res.json()) as { results?: IdeaResult[] };
-  return toKeywordIdeas(data.results ?? [], {
+  const data = (await res.json()) as { results?: (IdeaResult & { keywordMetrics?: IdeaResult["keywordIdeaMetrics"] })[] };
+  return toKeywordIdeas((data.results ?? []).map(r => params.exact ? {text: r.text, keywordIdeaMetrics: r.keywordMetrics} : r), {
     country: params.country,
     language: params.language,
     fetchedMonth: (params.today ?? new Date().toISOString()).slice(0, 7),

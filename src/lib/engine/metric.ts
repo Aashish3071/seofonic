@@ -9,6 +9,7 @@ export type Label = "measured" | "estimated" | "sampled" | "not_available";
 export type SourceId =
   | "search_console"
   | "search_console_ai"
+  | "dataforseo"
   | "google_ads"
   | "crux"
   | "pagespeed"
@@ -19,6 +20,7 @@ export type SourceId =
 export const SOURCE_NAMES: Record<SourceId, string> = {
   search_console: "Google Search Console",
   search_console_ai: "Search Console AI report",
+  dataforseo: "DataForSEO",
   google_ads: "Google Ads keyword ideas",
   crux: "Chrome UX Report (real visitors)",
   pagespeed: "PageSpeed Insights (lab test)",
