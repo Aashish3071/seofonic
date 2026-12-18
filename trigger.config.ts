@@ -1,3 +1,4 @@
+import { aptGet } from "@trigger.dev/build/extensions/core";
 import { playwright } from "@trigger.dev/build/extensions/playwright";
 import { defineConfig } from "@trigger.dev/sdk";
 
@@ -7,7 +8,11 @@ export default defineConfig({
   dirs: ["./src/trigger"],
   maxDuration: 900,
   build: {
-    extensions: [playwright({ browsers: ["chromium"] })],
+    extensions: [
+      // Crawlee runs ps to sample process memory in the Linux worker.
+      aptGet({ packages: ["procps"] }),
+      playwright({ browsers: ["chromium"] }),
+    ],
     external: ["playwright", "playwright-core", "crawlee", "@crawlee/*"],
   },
 });
