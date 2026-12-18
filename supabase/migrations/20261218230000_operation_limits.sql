@@ -7,6 +7,8 @@ create table public.seofonic_operation_usage (
   primary key (scope, operation, day)
 );
 alter table public.seofonic_operation_usage enable row level security;
+create policy server_usage on public.seofonic_operation_usage
+  for all to service_role using (true) with check (true);
 revoke all on public.seofonic_operation_usage from public, anon, authenticated;
 grant select, insert, update, delete on public.seofonic_operation_usage to service_role;
 

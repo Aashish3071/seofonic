@@ -31,7 +31,12 @@ async function checkSearch(today: string) {
     .select("id,hostname,challenge,search:state->searchConsole").eq("hostname", "stacksgpt.com").single();
   if (error || !data) return { status: "workspace_unavailable" };
   if (!(await ownsDomain(data.hostname, data.challenge))) return { status: "dns_unverified" };
-  const property = propertyFor(data.hostname, { searchConsole: data.search }, process.env);
+  const settings = data.search;
+  if (settings != null && (typeof settings !== "object" || Array.isArray(settings) ||
+    typeof settings.property !== "string")) return { status: "invalid_property" };
+  const searchConsole = settings && typeof settings === "object" && !Array.isArray(settings) &&
+    typeof settings.property === "string" ? { property: settings.property } : undefined;
+  const property = propertyFor(data.hostname, { searchConsole }, process.env);
   if (!property) return { status: "invalid_property" };
   const token = await connection(data.id, property);
   if (!token && !configured("search_console")) return { status: "authorization_required" };
