@@ -162,6 +162,26 @@ describe("one list for the whole site", () => {
     expect(again.actions.find((a) => a.id === id)?.owner).toBe("Priya");
   });
 
+  it("retains deeper StacksGPT searches outside the top 50 without guessing missing positions", () => {
+    const data = bakery();
+    const page = "https://www.stacksgpt.com/blog";
+    const row = { query: "small business website", date: "2026-12-10", page,
+      impressions: 10, position: 30, clicks: 1, provisional: false, branded: false };
+    data.queryDays = [
+      ...Array.from({ length: 51 }, (_, i) => ({ ...row, query: String(i), impressions: 100, position: 10 })),
+      row,
+      { ...row, query: "unseen", impressions: 0, clicks: 0 },
+      { ...row, query: "website builder", position: 45 },
+      { ...row, query: "website builder", date: "2026-12-11", position: 25, impressions: 20 },
+      { ...row, query: "unfinished", position: 80, provisional: true },
+    ];
+    const result = topSearch(data, { from: "2026-12-01", to: "2026-12-15" })!;
+    expect(result.queries).toHaveLength(50);
+    expect(result.depth?.map(b => b.count)).toEqual([51, 1, 1]);
+    expect(result.depth?.[2]).toMatchObject({ clicks: 2, impressions: 30,
+      rows: [{ query: "website builder", page, position: 950 / 30 }] });
+  });
+
   it("keeps the measured searches and pages for the Performance page", () => {
     const data = bakery();
     const search = topSearch(data, contextFor(data).window)!;
