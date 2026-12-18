@@ -1,3 +1,4 @@
+import { HTML_LIMIT, readLimited } from "./resources";
 import * as cheerio from "cheerio";
 import type { AuditCheckResult, AuditReport, BusinessProfileField, SeoIssue } from "@/lib/types";
 import { validatePublicCrawlUrl } from "./ssrf";
@@ -94,6 +95,7 @@ export async function safeFetchHtml(targetUrl: string): Promise<{
       });
 
       if (response.status >= 300 && response.status < 400) {
+        await response.body?.cancel();
         const location = response.headers.get("location");
         if (!location) {
           throw new Error(`Redirect (${response.status}) missing Location header.`);
@@ -105,10 +107,11 @@ export async function safeFetchHtml(targetUrl: string): Promise<{
 
       const contentType = response.headers.get("content-type") ?? "";
       if (!contentType.includes("text/html") && !contentType.includes("application/xhtml+xml")) {
+        await response.body?.cancel();
         throw new Error(`Expected HTML document, received ${contentType || "unknown content-type"}.`);
       }
 
-      const html = await response.text();
+      const html = await readLimited(response, HTML_LIMIT);
       return {
         finalUrl: currentUrl,
         html,
@@ -147,6 +150,7 @@ export async function safeFetchText(targetUrl: string): Promise<FetchedTextFile>
           },
         });
         if (response.status >= 300 && response.status < 400) {
+          await response.body?.cancel();
           const location = response.headers.get("location");
           if (!location) return null;
           currentUrl = (
@@ -154,11 +158,10 @@ export async function safeFetchText(targetUrl: string): Promise<FetchedTextFile>
           ).toString();
           continue;
         }
-        const buffer = await response.arrayBuffer();
         return {
           statusCode: response.status,
           contentType: response.headers.get("content-type") ?? "",
-          text: new TextDecoder().decode(buffer.slice(0, MAX_TEXT_BYTES)),
+          text: await readLimited(response, MAX_TEXT_BYTES, true),
         };
       } finally {
         clearTimeout(timer);
@@ -210,6 +213,7 @@ export function analyzeHtmlForAudit(params: {
    * check reads the rendered page, as Google does.
    */
   rawHtml?: string;
+  rawAssessment?: ReturnType<typeof assessNoJsRendering>;
 }): { report: AuditReport; extractedProfile: BusinessProfileField[] } {
   const { url, html, statusCode, loadTimeMs } = params;
   const field: FieldDataResult = params.fieldData ?? { status: "not_configured" };
@@ -226,8 +230,8 @@ export function analyzeHtmlForAudit(params: {
   const h2Count = $("h2").length;
 
   // Count only text a reader sees: script and style contents are excluded.
-  const rendered = params.rawHtml !== undefined;
-  const raw = assessNoJsRendering(rendered ? cheerio.load(params.rawHtml!) : $);
+  const rendered = params.rawAssessment !== undefined || params.rawHtml !== undefined;
+  const raw = params.rawAssessment ?? assessNoJsRendering(params.rawHtml !== undefined ? cheerio.load(params.rawHtml) : $);
   const noJs = rendered
     ? { ...raw, evidence: raw.evidence + " Seofonic read the rest of this page with a browser that runs JavaScript." }
     : raw;

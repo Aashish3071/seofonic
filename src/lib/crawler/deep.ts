@@ -16,9 +16,9 @@
  * Next.js, so the same code runs in the job, in tests and from a script.
  */
 import { randomUUID } from "node:crypto";
+import { HTML_LIMIT, MemoryPressure, slots } from "./resources";
 import net from "node:net";
 import {
-  BasicCrawler,
   Configuration,
   LogLevel,
   MemoryStorageBackend,
@@ -37,8 +37,8 @@ import { isPrivateOrReservedIp, validatePublicCrawlUrl } from "./ssrf";
 
 /** The most pages one full crawl reads, home page included (PRD FR-003). */
 export const FULL_CRAWL_PAGE_LIMIT = 100;
-const HTTP_CONCURRENCY = 4;
-const BROWSER_CONCURRENCY = 2;
+const BATCH = 25;
+const BROWSER_CONCURRENCY = 1;
 const SPEED_ON_HOME =
   "Not checked on this page: Google’s real-visitor speed is read once for the whole site, on the home page.";
 const NOT_REACHED = "Not reached in the time one crawl allows. It is next in line for the following crawl.";
@@ -62,7 +62,27 @@ export interface BrowserGuard {
   resource: (url: string) => boolean;
 }
 
+interface ReadPage {
+  url: string;
+  order: number;
+  meta: Omit<RawPage, "html">;
+  report: AuditReport;
+  needsJs: boolean;
+}
+
+export interface Checkpoint {
+  origin: string;
+  read: ReadPage[];
+  pending: string[];
+  seen: string[];
+  skipped: SiteCheck["skipped"];
+  accepted: number;
+}
+
 export interface DeepCrawlOptions {
+  sample?: () => number;
+  resume?: Checkpoint;
+  checkpoint?: (data: Checkpoint) => Promise<void>;
   limit?: number;
   /** Stop starting new pages after this many milliseconds. */
   budgetMs?: number;
@@ -99,7 +119,7 @@ const pathKey = (url: string) => new URL(url).pathname;
 const depthOf = (url: string) => new URL(url).pathname.split("/").filter(Boolean).length;
 
 // Everything stays in memory: a crawl writes nothing to disk.
-const CONFIG = new Configuration({ persistStorage: false, purgeOnStart: false });
+const CONFIG = new Configuration({ persistStorage: false, purgeOnStart: false, availableMemoryRatio: 0.75 });
 
 function setUp() {
   // Crawlee logs every request; the job's own log is enough.
@@ -116,8 +136,9 @@ export async function deepCrawl(homeUrl: string, opts: DeepCrawlOptions = {}): P
   setUp();
   const f: DeepFetchers = { fetchHtml: safeFetchHtml, fetchText: safeFetchText, fieldData: fetchFieldData, ...opts.fetchers };
   const guard = opts.guard ?? PUBLIC_ONLY;
-  const limit = Math.max(1, opts.limit ?? FULL_CRAWL_PAGE_LIMIT);
+  const limit = Math.min(FULL_CRAWL_PAGE_LIMIT, Math.max(1, opts.limit ?? FULL_CRAWL_PAGE_LIMIT));
   const deadline = Date.now() + (opts.budgetMs ?? 12 * 60_000);
+  const sample = opts.sample ?? (() => 0);
   const render = opts.render ?? true;
 
   // 1. Home page and site files.
@@ -148,15 +169,14 @@ export async function deepCrawl(homeUrl: string, opts: DeepCrawlOptions = {}): P
   // Every page Seofonic knows of, by path (www and bare domain are one site).
   const seen = new Set<string>([pathKey(normalise(finalHome) ?? finalHome)]);
   const skipped: SiteCheck["skipped"] = [];
-  type Read = { url: string; order: number; raw: RawPage; report: AuditReport; needsJs: boolean };
-  const read = new Map<string, Read>(); // by path
+  const read = new Map<string, ReadPage>(); // by path
   let order = 0;
   let accepted = 0; // pages handed to a crawler, home page excluded
 
   /** A new page worth reading: same site, a real page, not seen, allowed by robots.txt. */
   function accept(raw: string): string | null {
     const url = normalise(raw);
-    if (!url) return null;
+    if (!url || url.length > 4096 || seen.size >= 5000) return null;
     const u = new URL(url);
     if (siteHost(url) !== host || u.search || SKIP_EXTENSIONS.test(u.pathname) || seen.has(pathKey(url))) return null;
     seen.add(pathKey(url));
@@ -179,37 +199,76 @@ export async function deepCrawl(homeUrl: string, opts: DeepCrawlOptions = {}): P
   const storageBackend = new MemoryStorageBackend();
   const openQueue = () => RequestQueue.open("crawl-" + randomUUID(), { configuration: config, storageBackend });
 
-  const httpQueue = await openQueue();
-  if (seeds.length) await httpQueue.addRequests(seeds.map((url) => ({ url, userData: { depth: depthOf(url) } })));
-  const http = new BasicCrawler({
-    configuration: config,
-    storageBackend,
-    requestManager: httpQueue,
-    maxConcurrency: HTTP_CONCURRENCY,
-    maxRequestRetries: 1,
-    requestHandlerTimeoutSecs: 30,
-    async requestHandler({ request }) {
-      if (Date.now() > deadline) {
-        skipped.push({ url: request.url, reason: NOT_REACHED });
-        return;
-      }
-      const page = await f.fetchHtml(request.url);
-      if (siteHost(page.finalUrl) !== host) {
-        skipped.push({ url: request.url, reason: "It redirects to another website." });
-        return;
-      }
-      const key = pathKey(normalise(page.finalUrl) ?? page.finalUrl);
-      if (read.has(key) || key === pathKey(normalise(finalHome) ?? finalHome)) return; // a redirect to a page already read
-      const { report } = audit(page.finalUrl, page);
-      read.set(key, { url: page.finalUrl, order: order++, raw: page, report, needsJs: report.signals?.readableWithoutJs === false });
-      const next = internalLinks(page.html, page.finalUrl).map(accept).filter((u): u is string => !!u);
-      if (next.length) await httpQueue.addRequests(next.map((url) => ({ url })));
-    },
-    async failedRequestHandler({ request }, error) {
-      skipped.push({ url: request.url, reason: readable(error) });
-    },
+  // Only compact audit records survive a wave. Recheck the home page and
+  // robots on every attempt, even when resuming the same Trigger run.
+  const resume = opts.resume;
+  const pending = [...seeds];
+  if (resume && resume.origin === finalHome) {
+    skipped.push(...resume.skipped);
+    seen.clear();
+    for (const key of resume.seen) seen.add(key);
+    accepted = resume.accepted;
+    for (const item of resume.read) {
+      if (siteHost(item.url) === host && robotsAllows(groups, "seofonicbot", new URL(item.url).pathname)) {
+        read.set(pathKey(normalise(item.url) ?? item.url), item);
+        order = Math.max(order, item.order + 1);
+      } else skipped.push({ url: item.url, reason: "Blocked by robots.txt." });
+    }
+    pending.length = 0;
+    for (const url of resume.pending) {
+      if (siteHost(url) === host && robotsAllows(groups, "seofonicbot", new URL(url).pathname)) pending.push(url);
+      else skipped.push({ url, reason: "Blocked by current site rules." });
+    }
+  }
+
+  const save = async () => opts.checkpoint?.({
+    origin: finalHome, read: Array.from(read.values()), pending: [...pending],
+    seen: [...seen], skipped: [...skipped], accepted,
   });
-  await http.run();
+  const visit = async (url: string, index: number) => {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const page = await f.fetchHtml(url);
+        if (siteHost(page.finalUrl) !== host) {
+          skipped.push({ url, reason: "It redirects to another website." });
+          return;
+        }
+        const key = pathKey(normalise(page.finalUrl) ?? page.finalUrl);
+        if (read.has(key) || key === pathKey(normalise(finalHome) ?? finalHome)) return;
+        const { report } = audit(page.finalUrl, page);
+        const { html, ...meta } = page;
+        read.set(key, { url: page.finalUrl, order: index, meta, report, needsJs: report.signals?.readableWithoutJs === false });
+        for (const link of internalLinks(html, page.finalUrl)) {
+          const next = accept(link);
+          if (next) pending.push(next);
+        }
+        return;
+      } catch (error) {
+        if (attempt || readable(error).includes("download limit")) {
+          skipped.push({ url, reason: readable(error) });
+          return;
+        }
+      }
+    }
+  };
+  while (pending.length && Date.now() < deadline) {
+    let remaining = BATCH;
+    while (remaining && pending.length && Date.now() < deadline) {
+      let width: number;
+      try {
+        width = await slots(sample);
+      } catch (error) {
+        if (sample() < 0.90) await save();
+        throw error;
+      }
+      const wave = pending.splice(0, Math.min(remaining, width));
+      await Promise.all(wave.map((url) => visit(url, order++)));
+      remaining -= wave.length;
+    }
+    if (pending.length || [...read.values()].some((item) => item.needsJs) || home.report.signals?.readableWithoutJs === false)
+      await save();
+  }
+  for (const url of pending) skipped.push({ url, reason: NOT_REACHED });
 
   // 3. Pages that need JavaScript, read again in a browser.
   let rendered = 0;
@@ -223,6 +282,8 @@ export async function deepCrawl(homeUrl: string, opts: DeepCrawlOptions = {}): P
   } else if (toRender.length && Date.now() > deadline) {
     renderNote = "The crawl ran out of time before it could open pages that need JavaScript in a browser.";
   } else if (toRender.length) {
+    await slots(sample, true);
+    let pressure = false;
     const browserQueue = await openQueue();
     await browserQueue.addRequests(toRender.map((url) => ({ url, userData: { known: true } })));
     const browser = new PlaywrightCrawler({
@@ -245,6 +306,13 @@ export async function deepCrawl(homeUrl: string, opts: DeepCrawlOptions = {}): P
       },
       preNavigationHooks: [
         async ({ page, request }) => {
+          try {
+            await slots(sample, true);
+          } catch (error) {
+            pressure = true;
+            browser.stop();
+            throw error;
+          }
           await guard.navigation(request.url);
           await page.route("**/*", async (route) => {
             const req = route.request();
@@ -272,17 +340,34 @@ export async function deepCrawl(homeUrl: string, opts: DeepCrawlOptions = {}): P
           if (!request.userData.known) skipped.push({ url: request.url, reason: "It redirects to another website." });
           return;
         }
+        if (await page.evaluate(() => document.documentElement.outerHTML.length) > HTML_LIMIT)
+          throw new Error("Rendered page exceeds the HTML limit.");
         const html = await page.content();
+        if (Buffer.byteLength(html) > HTML_LIMIT) throw new Error("Rendered page exceeds the HTML limit.");
         const isHome = pathKey(normalise(finalUrl) ?? finalUrl) === pathKey(normalise(finalHome) ?? finalHome);
         if (isHome) {
           home = { page: homePage, ...audit(finalHome, homePage, html, fieldData) };
         } else {
           const key = pathKey(normalise(finalUrl) ?? finalUrl);
           const known = read.get(key);
-          // A page only links found after JavaScript ran lead to: read its raw HTML too.
-          const raw = known?.raw ?? (await f.fetchHtml(request.url));
-          const { report } = audit(finalUrl, raw, html);
-          read.set(key, { url: finalUrl, order: known?.order ?? order++, raw, report, needsJs: true });
+          // Reuse the original no-JS assessment without retaining raw HTML.
+          const rawCheck = known?.report.checks.find((c) => c.id === "chk-ai-nojs");
+          const original = known && rawCheck ? undefined : await f.fetchHtml(request.url);
+          const meta = known?.meta ?? {
+            finalUrl: original!.finalUrl, loadTimeMs: original!.loadTimeMs,
+            robotsHeader: original!.robotsHeader, statusCode: original!.statusCode,
+          };
+          const { report } = known && rawCheck
+            ? analyzeHtmlForAudit({
+                ...known.meta, url: finalUrl, html, robotsTxt: robots, llmsTxt: llms,
+                rawAssessment: {
+                  words: known.report.pageSummary.wordCount,
+                  status: known.report.signals?.readableWithoutJs ? "pass" : "fail",
+                  evidence: rawCheck.evidence,
+                },
+              })
+            : audit(finalUrl, original!, html);
+          read.set(key, { url: finalUrl, order: known?.order ?? order++, meta, report, needsJs: true });
         }
         rendered += 1;
         const next = internalLinks(html, finalUrl).map(accept).filter((u): u is string => !!u);
@@ -298,7 +383,10 @@ export async function deepCrawl(homeUrl: string, opts: DeepCrawlOptions = {}): P
     } catch (e) {
       renderNote = `The browser couldn’t start (${readable(e)}), so pages that need JavaScript were read without it.`;
     }
-    if (!renderNote && rendered < toRender.length && Date.now() > deadline)
+    if (pressure) throw new MemoryPressure("Not enough memory for browser rendering.");
+    if (!renderNote && rendered < toRender.length)
+      renderNote = "Some pages could only be checked using their original HTML.";
+    if (rendered < toRender.length && Date.now() > deadline)
       renderNote = "The crawl ran out of time before every page that needs JavaScript was opened in a browser.";
   }
 
