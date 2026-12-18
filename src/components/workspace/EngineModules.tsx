@@ -41,6 +41,8 @@ function SearchConsoleCard({
   state,
   source,
   workspaceId,
+  searchOAuth,
+  onAnalyse,
   serviceAccount,
   ownershipVerified,
   hostname,
@@ -50,6 +52,8 @@ function SearchConsoleCard({
   state: WorkspaceState;
   source: SourceState | undefined;
   workspaceId: string;
+  searchOAuth?: "linked" | "ready" | "error";
+  onAnalyse: () => void;
   serviceAccount: string | null;
   ownershipVerified: boolean;
   hostname: string;
@@ -57,6 +61,9 @@ function SearchConsoleCard({
   readOnly: boolean;
 }) {
   const settings = state.searchConsole;
+  const linked = searchOAuth === "linked";
+  const available = !!serviceAccount || linked || searchOAuth === "ready";
+  const outcome = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("gsc");
   const [property, setProperty] = useState(settings?.property ?? `sc-domain:${hostname}`);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -72,6 +79,8 @@ function SearchConsoleCard({
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw Error(data.error ?? "That didn’t work. Try again.");
+      if (data.url) return window.location.assign(data.url);
+      if (data.reload) return window.location.assign("/app?view=integrations");
       onSaved(data.searchConsole);
       setProperty(data.searchConsole.property);
     } catch (e) {
@@ -82,14 +91,18 @@ function SearchConsoleCard({
   }
 
   return (
-    <article className="connCard" data-status={serviceAccount ? (source?.status ?? "not_connected") : "not_connected"}>
+    <article className="connCard" data-status={available ? (source?.status ?? "not_connected") : "not_connected"}>
       <header>
         <h3>{SOURCE_NAMES.search_console}</h3>
-        <span className="connStatus">{serviceAccount && source ? STATUS_WORD[source.status] : "Off"}</span>
+        <span className="connStatus">{linked ? "Linked" : source?.status === "connected" && state.analysis ? "On" : "Off"}</span>
       </header>
       <p>{WHAT_IT_DOES.search_console}</p>
-      {!serviceAccount ? (
-        <p className="wsMuted">Search Console isn’t switched on for Seofonic yet, so there is nothing to set up here.</p>
+      {searchOAuth === "error" && <p role="alert">Connection storage is unavailable. Please try again later.</p>}
+      {outcome && outcome !== "connected" && <p role="alert">{outcome === "property" ?
+        "Google could not read that property. Check the address and your permissions, then reconnect." :
+        "Google connection did not finish. Verify your domain and try again."}</p>}
+      {!available ? (
+        <p className="wsMuted">Google access is unavailable. Your workspace owner can check the connection settings.</p>
       ) : (
         <ol className="connSteps">
           <li data-done={ownershipVerified || undefined}>
@@ -97,10 +110,10 @@ function SearchConsoleCard({
               ? `You’ve verified that you own ${hostname}.`
               : `Verify that you own ${hostname} with the DNS record at the top of this page. Seofonic reads Search Console only for verified websites.`}
           </li>
-          <li>
+          {serviceAccount && !linked && <li>
             In Search Console, open Settings, then Users and permissions, and add <code>{serviceAccount}</code> as a user.
             Restricted access is enough.
-          </li>
+          </li>}
           <li>
             <form
               className="connForm"
@@ -128,7 +141,13 @@ function SearchConsoleCard({
           </li>
         </ol>
       )}
-      {serviceAccount && (
+      {(linked || searchOAuth === "ready") && <div className="connFoot">
+        <button className="wsBtn" disabled={busy || readOnly || !ownershipVerified || property !== (settings?.property ?? "sc-domain:" + hostname)}
+          onClick={() => post({action:"connect"})}>{linked ? "Reconnect Google" : "Connect Google Search Console"}</button>
+        {linked && <button className="wsBtn" disabled={busy || readOnly} onClick={() => post({action:"disconnect"})}>Disconnect</button>}
+        <p className="wsMuted">Read-only access for this website. Search reports are visible to your workspace team.</p>
+      </div>}
+      {(serviceAccount || linked) && (
         <div className="connFoot">
           <button
             className="wsBtn wsBtn--primary"
@@ -137,6 +156,7 @@ function SearchConsoleCard({
           >
             {busy ? <Loader2 size={14} className="animate-spin" /> : null} Check access
           </button>
+          <button className="wsBtn" disabled={busy || readOnly || !ownershipVerified} onClick={onAnalyse}>Refresh search data</button>
           {settings?.checkedAt && (
             <span className={settings.ok ? "connOk" : "connBad"}>
               {settings.message} ({formatDate(settings.checkedAt.slice(0, 10))})
@@ -154,6 +174,8 @@ export function ConnectionsModule({
   state,
   sources,
   workspaceId,
+  searchOAuth,
+  onAnalyse,
   serviceAccount,
   ownershipVerified,
   hostname,
@@ -166,6 +188,8 @@ export function ConnectionsModule({
   /** Source states from the server, used until the first analysis. */
   sources: SourceState[];
   workspaceId: string;
+  searchOAuth?: "linked" | "ready" | "error";
+  onAnalyse: () => void;
   serviceAccount: string | null;
   ownershipVerified: boolean;
   hostname: string;
@@ -176,7 +200,13 @@ export function ConnectionsModule({
 }) {
   const list = state.analysis?.sources ?? sources;
   const byId = new Map(list.map((s) => [s.source, s]));
-  const others = list.filter((s) => s.source !== "search_console" && s.source !== "crawl");
+  const others = list.filter(s => !["search_console","crawl","google_ads","dataforseo"].includes(s.source));
+  const current = sources.find(s => s.source === "google_ads" || s.source === "dataforseo");
+  if (current) {
+    const last = byId.get(current.source);
+    others.push(current.status !== "connected" ? current : last && last.status !== "not_connected" ? last :
+      {source:current.source, status:"not_enough_data", reason:"Ready to test. Choose a market in Keywords and find suggestions."});
+  }
   const crawl = byId.get("crawl");
   const check = state.siteCheck;
   return (
@@ -207,6 +237,8 @@ export function ConnectionsModule({
         state={state}
         source={byId.get("search_console")}
         workspaceId={workspaceId}
+        searchOAuth={searchOAuth}
+        onAnalyse={onAnalyse}
         serviceAccount={serviceAccount}
         ownershipVerified={ownershipVerified}
         hostname={hostname}
@@ -225,8 +257,7 @@ export function ConnectionsModule({
         </article>
       ))}
       <p className="wsMuted connNote">
-        Keys for Google’s services are set once for all of Seofonic, by its owner. When a source is off, the checks that
-        need it say so in the Action list instead of guessing.
+        Connect Search Console separately for each website. Other research sources are managed by Seofonic.
       </p>
     </div>
   );

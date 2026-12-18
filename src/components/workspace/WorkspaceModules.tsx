@@ -437,6 +437,7 @@ function volumeSource(k: KeywordRecord) {
         ? ` · top-of-page bid ${k.bidLow.toFixed(2)}–${k.bidHigh.toFixed(2)} (Google Ads account currency)`
         : ""
     }`;
+  if (k.source === "dataforseo") return "DataForSEO · " + k.market;
   if (k.source === "gsc") return "Google Search Console";
   return "You entered it";
 }
@@ -448,30 +449,26 @@ export function KeywordsModule({
   googleAds,
 }: ModuleProps & { googleAds?: SourceState }) {
   const [kw, setKw] = useState("");
-  const [vol, setVol] = useState("");
-  const [diff, setDiff] = useState("");
   const cluster = "Added manually";
   const googleOn = googleAds?.status === "connected";
 
   return (
     <div className="space-y-6">
-      <h2 className="text-sm font-semibold">Add a keyword manually</h2>
-      <p className="wsMuted">A phrase needs monthly search data before it gets an opportunity score.</p>
+      <h2 className="text-sm font-semibold">Track a search phrase</h2>
+      <p className="wsMuted">Enter a phrase your customers might use. We’ll look up available estimates for your market.</p>
       <form
         onSubmit={async (e) => {
           e.preventDefault();
           if (!kw.trim()) return;
           await onAddKeyword({
             keyword: kw,
-            avgMonthlySearches: vol ? Number(vol) : null,
-            organicDifficultyEstimate: diff ? Number(diff) : null,
+            avgMonthlySearches: null,
+            organicDifficultyEstimate: null,
             cluster,
           });
           setKw("");
-          setVol("");
-          setDiff("");
         }}
-        className="grid gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:grid-cols-5"
+        className="grid gap-3 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:grid-cols-3"
       >
         <input
           required
@@ -481,25 +478,6 @@ export function KeywordsModule({
           onChange={(e) => setKw(e.target.value)}
           placeholder="Search phrase"
           className="rounded-lg border border-[var(--line)] px-3 py-2 text-sm sm:col-span-2"
-        />
-        <input
-          type="number"
-          min={0}
-          aria-label="Monthly searches"
-          value={vol}
-          onChange={(e) => setVol(e.target.value)}
-          placeholder={googleOn ? "Monthly searches (blank: Google fills it)" : "Monthly searches, if you know them"}
-          className="rounded-lg border border-[var(--line)] px-3 py-2 tabular-nums text-sm"
-        />
-        <input
-          type="number"
-          min={0}
-          max={100}
-          aria-label="Your difficulty estimate from 0 to 100"
-          value={diff}
-          onChange={(e) => setDiff(e.target.value)}
-          placeholder="Your difficulty (0–100)"
-          className="rounded-lg border border-[var(--line)] px-3 py-2 tabular-nums text-sm"
         />
         <button
           type="submit"
@@ -527,7 +505,7 @@ export function KeywordsModule({
                 <th className="px-4 py-3 font-medium">Keyword</th>
                 <th className="px-4 py-3 font-medium">Length / Intent</th>
                 <th className="px-4 py-3 font-medium">Monthly searches</th>
-                <th className="px-4 py-3 font-medium">Your difficulty</th>
+                <th className="px-4 py-3 font-medium">SEO difficulty</th>
                 <th className="px-4 py-3 font-medium">Opportunity</th>
                 <th className="px-4 py-3 font-medium">Confidence</th>
               </tr>

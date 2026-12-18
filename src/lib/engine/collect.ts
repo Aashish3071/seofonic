@@ -10,8 +10,9 @@ import type { Writer } from "./drafts";
 import type { AiAnswer, Dataset, KeywordIdea, LabResult, ListingCheck, QueryDay, Site, SourceState } from "./model";
 import { fromScans } from "./sources/aiAnswers";
 import { configured, notConnected } from "./sources/env";
-import { fetchKeywordIdeas } from "./sources/googleAds";
+import { keywordProvider, research, type KeywordProvider } from "@/lib/seo/keywords";
 import { fetchLab } from "./sources/pagespeed";
+import { connection, consoleConfig } from "@/lib/seo/console";
 import { fetchQueryDays } from "./sources/searchConsole";
 import { addDays } from "./stats";
 import { hostOf } from "./text";
@@ -109,6 +110,7 @@ export function propertyFor(domain: string, state: Pick<WorkspaceState, "searchC
 }
 
 export interface CollectOptions {
+  workspaceId?: string;
   today: string;
   /**
    * Whether the user proved they control the domain (DNS record). Search
@@ -120,7 +122,7 @@ export interface CollectOptions {
   /** For tests: replace network calls. */
   fetchers?: {
     queryDays?: typeof fetchQueryDays;
-    keywordIdeas?: typeof fetchKeywordIdeas;
+    keywordIdeas?: KeywordProvider["read"];
     lab?: typeof fetchLab;
   };
 }
@@ -152,7 +154,8 @@ export async function collectDataset(state: WorkspaceState, opts: CollectOptions
 
   // Search Console: the last 60 days, and the same weeks a year earlier for rule T5.
   let queryDays: QueryDay[] = [];
-  if (!configured("search_console", env)) sources.push(notConnected("search_console"));
+  const oauth = opts.workspaceId && consoleConfig(env);
+  if (!oauth && !configured("search_console", env)) sources.push(notConnected("search_console"));
   else if (!site.domain) sources.push({ source: "search_console", status: "error", reason: "Add the website address first." });
   else if (!opts.ownershipVerified)
     sources.push({
@@ -173,7 +176,9 @@ export async function collectDataset(state: WorkspaceState, opts: CollectOptions
     try {
       const names = [site.brandName, ...site.brandAliases];
       const property = propertyFor(site.domain, state, env)!;
-      const base = { serviceAccountJson: env.GOOGLE_SERVICE_ACCOUNT_JSON!, domain: site.domain, property, brandNames: names };
+      const accessToken = oauth ? await connection(opts.workspaceId!, property) : null;
+      if (!accessToken && !configured("search_console",env)) throw Error("Connect Google Search Console in Connections.");
+      const base = { accessToken: accessToken ?? undefined, serviceAccountJson: env.GOOGLE_SERVICE_ACCOUNT_JSON!, domain: site.domain, property, brandNames: names };
       const recent = await get({ ...base, from: addDays(opts.today, -60), to: opts.today });
       const yearAgo = await get({ ...base, from: addDays(opts.today, -364 - 35), to: addDays(opts.today, -364 + 2) }).catch(() => []);
       queryDays = [...recent, ...yearAgo.map((r) => ({ ...r, provisional: false }))];
@@ -194,22 +199,24 @@ export async function collectDataset(state: WorkspaceState, opts: CollectOptions
     howToConnect: "Seofonic will add an import for Search Console’s generative AI report.",
   });
 
-  // Google Ads: ideas around the keywords the user added. Only those keywords count as relevant.
+  const provider = keywordProvider(env, opts.fetchers?.keywordIdeas);
+  const source = provider?.id ?? (env.SEO_KEYWORD_PROVIDER === "dataforseo" ? "dataforseo" : "google_ads");
   let keywords: KeywordIdea[] = [];
-  const chosen = new Map(state.keywords.map((k) => [k.keyword.toLowerCase().trim(), k]));
-  if (!configured("google_ads", env)) sources.push(notConnected("google_ads"));
-  else if (!chosen.size) sources.push({ source: "google_ads", status: "not_enough_data", reason: "Add the keywords you care about first." });
+  const market = state.discovery?.country || site.country;
+  const chosen = new Map(state.keywords.filter(k => !k.market || k.market === market).map((k) => [k.keyword.toLowerCase().trim(), k]));
+  if (!provider) sources.push(notConnected(source));
+  else if (!chosen.size) sources.push({ source, status: "not_enough_data", reason: "Add the keywords you care about first." });
   else {
-    const get = opts.fetchers?.keywordIdeas ?? fetchKeywordIdeas;
     try {
-      const ideas = await get({ seeds: [...chosen.values()].map((k) => k.keyword), country: site.country, language: site.language, env, today: opts.today });
+      const ideas = await research(provider, { exact: true, seeds: [...chosen.values()].map((k) => k.keyword), country: market, language: site.language, env, today: opts.today });
       keywords = ideas.map((i) => {
         const mine = chosen.get(i.keyword.toLowerCase().trim());
         return mine ? { ...i, relevant: true, mappedPage: mine.mappedUrl } : i;
       });
-      sources.push({ source: "google_ads", status: "connected", fetchedAt: now });
+      sources.push(ideas.length ? { source, status: "connected", fetchedAt: now } :
+        { source, status: "not_enough_data", reason: "No estimates for these phrases in this market." });
     } catch (e) {
-      sources.push({ source: "google_ads", status: "error", reason: (e as Error).message });
+      sources.push({ source, status: "error", reason: (e as Error).message });
     }
   }
 

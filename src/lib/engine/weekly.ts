@@ -1,3 +1,5 @@
+import { refreshKeywords } from "@/lib/seo/keywords";
+import { rescoreKeyword } from "@/lib/keywords/engine";
 /**
  * The weekly re-run: check the website again and run the analysis, so the
  * checks on actions marked done happen without anyone pressing a button.
@@ -16,7 +18,7 @@ export { RERUN_AFTER_DAYS, dueForRerun, pickDue } from "./schedule";
 export async function rerun(
   state: WorkspaceState,
   hostname: string,
-  opts: { today: string; ownershipVerified: boolean; crawlBudgetMs?: number },
+  opts: { workspaceId?: string; today: string; ownershipVerified: boolean; crawlBudgetMs?: number },
 ): Promise<WorkspaceState> {
   const next: WorkspaceState = { ...state };
   try {
@@ -31,7 +33,8 @@ export async function rerun(
   } catch {
     // The site didn't answer; the analysis still runs on the last check.
   }
-  const data = await collectDataset(tidyState(next, hostname), { today: opts.today, ownershipVerified: opts.ownershipVerified });
+  const data = await collectDataset(tidyState(next, hostname), { workspaceId: opts.workspaceId, today: opts.today, ownershipVerified: opts.ownershipVerified });
+  if (data.keywords.length) next.keywords = refreshKeywords(next.keywords, data.keywords, new Date().toISOString()).map(k => rescoreKeyword(k, data.pages));
   next.analysis = await analyse(data, { today: opts.today, writer: gatewayWriter(), previous: state.analysis ?? null });
   return next;
 }

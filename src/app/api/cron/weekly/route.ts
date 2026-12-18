@@ -75,6 +75,7 @@ export async function GET(request: Request) {
     if (!row) continue;
     const state = await rerun(row.state as WorkspaceState, site.hostname, {
       today,
+      workspaceId: site.id,
       ownershipVerified: await ownsDomain(site.hostname, site.challenge),
     });
     // Saved only if nobody changed the workspace meanwhile.

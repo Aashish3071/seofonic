@@ -168,7 +168,7 @@ export const T3: Rule = {
     const relevantKeywords = ctx.data.keywords.filter((k) => k.relevant === true && !k.mappedPage);
     if (!ctx.window && !relevantKeywords.length)
       return skip(
-        "Connect Search Console, or mark Google Ads keywords as relevant, to run this rule.",
+        "Connect Search Console, or mark keywords as relevant, to run this rule.",
       );
     const findings: Finding[] = [];
     const groups: { words: string[]; finding: Finding | null; ranksWell: boolean }[] = [];
@@ -227,12 +227,12 @@ export const T3: Rule = {
     for (const k of relevantKeywords) {
       const words = contentWords(k.keyword);
       const match = groups.find((g) => jaccard(words, g.words) >= 0.5);
-      const volume = metric(k.avgMonthlySearches, "searches a month", "estimated", "google_ads", {
+      const volume = metric(k.avgMonthlySearches, "searches a month", "estimated", k.provider ?? "google_ads", {
         from: k.fetchedMonth + "-01",
         to: k.fetchedMonth + "-01",
       });
       if (match?.finding) {
-        match.finding.evidence.push({ what: `Google Ads search volume for “${k.keyword}”`, metric: volume });
+        match.finding.evidence.push({ what: `Estimated search volume for “${k.keyword}”`, metric: volume });
         match.finding.data.adsVolume = k.avgMonthlySearches;
         continue;
       }
@@ -244,7 +244,7 @@ export const T3: Rule = {
         subject: { query: k.keyword },
         severity: "medium",
         why: `You marked “${k.keyword}” as relevant, and no page on the site is meant to rank for it.`,
-        evidence: [{ what: `Google Ads search volume for “${k.keyword}”`, metric: volume }],
+        evidence: [{ what: `Estimated search volume for “${k.keyword}”`, metric: volume }],
         margins: [1],
         usesEstimates: true,
         data: { queries: [k.keyword], words, adsVolume: k.avgMonthlySearches },

@@ -18,9 +18,13 @@ export const SOURCE_ENV: Record<
       "Create a Google Cloud service account, add its email as a user on the site in Search Console, and add its JSON key in Vercel.",
     switchesOn: "Clicks, impressions and positions; your own click-rate curve; rules T1 to T5 and the check after a fix.",
   },
+  dataforseo: {
+    required: ["DATAFORSEO_LOGIN", "DATAFORSEO_PASSWORD"],
+    howToConnect: "Keyword estimates are unavailable. You can still save phrases.",
+    switchesOn: "Monthly search estimates and organic ranking difficulty.",
+  },
   google_ads: {
     required: [
-      "GOOGLE_ADS_DEVELOPER_TOKEN",
       "GOOGLE_ADS_CUSTOMER_ID",
       "GOOGLE_ADS_CLIENT_ID",
       "GOOGLE_ADS_CLIENT_SECRET",
@@ -28,7 +32,7 @@ export const SOURCE_ENV: Record<
     ],
     optional: ["GOOGLE_ADS_LOGIN_CUSTOMER_ID", "GOOGLE_ADS_API_VERSION"],
     howToConnect:
-      "Keyword Planner needs a developer token with Basic access (Explorer access can’t call it), plus an OAuth client and refresh token.",
+      "Keyword estimates are unavailable. You can still save phrases.",
     switchesOn: "Monthly search volume and competition as estimates, for finding pages you don’t have yet (rule T3).",
   },
   crux: {
@@ -73,8 +77,8 @@ export function notConnected(id: keyof typeof SOURCE_ENV, reason?: string): Sour
 
 /** One state per source, from the environment alone, before any call is made. */
 export function sourceStatesFromEnv(env: Env = process.env, now = new Date().toISOString()): SourceState[] {
-  return (Object.keys(SOURCE_ENV) as (keyof typeof SOURCE_ENV)[]).map((id) =>
-    configured(id, env) || id === "pagespeed"
+  return (Object.keys(SOURCE_ENV) as (keyof typeof SOURCE_ENV)[]).filter(id => id !== (env.SEO_KEYWORD_PROVIDER === "dataforseo" ? "google_ads" : "dataforseo")).map((id) =>
+    (configured(id, env) && (id !== "google_ads" || !env.SEO_KEYWORD_PROVIDER || env.SEO_KEYWORD_PROVIDER === id)) || id === "pagespeed"
       ? { source: id, status: "connected" as const, fetchedAt: now }
       : notConnected(id),
   );

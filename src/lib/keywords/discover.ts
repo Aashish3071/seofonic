@@ -1,19 +1,25 @@
 import { randomUUID } from "node:crypto";
 import type { KeywordRecord, WorkspaceState } from "@/lib/types";
 import { pagesFor } from "@/lib/engine/collect";
-import { configured } from "@/lib/engine/sources/env";
-import { fetchKeywordIdeas, GEO } from "@/lib/engine/sources/googleAds";
+import { keywordProvider, phraseKey, research } from "@/lib/seo/keywords";
+import type { KeywordProvider } from "@/lib/seo/keywords";
 import { contentWords } from "@/lib/engine/text";
 import { onWorkspaceSite, workspaceOrigin } from "@/lib/site";
 import { classifyIntent, classifyTailType, pageCovers, rescoreKeyword } from "./engine";
 
-export const phraseKey = (s: string) => s.normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ");
+export { phraseKey };
 const ignored = /^(privacy|refund|terms|contact|sign in|log in|cookie|copyright|report abuse|all rights reserved)\b/i;
+// Only filter inferred phrases. Keep actual queries exactly as reported.
+function useful(text: string, fragment = false) {
+  if (/^(?:we|our|you|before you|after you|the|look the|customers|sign up|start now)\b/.test(text)) return false;
+  if (/\b(vs|should|could|would|isn|aren|don|can|yet|both|look|up|still|have|and|or|to)$/.test(text)) return false;
+  return !fragment || !/\b(vs|should|could|would|isn|aren|don|still|have|need|more)\b/.test(text);
+}
 const localised = /^\/[a-z]{2}(?:-[a-z]{2})?(?:\/|$)/i;
 
 export async function discover(
   state: WorkspaceState, hostname: string, country: string,
-  env: Record<string, string | undefined> = process.env, planner = fetchKeywordIdeas,
+  env: Record<string, string | undefined> = process.env, planner?: KeywordProvider["read"],
 ) {
   const pages = pagesFor(state).filter(p => onWorkspaceSite(hostname, p.url) && !p.signals?.noindex);
   const found = new Map<string, KeywordRecord>();
@@ -52,7 +58,7 @@ export async function discover(
         for (const size of [2, 3]) {
           for (let i = 0; i + size <= words.length; i++) {
             const phrase = words.slice(i, i + size).join(" ");
-            if (contentWords(phrase).length !== size || (brand && phrase.includes(brand))) continue;
+            if (!useful(phrase,true) || contentWords(phrase).length !== size || (brand && phrase.includes(brand))) continue;
             const urls = repeated.get(phrase) ?? new Set<string>();
             urls.add(page.url);
             repeated.set(phrase, urls);
@@ -63,30 +69,52 @@ export async function discover(
     for (const title of titles) {
       for (const part of title.split(/\s+[–—-]\s+|[,|:!?。]|\.(?=\s|[A-Z]|$)/u)) {
         const phrase = phraseKey(part);
-        if (phrase === brand || phrase.split(" ").length > 10 || contentWords(phrase).length < 2) continue;
+        if (!useful(phrase) || phrase === brand || phrase.split(" ").length > 10 || contentWords(phrase).length < 2) continue;
         add(phrase, "Website heading or title", page.url);
       }
     }
   }
+  const redundant = new Set<string>();
+  for (const [longer, urls] of repeated) {
+    const words = longer.split(" ");
+    if (words.length !== 3 || urls.size < 2) continue;
+    for (const shorter of [words.slice(0,2).join(" "), words.slice(1).join(" ")]) {
+      const matches = repeated.get(shorter);
+      if (matches?.size === urls.size && [...urls].every(url => matches.has(url))) redundant.add(shorter);
+    }
+  }
+  const topics = new Set<string>();
   for (const [phrase, urls] of [...repeated].sort((a,b) => b[1].size - a[1].size)) {
-    if (urls.size < 2) continue;
+    if (urls.size < 2 || redundant.has(phrase)) continue;
+    for (const term of contentWords(phrase)) topics.add(term);
     const page = pages.find(p => urls.has(p.url) && pageCovers(phrase, [p]));
     add(phrase, "Repeated on " + urls.size + " pages", page?.url ?? null);
   }
-  const enabled = configured("google_ads", env);
-  let note = !country ? "Website and Search Console suggestions only. Select a country for Google estimates."
-    : "Keyword Planner is not connected. Monthly search figures are unavailable.";
-  if (country && GEO[country] && enabled) {
+  for (const [key, k] of found) {
+    if (topics.size >= 4 && k.source === "site_crawl" && !contentWords(key).some(term => topics.has(term))) found.delete(key);
+  }
+  function priority(k: KeywordRecord) {
+    if (k.source === "gsc") return 4;
+    if (/^(how|what|which|why|when|where|should|can|does|do)\b|\bvs\b/.test(k.keyword)) return 3;
+    if (k.cluster.startsWith("Repeated")) return 2;
+    return 1;
+  }
+  const provider = keywordProvider(env, planner);
+  let note = !country ? "Website and Search Console suggestions only. Select a country for monthly estimates."
+    : "Monthly estimates are unavailable. These suggestions come from your website and any connected search data.";
+  if (country && provider) {
     try {
       // Only send the registered origin and public page phrases to the provider.
       const seeds = [...found.values()].filter(k => k.source === "site_crawl" && !k.branded && k.keyword.length <= 60)
-        .slice(0, 8).map(k => k.keyword);
-      const ideas = await planner({ seeds, url: workspaceOrigin(hostname, state.websiteDomain), country, language: "en", env });
+        .sort((a,b) => priority(b) - priority(a))
+        .slice(0, provider.id === "dataforseo" ? 30 : 8).map(k => k.keyword);
+      const ideas = await research(provider, { seeds, url: workspaceOrigin(hostname, state.websiteDomain), country, language: "en", env });
       for (const idea of ideas) {
         if (idea.country !== country || idea.language !== "en") continue;
-        const record = add(idea.keyword, "Keyword Planner", null);
+        const record = add(idea.keyword, provider.name, null);
         if (!record) continue;
-        record.source = "google_ads_keyword_planner";
+        record.source = provider.id === "dataforseo" ? "dataforseo" : "google_ads_keyword_planner";
+        record.organicDifficultyEstimate = idea.organicDifficultyEstimate ?? null;
         record.market = country;
         record.avgMonthlySearches = idea.avgMonthlySearches;
         record.advertiserCompetition = idea.competition === "UNSPECIFIED" ? "UNKNOWN" : idea.competition;
@@ -94,12 +122,12 @@ export async function discover(
         record.bidHigh = idea.bidHigh;
         record.mappedUrl ??= pages.find(p => pageCovers(record.keyword, [p]))?.url ?? null;
       }
-      note = "Google Keyword Planner · " + country + " · English. Monthly searches are estimates. Blank figures are unknown.";
+      note = provider.name + " · " + country + " · English. Monthly searches are estimates. Blank figures are unknown.";
     } catch {
-      note = "Keyword Planner could not return estimates. You can still review phrases from your own data.";
+      note = "The research service could not return estimates. You can still review phrases from your own data.";
     }
   }
-  const items = [...found.values()].sort((a,b) => Number(b.cluster.startsWith("Repeated")) - Number(a.cluster.startsWith("Repeated"))).map(k => rescoreKeyword(k, pages))
+  const items = [...found.values()].sort((a,b) => priority(b) - priority(a)).map(k => rescoreKeyword(k, pages))
     .sort((a, b) => (b.opportunityScore ?? -1) - (a.opportunityScore ?? -1)).slice(0, 30);
   return { items, note, createdAt: now, country };
 }

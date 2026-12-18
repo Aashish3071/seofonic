@@ -47,6 +47,8 @@ export interface QueryDay {
 }
 
 export interface KeywordIdea {
+  provider?: "google_ads" | "dataforseo";
+  organicDifficultyEstimate?: number | null;
   keyword: string;
   country: string;
   language: string;
