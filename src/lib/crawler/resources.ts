@@ -36,7 +36,7 @@ function bytes(file: string) {
   try { return Number(readFileSync(file, "utf8").trim()) || 0; } catch { return 0; }
 }
 
-export function monitorWorker() {
+export function monitorWorker(children?: () => number | undefined) {
   const root = "/sys/fs/cgroup/";
   const v2 = bytes(root + "memory.max");
   const v1 = bytes(root + "memory/memory.limit_in_bytes");
@@ -44,6 +44,7 @@ export function monitorWorker() {
   const counter = v2 || !v1 ? "memory.current" : "memory/memory.usage_in_bytes";
   let peak = 0;
   let peakRss = 0;
+  let peakTree = 0;
   let measured = false;
   function sample() {
     const rss = process.memoryUsage.rss();
@@ -51,7 +52,10 @@ export function monitorWorker() {
     if (container) measured = true;
     peakRss = Math.max(peakRss, rss);
     peak = Math.max(peak, container);
-    return (container || rss) / limit;
+    const childBytes = container ? undefined : children?.();
+    const tree = rss + (childBytes ?? 0);
+    if (childBytes !== undefined) peakTree = Math.max(peakTree, tree);
+    return (container || tree) / limit;
   }
   sample();
   const timer = setInterval(sample, 1000);
@@ -64,6 +68,7 @@ export function monitorWorker() {
       return {
         budgetMiB: Math.round(limit / MB),
         peakContainerMiB: measured ? Math.ceil(peak / MB) : null,
+        peakProcessTreeMiB: peakTree ? Math.ceil(peakTree / MB) : null,
         peakNodeMiB: Math.ceil(peakRss / MB),
       };
     },

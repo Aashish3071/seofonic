@@ -66,3 +66,11 @@ it("recognises a short HTML contact page without starting a browser", async () =
     html: "<main><h1>Contact us</h1><p>For help with an order please call us on weekdays between nine in the morning and five in the evening.</p></main>" });
   expect(report.signals?.readableWithoutJs).toBe(true);
 });
+
+it("includes Chromium grandchildren but excludes other customers and the worker itself", async () => {
+  const { descendantBytes } = await import("../../trigger/workerMemory");
+  const table = "10 1 300\n12 11 60\n11 10 150\n13 10 40\n20 1 400\n21 20 90\n";
+  expect(descendantBytes(table, 10)).toBe(250 * 1024);
+  expect(descendantBytes(table, 20)).toBe(90 * 1024);
+  expect(descendantBytes(table, 11)).toBe(60 * 1024);
+});

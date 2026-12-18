@@ -1,4 +1,4 @@
-import { monitorWorker } from "@/lib/crawler/resources";
+import { monitorCrawler } from "./workerMemory";
 import { AbortTaskRunError, logger, task } from "@trigger.dev/sdk";
 import { runFullCheck } from "@/lib/crawler/fullCheck";
 import { adminClient } from "@/lib/store/admin";
@@ -19,7 +19,7 @@ export const crawlSiteTask = task({
     if (!payload.requestedAt) return { status: "gone", message: "Please request a fresh crawl." };
     const db = adminClient();
     if (!db) throw new Error("SUPABASE_SECRET_KEY isn’t set in Trigger.dev, so the crawl can’t save its result.");
-    const memory = monitorWorker();
+    const memory = monitorCrawler();
     const result = await runFullCheck(db, payload.workspaceId, {
       requestedAt: payload.requestedAt, runId: ctx.run.id, attempt: ctx.attempt.number,
       crawl: { sample: memory.sample },
