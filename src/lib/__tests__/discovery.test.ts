@@ -23,6 +23,7 @@ describe("keyword discovery", () => {
   });
   it("keeps market-specific estimates and excludes previously saved keywords", async () => {
     const result = await discover(state, "shop.test", "IN", env, async opts => {
+      if (opts.exact) return [];
       expect(opts.url).toBe("https://shop.test");
       return ["IN", "US"].map(country => ({
         country, language: "en", keyword: country === "IN" ? "Wedding Flowers" : "wrong market",
@@ -44,4 +45,24 @@ describe("keyword discovery", () => {
   it("does not invent suggestions for an empty workspace", async () => {
     expect((await discover({ ...state, siteCheck: undefined }, "shop.test", "", {})).items).toEqual([]);
   });
+});
+
+it("fills missing crawl estimates even when the ideas response is empty", async () => {
+  const result = await discover(state, "shop.test", "US", env, async request => {
+    if (!request.exact) return [];
+    expect(request.url).toBeUndefined();
+    expect(request.seeds).toContain("wedding flowers");
+    return ["Wedding Flowers", "unrelated"].map(keyword => ({
+      keyword, country:"US", language:"en", avgMonthlySearches:110,
+      competition:"HIGH" as const, bidLow:null,bidHigh:null,
+      fetchedMonth:"2026-12", relevant:null, mappedPage:null,
+    }));
+  });
+  expect(result.items[0]).toMatchObject({keyword:"wedding flowers", avgMonthlySearches:110, organicDifficultyEstimate:null});
+  expect(result.items).toHaveLength(2);
+});
+
+it("reports missing estimates even when Google responds successfully", async () => {
+  const result = await discover(state,"shop.test","US",env,async () => []);
+  expect(result.note).toContain("no monthly estimates");
 });

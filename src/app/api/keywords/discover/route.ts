@@ -3,7 +3,7 @@ import { z } from "zod";
 import { access, saveWorkspaceState } from "@/lib/store/workspace";
 import { discover, phraseKey } from "@/lib/keywords/discover";
 
-export const maxDuration = 45;
+export const maxDuration = 60;
 const requestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("discover"), country: z.enum(["", "IN", "US", "GB", "AU", "CA"]) }),
   z.object({ action: z.literal("save"), ids: z.array(z.string().uuid()).min(1).max(30) }),
