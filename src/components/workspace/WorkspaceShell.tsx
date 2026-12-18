@@ -1,6 +1,7 @@
 "use client";
 
 import { visibleCrawl } from "@/lib/crawler/lifecycle";
+import { KeywordDiscovery } from "./KeywordDiscovery";
 import { AnswerReview } from "./AnswerReview";
 import { Dashboard } from "./Dashboard";
 import { ActionsModule } from "./ActionsModule";
@@ -510,10 +511,14 @@ export function WorkspaceShell({
               </>
             )}
             {activeTab === "keywords" && (
+              <>
+              {canRun && <KeywordDiscovery workspaceId={workspaceId} state={state} disabled={busy}
+                onChange={result => setState(prev => ({ ...prev, ...result }))} />}
               <KeywordsModule
                 {...moduleProps}
                 googleAds={sources.find((s) => s.source === "google_ads")}
               />
+              </>
             )}
             {activeTab === "competitors" && (
               <ComingLater what="Seofonic will compare your pages with the competitors you name. Until then nothing is shown here, so no figures are made up." />

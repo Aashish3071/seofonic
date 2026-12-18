@@ -126,7 +126,8 @@ export interface KeywordRecord {
    * Where the monthly searches came from. "seed_analysis" is the old name
    * for "typed in by the user, or none yet".
    */
-  source: "google_ads_explorer" | "google_ads_keyword_planner" | "gsc" | "seed_analysis";
+  source: "google_ads_explorer" | "google_ads_keyword_planner" | "gsc" | "seed_analysis" | "site_crawl";
+  market?: string;
   /** Typical top-of-page bid range in the account currency, from Keyword Planner. */
   bidLow?: number | null;
   bidHigh?: number | null;
@@ -419,6 +420,7 @@ export interface WorkspaceState {
   businessProfile: BusinessProfileField[];
   latestAudit: AuditReport;
   keywords: KeywordRecord[];
+  discovery?: { items: KeywordRecord[]; note: string; createdAt: string; country: string };
   competitors: CompetitorGap[];
   articles: ArticleRecord[];
   /** The 30-day content plan. Absent until the user builds one. */

@@ -432,7 +432,7 @@ export function AuditModule({
 function volumeSource(k: KeywordRecord) {
   if (k.avgMonthlySearches === null) return null;
   if (k.source === "google_ads_keyword_planner" || k.source === "google_ads_explorer")
-    return `Google Keyword Planner estimate${
+    return `Google Keyword Planner estimate${k.market ? " · " + k.market : ""}${
       k.bidLow != null && k.bidHigh != null
         ? ` · top-of-page bid ${k.bidLow.toFixed(2)}–${k.bidHigh.toFixed(2)} (Google Ads account currency)`
         : ""
@@ -455,21 +455,8 @@ export function KeywordsModule({
 
   return (
     <div className="space-y-6">
-      {!googleOn && (
-        <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-sunk)] p-5 text-xs text-[var(--ink-muted)]">
-          <h2 className="text-sm font-semibold text-[var(--ink)]">
-            Search volumes are waiting on Google Ads
-          </h2>
-          <p className="mt-1">
-            Monthly searches, competition and bids come from Google Keyword Planner, which isn’t switched on for
-            Seofonic yet. Until it is, a phrase shows no search figures and no opportunity score, unless you type in a
-            monthly search figure you trust.
-          </p>
-          {googleAds?.status === "not_connected" && googleAds.howToConnect && (
-            <p className="mt-1">To switch it on: {googleAds.howToConnect}</p>
-          )}
-        </div>
-      )}
+      <h2 className="text-sm font-semibold">Add a keyword manually</h2>
+      <p className="wsMuted">A phrase needs monthly search data before it gets an opportunity score.</p>
       <form
         onSubmit={async (e) => {
           e.preventDefault();
@@ -563,7 +550,7 @@ export function KeywordsModule({
                     <td className="px-4 py-3 tabular-nums">
                       {k.avgMonthlySearches !== null ? k.avgMonthlySearches.toLocaleString() : "—"}
                       <p className="text-[11px] font-normal text-[var(--ink-faint)]">
-                        {from ?? (googleOn ? "Google had no figure for your country" : "Needs Google Ads")}
+                        {from ?? (googleOn ? "No estimate available" : "Volume unknown")}
                       </p>
                     </td>
                     <td className="px-4 py-3 tabular-nums">
