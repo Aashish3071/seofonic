@@ -1,25 +1,29 @@
-/**
- * App side of Seofonic's own crawler. The crawl itself runs as a Trigger.dev
- * background job (src/trigger/crawl-site.ts), because a browser can't run
- * inside a Vercel function. Until TRIGGER_SECRET_KEY is set, this stays off
- * and the 25-page quick check is all that runs.
- */
-import { tasks } from "@trigger.dev/sdk";
-import type { crawlSiteTask } from "@/trigger/crawl-site";
+import { crawlMessage, type BackgroundProvider, type Env } from "@/lib/jobs/contract";
+import { cloudTasksConfig, cloudTasksProvider } from "@/lib/jobs/cloudTasks";
+import { triggerProvider } from "@/lib/jobs/trigger";
 
 export { crawlInFlight } from "./lifecycle";
 
-export function fullCrawlOn(env: Record<string, string | undefined> = process.env) {
-  return Boolean(env.TRIGGER_SECRET_KEY?.trim());
+export function backgroundProvider(env: Env = process.env): BackgroundProvider | null {
+  const selected = env.BACKGROUND_PROVIDER?.trim() || "trigger";
+  if (selected === "trigger") return env.TRIGGER_SECRET_KEY?.trim() ? triggerProvider : null;
+  if (selected === "cloud-run") {
+    const config = cloudTasksConfig.safeParse(env);
+    if (config.success) return cloudTasksProvider(config.data);
+  }
+  // Never submit to a second queue when configuration is incomplete.
+  console.error("Invalid background provider configuration. Full crawls disabled.");
+  return null;
 }
 
-/** Asks the background job to crawl one workspace's site. */
+export function fullCrawlOn(env: Env = process.env) {
+  return backgroundProvider(env) !== null;
+}
+
 export async function startFullCrawl(workspaceId: string, requestedAt: string) {
-  const handle = await tasks.trigger<typeof crawlSiteTask>(
-    "crawl-site",
-    { workspaceId, requestedAt },
-    { idempotencyKey: `crawl-${workspaceId}-${requestedAt}`, tags: [`workspace_${workspaceId}`] },
-  );
+  const provider = backgroundProvider();
+  if (!provider) throw new Error("Background processing is unavailable.");
+  const handle = await provider.enqueue(crawlMessage.parse({ workspaceId, requestedAt }));
   console.info("Background crawl submitted", { runId: handle.id, requestedAt });
   return handle;
 }
