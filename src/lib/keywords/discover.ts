@@ -102,13 +102,27 @@ export async function discover(
   const provider = keywordProvider(env, planner);
   let note = !country ? "Website and Search Console suggestions only. Select a country for monthly estimates."
     : "Monthly estimates are unavailable. These suggestions come from your website and any connected search data.";
+  let estimatesRequested = false;
   if (country && provider) {
     try {
       // Only send the registered origin and public page phrases to the provider.
-      const seeds = [...found.values()].filter(k => k.source === "site_crawl" && !k.branded && k.keyword.length <= 60)
+      const candidates = [...found.values()].filter(k => k.source === "site_crawl" && !k.branded && k.keyword.length <= 60)
         .sort((a,b) => priority(b) - priority(a))
-        .slice(0, provider.id === "dataforseo" ? 30 : 8).map(k => k.keyword);
+        .slice(0, 30).map(k => k.keyword);
+      const seeds = provider.id === "dataforseo" ? candidates : candidates.slice(0, 8);
       const ideas = await research(provider, { seeds, url: workspaceOrigin(hostname, state.websiteDomain), country, language: "en", env });
+      // Related ideas may omit all our own phrases. Query public crawl phrases
+      // only, in one bounded batch. Never forward private Search Console rows.
+      estimatesRequested = true;
+      if (provider.id === "google_ads") {
+        const covered = new Set(ideas.filter(i => i.avgMonthlySearches !== null).map(i => phraseKey(i.keyword)));
+        const missing = candidates.filter(k => !covered.has(k));
+        if (missing.length) {
+          const batch = await research(provider, { seeds: missing, country, language: "en", exact: true, env })
+            .catch(() => { estimatesRequested = false; return []; });
+          ideas.push(...batch.filter(i => missing.includes(phraseKey(i.keyword)) && i.avgMonthlySearches !== null));
+        }
+      }
       for (const idea of ideas) {
         if (idea.country !== country || idea.language !== "en") continue;
         const record = add(idea.keyword, provider.name, null);
@@ -129,5 +143,10 @@ export async function discover(
   }
   const items = [...found.values()].sort((a,b) => priority(b) - priority(a)).map(k => rescoreKeyword(k, pages))
     .sort((a, b) => (b.opportunityScore ?? -1) - (a.opportunityScore ?? -1)).slice(0, 30);
+  if (country && provider && !items.some(k => k.avgMonthlySearches !== null)) {
+    note = estimatesRequested
+      ? provider.name + " returned no monthly estimates for these phrases in " + country + ". Missing estimates do not mean zero searches."
+      : "The research service could not return estimates. You can still review phrases from your own data.";
+  }
   return { items, note, createdAt: now, country };
 }
