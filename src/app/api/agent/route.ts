@@ -1,3 +1,4 @@
+import { reserve } from "@/lib/store/limits";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { generateWithGateway } from "@/lib/llm/gateway";
@@ -12,7 +13,7 @@ export async function POST(request: Request) {
   // Asking the assistant changes nothing, so viewers may use it too.
   const row = await access(request, { write: false });
   if (row instanceof Response) return row;
-  const body = await request.json();
+  const body = await request.json().catch(() => null);
   const parsed = AgentPromptSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
@@ -21,6 +22,8 @@ export async function POST(request: Request) {
     );
   }
 
+  const limited = await reserve(row.id, "assistant");
+  if (limited) return limited;
   const state = row.state;
   const a = state.analysis;
   const pages = pagesFor(state);

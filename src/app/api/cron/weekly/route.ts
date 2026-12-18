@@ -1,3 +1,4 @@
+import { reserve } from "@/lib/store/limits";
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { publishByWebhook } from "@/lib/content/publish";
@@ -73,6 +74,7 @@ export async function GET(request: Request) {
       .eq("id", site.id)
       .single();
     if (!row) continue;
+    if (await reserve(site.id, "crawl")) continue;
     const state = await rerun(row.state as WorkspaceState, site.hostname, {
       today,
       workspaceId: site.id,
@@ -97,6 +99,7 @@ async function queueFullCrawls(db: NonNullable<ReturnType<typeof adminClient>>, 
     if (!row) continue;
     const state = row.state as WorkspaceState;
     if (crawlInFlight(state.crawl)) continue;
+    if (await reserve(id, "crawl")) continue;
     const requestedAt = new Date().toISOString();
     state.crawl = { status: "queued", requestedAt };
     const { data: saved } = await db

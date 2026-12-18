@@ -1557,3 +1557,7 @@ html:has(.desk) body {
   font-size: 14px;
 }
 .desk .perf td small { display: block; overflow-wrap: anywhere; }
+
+.desk .sourceReview { margin-block: 16px; padding-block: 16px; border-block: 1px solid var(--line); }
+.desk .sourceReview h2 { font-size: 17px; font-weight: 600; }
+.desk .sourceReview p { font-size: 14px; line-height: 1.55; margin-block: 8px; color: var(--ink-muted); }

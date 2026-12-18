@@ -157,8 +157,11 @@ export function WorkspaceShell({
         body: "{}",
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) setToast(data.error ?? "The website check didn’t finish. The analysis uses the last check.");
-      else
+      if (!res.ok) {
+        setToast(data.error ?? "Website check failed. Your previous results are unchanged.");
+        setRunning(null);
+        return;
+      }
         setState((prev) => ({
           ...prev,
           siteCheck: data.siteCheck,
@@ -167,6 +170,8 @@ export function WorkspaceShell({
         }));
     } catch {
       setToast("Could not reach the workspace. Please try again.");
+      setRunning(null);
+      return;
     }
     await runAnalysis();
   }
@@ -466,6 +471,25 @@ export function WorkspaceShell({
             </p>
           )}
           {activeTab === "overview" && (
+            <section className="sourceReview" aria-label="Website and search data">
+              <h2>What your report covers</h2>
+              <p>{ownershipVerified ? "Website verified." : "Public pages only. The owner can verify this website using the DNS instructions above."}{" "}
+                {state.analysis?.search && state.analysis.window
+                  ? <>Google Search Console · {state.analysis.window.from} to {state.analysis.window.to}</>
+                  : state.analysis?.previousSearch ? "Import failed. The previous report is available in Performance."
+                  : "No confirmed Google search figures yet."}
+              </p>
+              <p>{state.siteCheck?.pages.length ?? 1} pages checked · {state.siteCheck?.skipped.length ?? 0} skipped.{" "}
+                {state.latestAudit.unknownChecksCount} checks were inconclusive on the latest audited page.</p>
+              {state.crawl?.status === "failed" && <p role="alert">{state.crawl.message || "Full website check failed."}{" "}
+                {canRun && <button className="wsBtn" disabled={!!running} onClick={() => void checkSiteAndAnalyse()}>Retry website check</button>}
+              </p>}
+              {!!state.analysis?.sources.some(s => s.status === "error") &&
+                <p role="alert">Check failed for {state.analysis.sources.filter(s => s.status === "error").map(s => s.source.replaceAll("_"," ")).join(", ")}. Open Connections for details.</p>}
+              <button className="wsBtn" onClick={() => navigate("integrations")}>Review connections</button>
+            </section>
+          )}
+          {activeTab === "overview" && (
             <Dashboard
               state={state}
               open={navigate}
@@ -481,12 +505,17 @@ export function WorkspaceShell({
             disabled={readOnly && activeTab !== "agent" && activeTab !== "content" && activeTab !== "calendar"}
           >
             {activeTab === "answers" && (
+              <>
+              <p className="wsMuted">AI readiness measures what crawlers can read. Visibility comes from actual answers.{" "}
+                {state.scans?.[0] ? <>Latest ChatGPT sample · {state.scans[0].date.slice(0,10)} · {state.scans[0].rows.length} answers · {state.scans[0].failed.length} unanswered</>
+                  : "No ChatGPT sample yet. Visibility is unknown."}</p>
               <AnswerReview
                 enabled={scansEnabled}
                 workspaceId={workspaceId}
                 state={state}
                 onHistory={(scans) => setState((prev) => ({ ...prev, scans }))}
               />
+              </>
             )}
             {activeTab === "overview" && <OverviewModule {...moduleProps} />}
             {activeTab === "actions" && (

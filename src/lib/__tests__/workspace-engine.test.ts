@@ -205,3 +205,19 @@ describe("weekly re-run", () => {
     expect(pickDue(rows, "2026-12-15").map((r) => r.id)).toEqual(["a", "b"]);
   });
 });
+
+it("keeps a failed import separate from current evidence and never carries it to another property", async () => {
+  const data = bakery();
+  const today = data.asOf;
+  const property = "sc-domain:" + data.site.domain;
+  const previous = await analyse({ ...data, searchProperty: property }, { today });
+  expect(previous.search).toBeDefined();
+  const failed = { ...data, searchProperty: property, queryDays: [],
+    sources: [{ source: "search_console" as const, status: "error" as const, reason: "Unavailable" }] };
+  const next = await analyse(failed, {today, previous});
+  expect(next.search).toBeUndefined();
+  expect(next.window).toBeNull();
+  expect(next.previousSearch?.search).toEqual(previous.search);
+  const changed = await analyse({...failed, searchProperty: "sc-domain:other.example"}, {today, previous: next});
+  expect(changed.previousSearch).toBeUndefined();
+});

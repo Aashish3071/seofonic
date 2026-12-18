@@ -1,3 +1,4 @@
+import { reserve } from "@/lib/store/limits";
 import { refreshKeywords } from "@/lib/seo/keywords";
 import { rescoreKeyword } from "@/lib/keywords/engine";
 import { NextRequest, NextResponse } from "next/server";
@@ -46,6 +47,8 @@ export async function POST(req: NextRequest) {
     if (conflict) return conflict;
     return NextResponse.json({ analysis: row.state.analysis }, noStore);
   }
+  const limited = await reserve(row.id, "analysis");
+  if (limited) return limited;
   const data = await collectDataset(row.state, { workspaceId: row.id, today: day, ownershipVerified: await verified(row) });
   if (input.data.action === "run") {
     if (data.keywords.length) row.state.keywords = refreshKeywords(row.state.keywords, data.keywords, new Date().toISOString()).map(k => rescoreKeyword(k, data.pages));

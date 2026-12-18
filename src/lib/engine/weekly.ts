@@ -31,6 +31,7 @@ export async function rerun(
       next.tasks = syncAuditTasks(state.tasks ?? [], home.report);
     }
   } catch {
+    console.error("seo.weekly_crawl_failed", { workspaceId: opts.workspaceId });
     // The site didn't answer; the analysis still runs on the last check.
   }
   const data = await collectDataset(tidyState(next, hostname), { workspaceId: opts.workspaceId, today: opts.today, ownershipVerified: opts.ownershipVerified });
