@@ -188,7 +188,10 @@ export function assessNoJsRendering($: CheerioAPI): NoJsRendering {
   });
   // A missing H1 has its own check, so it doesn't make the page count as
   // needing JavaScript when the words are already in the HTML.
-  const ok = words >= MIN_READABLE_WORDS && !shell;
+  // A short, server-rendered contact page can already contain the answer.
+  const shortPage = h1 && words >= 20 && $("main").find("p, address, a[href^='mailto:'], a[href^='tel:']")
+    .toArray().some((node) => $(node).text().trim().length >= 12);
+  const ok = !shell && (words >= MIN_READABLE_WORDS || shortPage);
   const notes = [
     `${words} words of readable text in the HTML before JavaScript runs`,
     h1 ? "H1 present" : "no H1 in the HTML (see the heading check)",

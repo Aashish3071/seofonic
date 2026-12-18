@@ -305,7 +305,7 @@ function CrawlLine({ state }: { state: WorkspaceState }) {
   if (crawl?.status === "running")
     return (
       <p className="wsMuted">
-        Seofonic’s crawler is reading up to 100 pages in the background, with a browser for pages that need JavaScript.
+        {crawl.message ?? "Checking up to 100 pages in the background."}
         The result shows here when it’s done.
       </p>
     );

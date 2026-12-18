@@ -171,6 +171,11 @@ export async function confirmLive(
 
 /** The state as a browser may see it: the webhook secret is never sent to the page. */
 export function publicState<T extends WorkspaceState>(state: T): T {
+  if (state.crawl && "checkpoint" in state.crawl) {
+    const crawl = { ...state.crawl };
+    delete crawl.checkpoint;
+    state = { ...state, crawl };
+  }
   if (!state.publishing?.secret) return state;
   return { ...state, publishing: { ...state.publishing, secret: undefined } };
 }

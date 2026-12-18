@@ -15,7 +15,8 @@ import { currentRequest } from "./lifecycle";
 import { siteHost, onWorkspaceSite, workspaceOrigin } from "@/lib/site";
 import { syncAuditTasks } from "@/lib/tasks/fromAudit";
 import type { CrawlRun, WorkspaceState } from "@/lib/types";
-import { deepCrawl, type DeepCrawlOptions } from "./deep";
+import { MemoryPressure } from "./resources";
+import { deepCrawl, type Checkpoint, type DeepCrawlOptions } from "./deep";
 
 type Row = { hostname: string; challenge: string; state: WorkspaceState; revision: number };
 const SAVE_TRIES = 5;
@@ -50,7 +51,8 @@ export async function saveChange(db: SupabaseClient, id: string, change: (state:
   return false;
 }
 
-const setCrawl = (patch: Partial<CrawlRun>) => (state: WorkspaceState) => {
+type Running = CrawlRun & { runId?: string; attempt?: number; checkpoint?: Checkpoint };
+const setCrawl = (patch: Partial<Running>) => (state: WorkspaceState) => {
   state.crawl = { requestedAt: patch.startedAt ?? new Date().toISOString(), ...state.crawl, ...patch } as CrawlRun;
 };
 
@@ -64,20 +66,28 @@ export interface FullCheckResult {
 export async function runFullCheck(
   db: SupabaseClient,
   workspaceId: string,
-  opts: { requestedAt?: string; crawl?: DeepCrawlOptions; today?: string; analyse?: boolean } = {},
+  opts: { runId?: string; attempt?: number; requestedAt?: string; crawl?: DeepCrawlOptions; today?: string; analyse?: boolean } = {},
 ): Promise<FullCheckResult> {
   const row = await load(db, workspaceId);
   if (!row) return { status: "gone", message: "The workspace is gone or its trial has ended." };
   const startedAt = new Date().toISOString();
   const requestedAt = opts.requestedAt;
-  const active = (fresh: Row) => fresh.hostname === row.hostname &&
+  const attempt = opts.attempt ?? 1;
+  const current = (fresh: Row) => fresh.hostname === row.hostname &&
     (requestedAt === undefined || currentRequest(fresh.state.crawl, requestedAt));
+  const active = (fresh: Row) => current(fresh) && fresh.state.crawl?.startedAt === startedAt &&
+    (fresh.state.crawl as Running)?.runId === opts.runId;
   const started = await saveChange(db, workspaceId,
-    setCrawl({ status: "running", startedAt, message: undefined, finishedAt: undefined }), active);
+    setCrawl({ status: "running", startedAt, runId: opts.runId, attempt, message: undefined, finishedAt: undefined }),
+    (fresh) => {
+      const crawl = fresh.state.crawl as Running | undefined;
+      return current(fresh) && (crawl?.status === "queued" ||
+        (!!opts.runId && crawl?.runId === opts.runId && attempt > (crawl.attempt ?? 0)));
+    });
   if (!started) return { status: "gone", message: "This crawl is no longer current." };
 
   const fail = async (message: string): Promise<FullCheckResult> => {
-    await saveChange(db, workspaceId, setCrawl({ status: "failed", finishedAt: new Date().toISOString(), message }), active);
+    await saveChange(db, workspaceId, setCrawl({ status: "failed", checkpoint: undefined, finishedAt: new Date().toISOString(), message }), active);
     return { status: "failed", message };
   };
 
@@ -85,9 +95,19 @@ export async function runFullCheck(
   try {
     if (row.state.websiteDomain && !onWorkspaceSite(row.hostname, row.state.websiteDomain))
       return fail("The saved address belongs to another website. Run a new website check.");
-    result = await deepCrawl(workspaceOrigin(row.hostname, row.state.websiteDomain), opts.crawl);
+    result = await deepCrawl(workspaceOrigin(row.hostname, row.state.websiteDomain), {
+      ...opts.crawl,
+      resume: (row.state.crawl as Running)?.checkpoint,
+      checkpoint: async (checkpoint) => {
+        const saved = await saveChange(db, workspaceId, setCrawl({
+          checkpoint, message: `${checkpoint.read.length + 1} pages checked so far.`,
+        }), active);
+        if (!saved) throw new Error("The crawl is no longer current.");
+      },
+    });
   } catch (e) {
-    return fail(`The home page couldn’t be read: ${e instanceof Error ? e.message : "no answer"}.`);
+    if (e instanceof MemoryPressure && opts.runId && attempt < 2) throw e;
+    return fail(`The website check stopped: ${e instanceof Error ? e.message : "no answer"}.`);
   }
   const { home, ...check } = result;
   if (siteHost(home.page.finalUrl) !== row.hostname)
@@ -99,6 +119,7 @@ export async function runFullCheck(
     state.tasks = syncAuditTasks(state.tasks ?? [], home.report);
     state.crawl = { ...(state.crawl ?? { requestedAt: startedAt }), status: "done", startedAt, finishedAt: new Date().toISOString() };
     delete state.crawl.message;
+    delete (state.crawl as Running).checkpoint;
   }, active);
   if (!saved) return { status: "failed", message: "The crawl finished but its result couldn’t be saved." };
 

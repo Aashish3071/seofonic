@@ -18,6 +18,8 @@ export const maxDuration = 60;
 export async function POST(request: Request) {
   const row = await access(request);
   if (row instanceof Response) return row;
+  if (crawlInFlight(row.state.crawl))
+    return NextResponse.json({ error: "A website check is already in progress." }, { status: 409 });
   const start = workspaceOrigin(row.hostname, row.state.websiteDomain);
   try {
     const { home, ...check } = await crawlSite(start, { budgetMs: 40_000 });

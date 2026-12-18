@@ -192,7 +192,7 @@ export function WorkspaceShell({
         if (!res.ok) return;
         const fresh = (await res.json()) as WorkspaceState;
         if (controller.signal.aborted || (fresh.crawl?.status === crawl.status &&
-            fresh.crawl.requestedAt === crawl.requestedAt)) return;
+            fresh.crawl.requestedAt === crawl.requestedAt && fresh.crawl.message === crawl.message)) return;
         setState((prev) => prev.crawl !== crawl ? prev : ({
           ...prev,
           crawl: fresh.crawl,
