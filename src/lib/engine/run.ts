@@ -40,22 +40,37 @@ export interface Analysis {
    * page: the top searches and pages by impressions. Absent without Search
    * Console, and on analyses saved before this was added.
    */
-  search?: { queries: Pair[]; pages: (Totals & { page: string })[] };
+  search?: { depth?: ReturnType<typeof searchDepth>; queries: Pair[]; pages: (Totals & { page: string })[] };
 }
 
 const TOP_ROWS = 50;
 
+// Group before truncating the table. Missing observations never imply a lost rank.
+function searchDepth(sorted: Pair[]) {
+  return [10, 30, null].map((end, i) => {
+    const start = [0, 10, 30][i];
+    const matches = sorted.filter(({ position }) =>
+      position !== null && position > start && (end === null || position <= end));
+    return {
+      label: ["1–10", "Over 10 to 30", "Over 30"][i],
+      count: matches.length,
+      clicks: matches.reduce((sum, r) => sum + r.clicks, 0),
+      impressions: matches.reduce((sum, r) => sum + r.impressions, 0),
+      rows: matches.slice(0, TOP_ROWS),
+    };
+  });
+}
+
 /** The top searches and pages in the window, by impressions. */
 export function topSearch(data: Dataset, window: Period | null): Analysis["search"] {
   if (!window) return undefined;
-  const queries = pairs(data.queryDays, window)
-    .sort((a, b) => b.impressions - a.impressions)
-    .slice(0, TOP_ROWS);
+  const sorted = pairs(data.queryDays, window).sort((a, b) => b.impressions - a.impressions);
+  const queries = sorted.slice(0, TOP_ROWS);
   const pages = [...pageTotals(data.queryDays, window)]
     .map(([page, t]) => ({ page, ...t }))
     .sort((a, b) => b.impressions - a.impressions)
     .slice(0, TOP_ROWS);
-  return queries.length || pages.length ? { queries, pages } : undefined;
+  return queries.length || pages.length ? { queries, pages, depth: searchDepth(sorted) } : undefined;
 }
 
 export function contextFor(data: Dataset): RuleContext {

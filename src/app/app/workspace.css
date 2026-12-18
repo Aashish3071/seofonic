@@ -1543,3 +1543,17 @@ html:has(.desk) body {
 .desk .contentLive a {
   overflow-wrap: anywhere;
 }
+
+.desk .perfDepth select {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  background: var(--surface);
+  color: inherit;
+}
+.desk .perfDepth p, .desk .perf caption {
+  margin: 10px 0;
+  text-align: left;
+  font-size: 14px;
+}
+.desk .perf td small { display: block; overflow-wrap: anywhere; }

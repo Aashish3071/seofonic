@@ -267,6 +267,7 @@ export function ConnectionsModule({
 export function PerformanceModule({ state, open }: { state: WorkspaceState; open: (v: "integrations") => void }) {
   const a = state.analysis;
   const [tab, setTab] = useState<"queries" | "pages">("queries");
+  const [band, setBand] = useState(-1);
   const sc = a?.sources.find((s) => s.source === "search_console");
   if (!a?.search || !a.window)
     return (
@@ -285,12 +286,14 @@ export function PerformanceModule({ state, open }: { state: WorkspaceState; open
       </div>
     );
   type Row = { query?: string; page: string; clicks: number; impressions: number; ctr: number | null; position: number | null };
-  const rows: Row[] = tab === "queries" ? a.search.queries : a.search.pages;
+  const depth = a.search.depth;
+  const selected = tab === "queries" ? depth?.[band] : undefined;
+  const rows: Row[] = tab === "queries" ? selected?.rows ?? a.search.queries : a.search.pages;
   return (
     <div className="perf">
       <p className="wsMuted">
         Measured in Google Search Console, {formatDate(a.window.from)} to {formatDate(a.window.to)}. Position is
-        Google’s average, not a live ranking. Top {rows.length} by impressions.
+        an impression-weighted average. Unreported searches have no rank here.
       </p>
       <div className="chartSwitch">
         {(["queries", "pages"] as const).map((t) => (
@@ -299,21 +302,39 @@ export function PerformanceModule({ state, open }: { state: WorkspaceState; open
           </button>
         ))}
       </div>
-      <div className="perfTable">
+      {tab === "queries" && depth && (
+        <div className="perfDepth">
+          <label>Average position{" "}
+            <select value={band} onChange={(e) => setBand(Number(e.target.value))}>
+              <option value={-1}>All positions</option>
+              {depth.map((d, i) => <option key={d.label} value={i}>{d.label}</option>)}
+            </select>
+          </label>
+          {selected && <p role="status">
+            {selected.count ? <>{num(selected.count)} search and page pairs · {num(selected.impressions)} impressions · {num(selected.clicks)} clicks</>
+              : "No reported searches in this range. Google may omit low-volume searches."}
+          </p>}
+          {!!selected?.count && band === 2 && <p className="wsMuted">
+            Start with the most visible page below. Check whether it answers the search directly and whether related pages link to it.
+          </p>}
+        </div>
+      )}
+      {rows.length > 0 && <div className="perfTable">
         <table>
+          <caption>Top {rows.length} by impressions</caption>
           <thead>
             <tr>
-              <th>{tab === "queries" ? "Search" : "Page"}</th>
+              <th>{tab === "queries" ? "Search and page" : "Page"}</th>
               <th>Clicks</th>
               <th>Impressions</th>
               <th>Click rate</th>
-              <th>Position</th>
+              <th>Avg. position</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={(r.query ?? "") + r.page}>
-                <td>{r.query ?? path(r.page)}</td>
+                <td>{r.query ?? path(r.page)}{r.query && <small className="wsMuted" title={r.page}>{path(r.page)}</small>}</td>
                 <td>{num(r.clicks)}</td>
                 <td>{num(r.impressions)}</td>
                 <td>{pct(r.ctr)}</td>
@@ -322,7 +343,7 @@ export function PerformanceModule({ state, open }: { state: WorkspaceState; open
             ))}
           </tbody>
         </table>
-      </div>
+      </div>}
     </div>
   );
 }

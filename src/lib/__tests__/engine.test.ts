@@ -167,7 +167,7 @@ describe("traditional rules", () => {
     expect(f.data.bestPage).toBe(`${SITE}/`);
     expect(Math.round(f.data.bestPosition as number)).toBe(24);
     expect(f.data.adsVolume).toBe(2900);
-    const ads = f.evidence.find((e) => e.what.startsWith("Google Ads"))!;
+    const ads = f.evidence.find((e) => "metric" in e && e.metric.source === "google_ads")!;
     expect("metric" in ads && ads.metric.label).toBe("estimated");
   });
 
