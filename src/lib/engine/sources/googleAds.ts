@@ -89,6 +89,8 @@ export async function fetchKeywordIdeas(params: {
     Authorization: `Bearer ${token}`,
     "Content-Type": "application/json",
   };
+  const developerToken = env.GOOGLE_ADS_DEVELOPER_TOKEN?.trim();
+  if (developerToken) headers["developer-token"] = developerToken;
   if (env.GOOGLE_ADS_LOGIN_CUSTOMER_ID?.trim())
     headers["login-customer-id"] = env.GOOGLE_ADS_LOGIN_CUSTOMER_ID.replace(/-/g, "");
   const seed =

@@ -1,3 +1,4 @@
+import { reserve } from "@/lib/store/limits";
 import { hostName } from "@/lib/answers";
 import { timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
@@ -32,6 +33,8 @@ export async function POST(req: NextRequest) {
   const project = input.data;
   if (hostName(project.domain) !== row.hostname)
     return error("Select the workspace for this website before monitoring it.", 400);
+  const limited = await reserve(row.id, "visibility");
+  if (limited) return limited;
   const rows: Evidence[] = [];
   const failed: string[] = [];
   // Never send the target, competitors, audit or previous answers to the provider.

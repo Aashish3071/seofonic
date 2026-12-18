@@ -153,6 +153,7 @@ export async function collectDataset(state: WorkspaceState, opts: CollectOptions
       : null;
 
   // Search Console: the last 60 days, and the same weeks a year earlier for rule T5.
+  let searchProperty: string | undefined;
   let queryDays: QueryDay[] = [];
   const oauth = opts.workspaceId && consoleConfig(env);
   if (!oauth && !configured("search_console", env)) sources.push(notConnected("search_console"));
@@ -179,11 +180,13 @@ export async function collectDataset(state: WorkspaceState, opts: CollectOptions
       const accessToken = oauth ? await connection(opts.workspaceId!, property) : null;
       if (!accessToken && !configured("search_console",env)) throw Error("Connect Google Search Console in Connections.");
       const base = { accessToken: accessToken ?? undefined, serviceAccountJson: env.GOOGLE_SERVICE_ACCOUNT_JSON!, domain: site.domain, property, brandNames: names };
+      searchProperty = property;
       const recent = await get({ ...base, from: addDays(opts.today, -60), to: opts.today });
-      const yearAgo = await get({ ...base, from: addDays(opts.today, -364 - 35), to: addDays(opts.today, -364 + 2) }).catch(() => []);
+      const finished = recent.some(r => !r.provisional && r.impressions > 0);
+      const yearAgo = !finished ? [] : await get({ ...base, from: addDays(opts.today, -364 - 35), to: addDays(opts.today, -364 + 2) }).catch(() => []);
       queryDays = [...recent, ...yearAgo.map((r) => ({ ...r, provisional: false }))];
       sources.push(
-        queryDays.length
+        finished
           ? { source: "search_console", status: "connected", fetchedAt: now }
           : { source: "search_console", status: "not_enough_data", reason: "Search Console has no search data for this site yet." },
       );
@@ -258,6 +261,9 @@ export async function collectDataset(state: WorkspaceState, opts: CollectOptions
           },
   );
 
+  for (const source of sources) {
+    if (source.status === "error") console.error("seo.integration_failed", { workspaceId: opts.workspaceId, source: source.source });
+  }
   const fromChatGpt = fromScans(state.scans ?? [], site);
   const answers = [...fromChatGpt.answers, ...(state.aiAnswers ?? [])];
   sources.push(
@@ -273,6 +279,7 @@ export async function collectDataset(state: WorkspaceState, opts: CollectOptions
     asOf: opts.today,
     sources,
     pages,
+    searchProperty,
     queryDays,
     keywords,
     prompts: fromChatGpt.prompts,

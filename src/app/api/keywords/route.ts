@@ -1,3 +1,4 @@
+import { reserve } from "@/lib/store/limits";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import {
@@ -21,7 +22,7 @@ const AddKeywordSchema = z.object({
 export async function POST(request: Request) {
   const row = await access(request);
   if (row instanceof Response) return row;
-  const body = await request.json();
+  const body = await request.json().catch(() => null);
   const parsed = AddKeywordSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
@@ -30,7 +31,11 @@ export async function POST(request: Request) {
     );
   }
 
+  const limited = await reserve(row.id, "keywords");
+  if (limited) return limited;
   const data = parsed.data;
+  if (row.state.keywords.some(k => phraseKey(k.keyword) === phraseKey(data.keyword)))
+    return NextResponse.json({ error: "This keyword is already saved." }, { status: 409 });
   const intent = classifyIntent(data.keyword);
   const tailType = classifyTailType(data.keyword);
   let avgMonthlySearches = null as number | null;
@@ -55,6 +60,7 @@ export async function POST(request: Request) {
         source = provider.id === "dataforseo" ? "dataforseo" : "google_ads_keyword_planner";
       }
     } catch {
+      console.error("seo.keyword_lookup_failed", { workspaceId: row.id, provider: provider.id });
       // Keep the phrase even if a provider is down. Unknown values remain null.
     }
   }

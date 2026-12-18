@@ -1,4 +1,6 @@
 "use server";
+import { reserve } from "@/lib/store/limits";
+
 import { activeTrial } from "@/lib/trial";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
@@ -98,6 +100,8 @@ export async function onboard(form: FormData) {
     .safeParse(Object.fromEntries(form));
   if (!fields.success) redirect("/app?new=1&error=details");
   const { name, url, goal, market } = fields.data;
+  const limited = await reserve(ctx.user.id, "onboarding");
+  if (limited) redirect("/app?new=1&error=" + (limited.status === 429 ? "quota" : "unavailable"));
   let audit, host;
   try {
     const target = siteUrl(url);

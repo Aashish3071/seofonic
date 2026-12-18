@@ -269,7 +269,9 @@ export function PerformanceModule({ state, open }: { state: WorkspaceState; open
   const [tab, setTab] = useState<"queries" | "pages">("queries");
   const [band, setBand] = useState(-1);
   const sc = a?.sources.find((s) => s.source === "search_console");
-  if (!a?.search || !a.window)
+  const saved = a?.previousSearch;
+  const report = a?.search && a.window ? { search: a.search, window: a.window } : saved;
+  if (!report)
     return (
       <div className="wsEmpty">
         <h2>No search figures yet</h2>
@@ -286,13 +288,16 @@ export function PerformanceModule({ state, open }: { state: WorkspaceState; open
       </div>
     );
   type Row = { query?: string; page: string; clicks: number; impressions: number; ctr: number | null; position: number | null };
-  const depth = a.search.depth;
+  const depth = report.search.depth;
   const selected = tab === "queries" ? depth?.[band] : undefined;
-  const rows: Row[] = tab === "queries" ? selected?.rows ?? a.search.queries : a.search.pages;
+  const rows: Row[] = tab === "queries" ? selected?.rows ?? report.search.queries : report.search.pages;
   return (
     <div className="perf">
+      {saved && <p role="alert">The latest import failed. Showing the last successful report.{" "}
+        <button className="wsBtn" onClick={() => open("integrations")}>Check connection</button>
+      </p>}
       <p className="wsMuted">
-        Measured in Google Search Console, {formatDate(a.window.from)} to {formatDate(a.window.to)}. Position is
+        Measured in Google Search Console, {formatDate(report.window.from)} to {formatDate(report.window.to)}. Position is
         an impression-weighted average. Unreported searches have no rank here.
       </p>
       <div className="chartSwitch">

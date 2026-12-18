@@ -1,0 +1,52 @@
+name: SEOFONIC launch checks
+on:
+  push:
+    branches: [feat/launch-readiness, main]
+  pull_request:
+    branches: [main, feat/search-depth]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx --no-install tsc --noEmit
+      - name: Enable browser crawl tests
+        run: echo "CHROMIUM_PATH=$(command -v google-chrome)" >> "$GITHUB_ENV"
+      - run: npm test
+      - run: npm run build
+  limits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          PGUSER: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 5
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          psql -v ON_ERROR_STOP=1 -c 'create role anon; create role authenticated; create role service_role;'
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261218230000_operation_limits.sql
+          psql -v ON_ERROR_STOP=1 -f scripts/check-limits.sql
+          seq 1 24 | xargs -P 8 -I% psql -v ON_ERROR_STOP=1 -Atc "select public.seofonic_reserve('parallel','crawl',5,10)" > "$RUNNER_TEMP/counts"
+          test "$(grep -cx t "$RUNNER_TEMP/counts")" -eq 5
+          test "$(grep -cx f "$RUNNER_TEMP/counts")" -eq 19

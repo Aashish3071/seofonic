@@ -126,6 +126,7 @@ export interface Dataset {
   sources: SourceState[];
   /** One audit per crawled page. */
   pages: AuditReport[];
+  searchProperty?: string;
   queryDays: QueryDay[];
   keywords: KeywordIdea[];
   prompts: AiPrompt[];

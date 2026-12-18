@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { reserve } from "@/lib/store/limits";
 import { onWorkspaceSite, siteHost } from "@/lib/site";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -14,7 +16,7 @@ const AuditRequestSchema = z.object({
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
     const parsed = AuditRequestSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
@@ -25,6 +27,8 @@ export async function POST(request: Request) {
 
     const row = parsed.data.saveToWorkspace ? await access(request) : null;
     if (row instanceof Response) return row;
+    const limited = await reserve(row?.id ?? publicScope(request), "audit");
+    if (limited) return limited;
     const {
       page: fetched,
       report,
@@ -65,4 +69,9 @@ export async function POST(request: Request) {
         : "Failed to crawl and audit the target URL.";
     return NextResponse.json({ error: message }, { status: 422 });
   }
+}
+
+function publicScope(request: Request) {
+  const ip = process.env.VERCEL ? request.headers.get("x-vercel-forwarded-for") : null;
+  return "public:" + createHash("sha256").update(ip ?? "shared").digest("hex");
 }

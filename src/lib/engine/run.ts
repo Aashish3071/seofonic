@@ -40,6 +40,9 @@ export interface Analysis {
    * page: the top searches and pages by impressions. Absent without Search
    * Console, and on analyses saved before this was added.
    */
+  searchProperty?: string;
+  // Display only. Never used by scores, actions or discovery.
+  previousSearch?: { window: Period; search: NonNullable<Analysis["search"]> };
   search?: { depth?: ReturnType<typeof searchDepth>; queries: Pair[]; pages: (Totals & { page: string })[] };
 }
 
@@ -136,7 +139,14 @@ export async function analyse(data: Dataset, opts: AnalyseOptions): Promise<Anal
   );
   const { main, worthALook } = prioritise(open);
 
+  const previous = opts.previous;
+  const previousSearch = !ctx.window && data.searchProperty && previous?.searchProperty === data.searchProperty
+    && data.sources.some(s => s.source === "search_console" && s.status === "error")
+    ? previous.search && previous.window ? { search: previous.search, window: previous.window } : previous.previousSearch
+    : undefined;
   return {
+    searchProperty: data.searchProperty,
+    previousSearch,
     engineVersion: ENGINE_VERSION,
     ranAt: new Date().toISOString(),
     asOf: data.asOf,

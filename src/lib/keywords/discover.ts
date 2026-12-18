@@ -41,7 +41,13 @@ export async function discover(
     found.set(keyword, record);
     return record;
   }
-  for (const row of state.analysis?.search?.queries ?? []) {
+  const search = state.analysis?.search;
+  const candidates = [...(search?.queries ?? []), ...(search?.depth?.flatMap(b => b.rows) ?? [])];
+  const seen = new Set<string>();
+  for (const row of candidates.sort((a,b) => b.impressions - a.impressions)) {
+    const pair = JSON.stringify([row.query, row.page]);
+    if (seen.has(pair)) continue;
+    seen.add(pair);
     if (onWorkspaceSite(hostname, row.page)) add(row.query, "Search Console", row.page, row.position);
   }
   const repeated = new Map<string, Set<string>>();

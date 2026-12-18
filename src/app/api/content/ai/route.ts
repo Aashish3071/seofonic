@@ -1,3 +1,4 @@
+import { reserve } from "@/lib/store/limits";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { monthlyUsage, reviewArticle, withVersion } from "@/lib/content/articles";
@@ -38,6 +39,8 @@ export async function POST(request: Request) {
       { status: 429 },
     );
 
+  const limited = await reserve(first.id, "content");
+  if (limited) return limited;
   // The model can take a while; work from what's saved, then apply the
   // result to a fresh copy so changes made meanwhile aren't lost.
   let update: (a: ArticleRecord) => ArticleRecord;

@@ -58,6 +58,8 @@ const errors: Record<string, string> = {
   "about-save": "Your answers couldn’t be saved. Please try again.",
   site: "We couldn’t read that homepage. Check the public address and use its final domain after any redirects.",
   save: "Your website couldn’t be saved. Please try again.",
+  quota: "Daily website check limit reached. Try again after midnight UTC.",
+  unavailable: "Website checks are temporarily unavailable. Try again shortly.",
   dns: "The record was not found yet. Check the name and value, then retry after DNS updates.",
 };
 const sentMessages: Record<string, string> = {
@@ -137,7 +139,7 @@ export default async function AppPage({
           this TXT record at your DNS provider.
         </p>
         <p>
-          Host <code>_seofonic.{row.hostname}</code>
+          Host <code>_seofonic.{row.hostname}</code>. If your provider automatically adds {row.hostname}, enter only <code>_seofonic</code>.
         </p>
         <p>
           Value <code>seofonic={row.challenge}</code>

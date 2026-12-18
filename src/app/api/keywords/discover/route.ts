@@ -1,3 +1,4 @@
+import { reserve } from "@/lib/store/limits";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { access, saveWorkspaceState } from "@/lib/store/workspace";
@@ -20,6 +21,8 @@ export async function POST(request: Request) {
     const previous = state.discovery;
     if (previous && Date.now() - Date.parse(previous.createdAt) < 30_000)
       return NextResponse.json({ error: "Please wait 30 seconds before refreshing the suggestions." }, { status: 429 });
+    const limited = await reserve(row.id, "keywords");
+    if (limited) return limited;
     state.discovery = await discover(state, row.hostname, input.country);
   } else {
     const ids = new Set(input.ids);

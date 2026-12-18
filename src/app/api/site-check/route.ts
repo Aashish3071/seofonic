@@ -1,3 +1,4 @@
+import { reserve } from "@/lib/store/limits";
 import { NextResponse } from "next/server";
 import { crawlInFlight, fullCrawlOn, startFullCrawl } from "@/lib/crawler/background";
 import { crawlSite } from "@/lib/crawler/site";
@@ -20,6 +21,8 @@ export async function POST(request: Request) {
   if (row instanceof Response) return row;
   if (crawlInFlight(row.state.crawl))
     return NextResponse.json({ error: "A website check is already in progress." }, { status: 409 });
+  const limited = await reserve(row.id, "crawl");
+  if (limited) return limited;
   const start = workspaceOrigin(row.hostname, row.state.websiteDomain);
   try {
     const { home, ...check } = await crawlSite(start, { budgetMs: 40_000 });
@@ -40,6 +43,7 @@ export async function POST(request: Request) {
       try {
         await startFullCrawl(row.id, row.state.crawl.requestedAt);
       } catch {
+        console.error("seo.crawl_dispatch_failed", { workspaceId: row.id });
         row.state.crawl = {
           ...row.state.crawl,
           status: "failed",
@@ -54,6 +58,7 @@ export async function POST(request: Request) {
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (e) {
+    console.error("seo.quick_check_failed", { workspaceId: row.id });
     return NextResponse.json(
       { error: e instanceof Error ? `The home page couldn’t be read: ${e.message}` : "The home page couldn’t be read." },
       { status: 422 },
