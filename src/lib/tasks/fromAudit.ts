@@ -87,6 +87,11 @@ export function syncAuditTasks(
         checkedAt: stamp,
       } satisfies SeoTaskRecord;
     }
+    // Missing evidence (for example CrUX with too little traffic) is not a fix.
+    const checkId = task.sourceIssueId === "iss-indexability" ? "chk-indexable"
+      : task.sourceIssueId === "iss-ai-sameas" ? "chk-ai-entity"
+      : task.sourceIssueId.replace(/^iss-/, "chk-");
+    if (!report.checks.some(c => c.id === checkId && c.status === "pass")) return task;
     if (OPEN.has(task.lifecycle) || task.lifecycle === "monitoring") {
       return { ...task, lifecycle: "executed_verified", checkedAt: stamp } satisfies SeoTaskRecord;
     }

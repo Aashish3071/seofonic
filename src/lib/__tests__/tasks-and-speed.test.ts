@@ -139,6 +139,15 @@ describe("Audit findings become tasks", () => {
     expect(isOpenTask(title)).toBe(false);
   });
 
+  it("does not verify a fix when the latest check is missing or inconclusive", () => {
+    const tasks = syncAuditTasks([], audit("<title>Hi</title>"), now);
+    const fixed = audit(goodHead);
+    for (const checks of [[], fixed.checks.map(c => ({...c, status: "unknown" as const}))]) {
+      const after = syncAuditTasks(tasks, { ...fixed, checks }, now);
+      expect(after.find(t => t.sourceIssueId === "iss-title")?.lifecycle).toBe("queued");
+    }
+  });
+
   it("leaves tasks for other pages alone", () => {
     const other = syncAuditTasks([], { ...audit("<title>Hi</title>"), url: "https://example.com/about" }, now);
     const after = syncAuditTasks(other, audit(goodHead), now);
