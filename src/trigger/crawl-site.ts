@@ -1,4 +1,4 @@
-import { logger, task } from "@trigger.dev/sdk";
+import { AbortTaskRunError, logger, task } from "@trigger.dev/sdk";
 import { runFullCheck } from "@/lib/crawler/fullCheck";
 import { adminClient } from "@/lib/store/admin";
 
@@ -19,6 +19,11 @@ export const crawlSiteTask = task({
     const db = adminClient();
     if (!db) throw new Error("SUPABASE_SECRET_KEY isn’t set in Trigger.dev, so the crawl can’t save its result.");
     const result = await runFullCheck(db, payload.workspaceId, { requestedAt: payload.requestedAt });
+    // runFullCheck already recorded the terminal failure. A retry could
+    // return "gone" for that request and mask the error in Trigger.
+    if (result.status === "failed") {
+      throw new AbortTaskRunError(result.message || "Website check failed.");
+    }
     logger.info("crawl finished", { ...result });
     return result;
   },
