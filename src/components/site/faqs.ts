@@ -122,7 +122,7 @@ export const faqs = {
     },
     {
       q: "Can it publish to my website?",
-      a: "Not yet. WordPress publishing is coming soon, and nothing will be published without your approval.",
+      a: "Not yet. Publishing to any website is coming soon, and nothing will be published without your approval.",
     },
   ],
   seoPlanning: [

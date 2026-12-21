@@ -294,7 +294,7 @@ export default function HomePage() {
                     />
                   </svg>
                 </span>
-                WordPress
+                Your website
               </span>
               <span className="sources__note">Publish approved changes</span>
               <span>
@@ -717,8 +717,8 @@ export default function HomePage() {
                   <span className="tag tag--soon">Publishing coming soon</span>
                 </h4>
                 <p>
-                  You approve every change. Publishing straight to WordPress is
-                  coming soon.
+                  You approve every change. Publishing straight to your website,
+                  whatever it runs on, is coming soon.
                 </p>
               </div>
               <Link className="text-link" href={routes.contentReview}>
@@ -1228,7 +1228,8 @@ export default function HomePage() {
               <span className="tag tag--soon">Coming soon</span>
             </span>
             <span className="integrations__item">
-              WordPress <span className="tag tag--soon">Coming soon</span>
+              Publishing to any website{" "}
+              <span className="tag tag--soon">Coming soon</span>
             </span>
           </div>
         </div>

@@ -100,9 +100,9 @@ export default function ContentReviewPage() {
               body: "Attach the documents a claim comes from, so a reviewer can open them and check.",
             },
             {
-              name: "Publish to WordPress.",
+              name: "Publish to your website.",
               soon: true,
-              body: "Send an approved draft to your WordPress site.",
+              body: "Send an approved draft to your site, whatever it’s built on.",
               note: "Until then, copy the approved draft into your site editor.",
             },
           ],
