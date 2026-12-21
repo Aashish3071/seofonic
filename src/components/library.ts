@@ -294,4 +294,33 @@ export const guides = [
       ],
     ],
   },
+  {
+    slug: "blog/blog-posts-that-bring-customers",
+    description:
+      "Publishing blog posts that get views but no enquiries? Learn how to pick buyer-decision topics, answer real cost and fit questions honestly, and connect posts to your services.",
+    published: "2026-12-21",
+    updated: "2026-12-21",
+    name: "How to write blog posts that bring customers (not just readers)",
+    summary:
+      "Pick buyer-decision topics, answer real cost and fit questions honestly, and connect posts to your services.",
+    tool: 2,
+    sections: [
+      [
+        "Spot why most business blogs miss buyers",
+        "Broad definitions and generic tip lists attract casual readers rather than people comparing options or preparing to enquire.",
+      ],
+      [
+        "Use four buyer-decision blog formats",
+        "Focus on what drives cost, honest comparisons, realistic timelines, and who your service is—and isn’t—a good fit for.",
+      ],
+      [
+        "Answer the question early with real conditions",
+        "Put the direct answer in the first two paragraphs, include ranges and trade-offs, and avoid sounding like a commercial.",
+      ],
+      [
+        "Connect each post to one clear next step",
+        "Link naturally to the matching service, pricing, or audit page so interested readers know where to go next.",
+      ],
+    ],
+  },
 ];

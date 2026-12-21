@@ -54,6 +54,11 @@ const cards: Record<string, { name: string; summary: string }> = {
     summary:
       "Inspect crawler access, vague on-page claims, and third-party citation gaps when competitors appear in AI answers.",
   },
+  "blog/blog-posts-that-bring-customers": {
+    name: "Write blog posts that bring customers, not just readers",
+    summary:
+      "Shift from broad tip lists to cost, comparison, timeline, and fit questions that help real buyers decide.",
+  },
 };
 
 export default function BlogPage() {

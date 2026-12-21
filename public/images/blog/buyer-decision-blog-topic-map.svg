@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" role="img" aria-labelledby="title desc">
+  <title id="title">Buyer-Decision Blog Topic Map</title>
+  <desc id="desc">Comparison diagram showing generic reader-only blog topics on the left versus four buyer-decision blog formats (cost factors, comparisons, timelines, and fit) on the right, each connecting to a matching service page.</desc>
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8f7f4"/>
+      <stop offset="100%" stop-color="#eef3ef"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#14532d"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="400" rx="20" fill="url(#bgGrad)" stroke="#d6d3cb" stroke-width="1.5"/>
+
+  <text x="40" y="48" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="20" font-weight="700" fill="#111110">
+    Shift From Casual-Reader Topics to Buyer Decisions
+  </text>
+  <text x="40" y="72" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" fill="#57534e">
+    Turn real customer questions into articles that naturally connect to your service pages
+  </text>
+
+  <text x="40" y="112" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#78716c">
+    READER-ONLY TOPICS (LOW INTENT)
+  </text>
+  <text x="340" y="112" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#14532d">
+    BUYER-DECISION FORMATS
+  </text>
+  <text x="680" y="112" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11" font-weight="700" letter-spacing="0.08em" fill="#14532d">
+    NATURAL NEXT STEP
+  </text>
+
+  <!-- Row 1 -->
+  <rect x="40" y="128" width="240" height="54" rx="12" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.2"/>
+  <text x="58" y="152" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="600" fill="#57534e">&ldquo;What is [Topic]?&rdquo;</text>
+  <text x="58" y="170" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11" fill="#78716c">Attracts students &amp; browsers</text>
+  <line x1="284" y1="155" x2="328" y2="155" stroke="#14532d" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="340" y="128" width="280" height="54" rx="12" fill="#ffffff" stroke="#86efac" stroke-width="1.4"/>
+  <text x="358" y="152" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#111110">1. What Drives the Cost</text>
+  <text x="358" y="170" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11" fill="#57534e">Ranges, inclusions &amp; price factors</text>
+  <line x1="624" y1="155" x2="668" y2="155" stroke="#14532d" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="680" y="128" width="240" height="54" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.4"/>
+  <text x="698" y="152" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#064e3b">Pricing / Quote Page</text>
+  <text x="698" y="170" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11" fill="#047857">Clear packages &amp; estimate form</text>
+
+  <!-- Row 2 -->
+  <rect x="40" y="194" width="240" height="54" rx="12" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.2"/>
+  <text x="58" y="218" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="600" fill="#57534e">&ldquo;10 Tips for [Industry]&rdquo;</text>
+  <text x="58" y="236" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11" fill="#78716c">Generic advice with no decision</text>
+  <line x1="284" y1="221" x2="328" y2="221" stroke="#14532d" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="340" y="194" width="280" height="54" rx="12" fill="#ffffff" stroke="#86efac" stroke-width="1.4"/>
+  <text x="358" y="218" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#111110">2. Honest Comparisons</text>
+  <text x="358" y="236" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11" fill="#57534e">Option A vs. Option B trade-offs</text>
+  <line x1="624" y1="221" x2="668" y2="221" stroke="#14532d" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="680" y="194" width="240" height="54" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.4"/>
+  <text x="698" y="218" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#064e3b">Matching Service Page</text>
+  <text x="698" y="236" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11" fill="#047857">Scope, details &amp; booking link</text>
+
+  <!-- Row 3 -->
+  <rect x="40" y="260" width="240" height="54" rx="12" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.2"/>
+  <text x="58" y="284" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="600" fill="#57534e">Company News &amp; Updates</text>
+  <text x="58" y="302" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11" fill="#78716c">Rarely searched by new buyers</text>
+  <line x1="284" y1="287" x2="328" y2="287" stroke="#14532d" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="340" y="260" width="280" height="54" rx="12" fill="#ffffff" stroke="#86efac" stroke-width="1.4"/>
+  <text x="358" y="284" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#111110">3. Timelines &amp; Preparation</text>
+  <text x="358" y="302" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11" fill="#57534e">How long it takes &amp; what delays it</text>
+  <line x1="624" y1="287" x2="668" y2="287" stroke="#14532d" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="680" y="260" width="240" height="54" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.4"/>
+  <text x="698" y="284" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#064e3b">Consultation / Booking</text>
+  <text x="698" y="302" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11" fill="#047857">Availability &amp; next steps</text>
+
+  <!-- Row 4 -->
+  <rect x="40" y="326" width="240" height="54" rx="12" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.2"/>
+  <text x="58" y="350" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="600" fill="#57534e">Hard-Sell Product Pitches</text>
+  <text x="58" y="368" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11" fill="#78716c">Reads as biased marketing copy</text>
+  <line x1="284" y1="353" x2="328" y2="353" stroke="#14532d" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="340" y="326" width="280" height="54" rx="12" fill="#ffffff" stroke="#86efac" stroke-width="1.4"/>
+  <text x="358" y="350" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#111110">4. Who It Is (and Isn&rsquo;t) For</text>
+  <text x="358" y="368" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11" fill="#57534e">Honest fit criteria &amp; trade-offs</text>
+  <line x1="624" y1="353" x2="668" y2="353" stroke="#14532d" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="680" y="326" width="240" height="54" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.4"/>
+  <text x="698" y="350" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#064e3b">Free Check or Trial</text>
+  <text x="698" y="368" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="11" fill="#047857">Low-friction way to test fit</text>
+</svg>
