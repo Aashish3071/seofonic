@@ -88,7 +88,7 @@ export default function AboutPage() {
             </p>
             <p>
               Some connections are still on the way, including Google Search
-              Console, Google Keyword Planner and WordPress publishing. We mark
+              Console, Google Keyword Planner and publishing to your website. We mark
               those as coming soon wherever they appear, and we don’t describe
               them as working until they do.
             </p>

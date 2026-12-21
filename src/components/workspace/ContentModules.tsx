@@ -715,7 +715,7 @@ function DestinationSection({
         </label>
         <label>
           <input type="radio" name="publishKind" checked={kind === "webhook"} onChange={() => setKind("webhook")} disabled={disabled} />
-          Send approved articles to my site by webhook (WordPress, Webflow, Shopify, a headless CMS, or Zapier and Make)
+          Send approved articles to my site by webhook (any CMS or site builder, or Zapier and Make)
         </label>
       </div>
       {kind === "webhook" && (
