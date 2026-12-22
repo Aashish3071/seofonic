@@ -30,6 +30,7 @@ export const OPERATION_LABELS: Record<Operation, string> = {
   visibility: "AI answer checks",
   audit: "Free page checks",
   onboarding: "New websites added",
+  competitors: "Competitor checks",
 };
 
 export function utcDay(now = Date.now()) {
