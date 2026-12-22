@@ -1,0 +1,116 @@
+/* Competitors tab (PRD FR-006). Uses the workspace's own colours and sizes. */
+.desk .cmpDesk {
+  display: grid;
+  gap: 20px;
+}
+.desk .cmpForm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.desk .cmpForm input,
+.desk .cmpForm select,
+.desk .cmpActions select {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+}
+.desk .cmpForm input {
+  flex: 1 1 200px;
+}
+.desk .cmpHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: start;
+  gap: 12px;
+}
+.desk .cmpActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.desk .cmpFigures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+.desk .cmpFigures > div {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-alt);
+}
+.desk .cmpFigures span {
+  color: var(--ink-faint);
+  font-size: 12px;
+  font-weight: 600;
+}
+.desk .cmpFigures b {
+  font-size: 20px;
+  font-weight: 600;
+}
+.desk .cmpGaps {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.desk .cmpGaps li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.desk .cmpGaps li > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.desk .cmpGaps a,
+.desk .cmpPages a {
+  overflow-wrap: anywhere;
+}
+.desk .cmpPages {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  padding-left: 18px;
+  font-size: 14px;
+  list-style: disc;
+}
+.desk .cmpCard .tableWrap,
+.desk .cmpDesk .tableWrap {
+  overflow-x: auto;
+}
+.desk .cmpTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.desk .cmpTable :is(th, td) {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.desk .cmpTable th {
+  color: var(--ink-faint);
+  font-weight: 600;
+}
+.desk .cmpDesk code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface-sunk);
+  font-size: 13px;
+}

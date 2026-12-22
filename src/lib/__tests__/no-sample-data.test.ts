@@ -102,7 +102,7 @@ describe("Saved workspaces are cleared of sample data when read", () => {
     const s = state({
       competitors: [
         { id: "c1", domain: "rival.test", type: "business", overlapPercent: 64, topicGapCount: 9, topMissingTopics: ["x"], observableSchema: [] },
-      ],
+      ] as unknown as WorkspaceState["competitors"],
       gscMetrics: [{ date: "2026-12-01", query: "q", page: "/", clicks: 12, impressions: 400, ctr: 3, position: 8, branded: false }],
       recommendations: [
         { id: "r1", triggerType: "striking_distance_11_20", page: "/", query: null, evidence: "e", recommendedAction: "a", confidence: "high", cooldownUntil: "2026-12-30" },
@@ -121,6 +121,11 @@ describe("Saved workspaces are cleared of sample data when read", () => {
     expect(tidy.recommendations).toEqual([]);
     expect(tidy.integrations).toEqual([]);
     expect(tidy.tasks.map((t) => t.id)).toEqual(["t2"]);
+  });
+
+  it("keeps competitors the user added", () => {
+    const added = { id: "cmp-1", domain: "rival.test", name: "Rival", type: "business" as const, source: "user" as const, addedAt: "2026-12-22T00:00:00Z" };
+    expect(tidyState(state({ competitors: [added] })).competitors).toEqual([added]);
   });
 
   it("drops the score of a keyword with no monthly searches", () => {
