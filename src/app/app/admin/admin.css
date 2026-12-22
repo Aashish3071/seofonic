@@ -1,0 +1,65 @@
+/* The admin panel at /app/admin. Builds on the account page's settings cards. */
+
+.sf .settings.admin {
+  max-width: 1120px;
+}
+.sf .admin h3 {
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+.sf .admin__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+}
+.sf .admin__stats > div {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--bg-alt);
+}
+.sf .admin__stats dt {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+.sf .admin__stats dd {
+  margin: 0;
+  font-size: var(--text-h3);
+  font-weight: 600;
+}
+.sf .admin__stats small {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+.sf .admin__scroll {
+  overflow-x: auto;
+}
+.sf .admin__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+.sf .admin__table :is(th, td) {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.sf .admin__table thead th {
+  color: var(--ink-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.sf .admin__table tbody th {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.sf .admin__warn {
+  color: var(--danger, #b42318);
+}
+.sf .admin__ok {
+  color: var(--success, #067647);
+}
