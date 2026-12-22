@@ -376,3 +376,17 @@
 .sf .account__note a {
   white-space: nowrap;
 }
+.sf .account__form label.settings__check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  font-weight: 400;
+}
+.sf .account__form .settings__check input {
+  width: 18px;
+  min-height: 18px;
+  height: 18px;
+  margin-top: 2px;
+  padding: 0;
+  flex: none;
+}

@@ -23,6 +23,7 @@ import {
   invite,
   leaveSite,
   removeMember,
+  saveEmails,
   selectSite,
   setPassword,
   signOutEverywhere,
@@ -51,6 +52,7 @@ const errors: Record<string, string> = {
   about:
     "Answer the required questions: your name, company name, role and team size. A company website must be a public address like yourbusiness.com.",
   "about-save": "Your answers weren’t saved. Please try again.",
+  emails: "Your email choices weren’t saved. Please try again.",
   "delete-account":
     "Your account couldn’t be deleted. Nothing was removed. Try again, or contact us.",
 };
@@ -60,6 +62,7 @@ const done: Record<string, string> = {
     "Invitation saved. Tell them to sign in at seofonic.com/app with that email address.",
   updated: "Saved.",
   about: "Your details are saved.",
+  emails: "Your email choices are saved.",
   left: "You’ve left that website.",
   "site-deleted": "The website and everything saved for it have been deleted.",
 };
@@ -102,10 +105,23 @@ export default async function AccountPage({
   if (!ctx) redirect("/app");
   const { error, done: ok } = await searchParams;
   const client = await account();
-  const [membersRes, invitesRes] = await Promise.all([
+  const [membersRes, invitesRes, emailsRes] = await Promise.all([
     client.from("seofonic_members").select("*").order("created_at"),
     client.from("seofonic_invites").select("*").order("created_at"),
+    client
+      .from("seofonic_email_settings")
+      .select("weekly, monthly, alerts")
+      .eq("user_id", ctx.user.id)
+      .maybeSingle(),
   ]);
+  // Undefined until the email migration is applied, so the section stays hidden.
+  const emails = emailsRes.error
+    ? undefined
+    : ((emailsRes.data ?? { weekly: true, monthly: true, alerts: true }) as {
+        weekly: boolean;
+        monthly: boolean;
+        alerts: boolean;
+      });
   const members = (membersRes.data ?? []) as Member[];
   const invites = ((invitesRes.data ?? []) as Invite[]).filter(
     (i) => Date.parse(i.expires_at) > Date.now(),
@@ -394,6 +410,66 @@ export default async function AccountPage({
               </section>
             );
           })}
+
+          {emails && (
+            <section
+              className="settings__card"
+              id="emails"
+              aria-labelledby="s-emails"
+            >
+              <h2 id="s-emails">Emails</h2>
+              <p className="settings__note">
+                Seofonic emails you about every website you can open. Each
+                email uses only what Seofonic has checked on that website.
+              </p>
+              <form action={saveEmails} className="account__form">
+                <label className="settings__check">
+                  <input
+                    type="checkbox"
+                    name="weekly"
+                    defaultChecked={emails.weekly}
+                  />{" "}
+                  Weekly report, on Mondays: what was fixed and published,
+                  problems, approvals waiting and what’s coming up
+                </label>
+                <label className="settings__check">
+                  <input
+                    type="checkbox"
+                    name="monthly"
+                    defaultChecked={emails.monthly}
+                  />{" "}
+                  Monthly report, on the 1st: the same for the whole month
+                </label>
+                <label className="settings__check">
+                  <input
+                    type="checkbox"
+                    name="alerts"
+                    defaultChecked={emails.alerts}
+                  />{" "}
+                  Alerts: a check or publish that failed, a connection that
+                  stopped working, a critical problem, or a used-up allowance
+                </label>
+                <Submit busy="Saving…">Save email choices</Submit>
+              </form>
+              {ctx.row && (
+                <p className="settings__note">
+                  See what you’d get today for {ctx.row.hostname}:{" "}
+                  <a href="/api/reports/preview?kind=weekly" target="_blank">
+                    weekly report
+                  </a>
+                  ,{" "}
+                  <a href="/api/reports/preview?kind=monthly" target="_blank">
+                    monthly report
+                  </a>{" "}
+                  or{" "}
+                  <a href="/api/reports/preview?kind=alerts" target="_blank">
+                    alerts
+                  </a>
+                  .
+                </p>
+              )}
+            </section>
+          )}
 
           <section className="settings__card" aria-labelledby="s-data">
             <h2 id="s-data">Your data</h2>

@@ -105,7 +105,8 @@ export function crawlHealth(sites: SiteRow[], now = Date.now()) {
  */
 export const SETUP_KEYS: { keys: string[]; label: string; needed: string; any?: boolean }[] = [
   { keys: ["SUPABASE_SECRET_KEY", "SUPABASE_SERVICE_ROLE_KEY"], any: true, label: "Supabase secret key", needed: "Daily limits, the weekly re-run, scheduled publishing and this panel." },
-  { keys: ["CRON_SECRET"], label: "Cron secret", needed: "The weekly re-run and scheduled publishing." },
+  { keys: ["CRON_SECRET"], label: "Cron secret", needed: "The weekly re-run, scheduled publishing, report and alert emails." },
+  { keys: ["RESEND_API_KEY", "EMAIL_FROM"], label: "Resend email sending", needed: "Weekly and monthly reports and alerts by email." },
   { keys: ["TRIGGER_SECRET_KEY"], label: "Trigger.dev secret key", needed: "The 100-page background crawler." },
   { keys: ["FREEMODEL_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "ANTHROPIC_API_KEY"], any: true, label: "An AI model key", needed: "AI briefs, drafts, the assistant and the analysis writer." },
   { keys: ["GOOGLE_SERVICE_ACCOUNT_JSON"], label: "Search Console service account", needed: "Clicks, impressions and positions." },

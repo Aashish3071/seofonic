@@ -137,6 +137,11 @@ const sections: LegalSection[] = [
         <li>
           <strong>OpenAI</strong>, when used, for AI analysis and drafts.
         </li>
+        <li>
+          <strong>Resend</strong>, when switched on, sends the weekly and
+          monthly reports and alerts you choose on your account page, to the
+          email address of each person with access to a website.
+        </li>
       </ul>
     ),
   },
