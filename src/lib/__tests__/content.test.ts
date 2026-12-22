@@ -387,10 +387,10 @@ describe("publishing to any site", () => {
     await publishByWebhook(state, id, "Asha", NOW, { fetcher });
     expect(state.articles[0].publication?.url).toBeNull();
     expect(state.articles[0].publication?.note).toMatch(/isn’t on sweetcrumb.example/);
-    const fetcher = (async () => new Response(null, { status: 204 })) as unknown as typeof fetch;
+    const accepts = (async () => new Response(null, { status: 204 })) as unknown as typeof fetch;
     // Taking a post down needs its own confirmation.
-    await expect(unpublishByWebhook(state, id, NOW, { fetcher })).rejects.toThrow(/separate confirmation/);
-    const down = await unpublishByWebhook(state, id, NOW, { fetcher, confirmed: true });
+    await expect(unpublishByWebhook(state, id, NOW, { fetcher: accepts })).rejects.toThrow(/separate confirmation/);
+    const down = await unpublishByWebhook(state, id, NOW, { fetcher: accepts, confirmed: true });
     expect(down.ok).toBe(true);
     expect(state.articles[0].state).not.toBe("published");
     expect(state.articles[0].approval).toBeUndefined();
