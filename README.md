@@ -33,6 +33,12 @@ Briefs, drafts, the AI agent and the analysis's suggested titles can run on a [F
 
 AI answer sampling (rules A4 and A5) and the visibility pilot still use `GEMINI_API_KEY` and `OPENAI_API_KEY`, because they measure what Gemini and ChatGPT themselves answer.
 
+## Competitors (FR-006)
+
+The Competitors tab tracks up to five competitors per website, each marked as competing for the sale (a business) or for the click (a guide, directory or blog). Compare reads up to 15 of a competitor's public pages with the same whole-site check (robots.txt respected, no speed lookup) and compares them with this website's latest check: page topics from each page's main heading or title, which of them this website has a page on, structure measures and schema types. A topic gap can be saved as a keyword, which puts it in the 30-day plan. Competitors are saved in the workspace; no database change is needed.
+
+"Who ranks for your keywords" lists the sites in Google's top 10 for up to five saved keywords, from DataForSEO's live search results. It stays off until `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD` are set in Vercel, and runs only when someone presses the button: each keyword is one paid request. Daily attempts share the `competitors` limit (`SEO_LIMIT_COMPETITORS`, default 12 per website).
+
 ## Seofonic's own crawler (background job)
 
 The whole-site check has two parts. The quick check (`src/lib/crawler/site.ts`) reads up to 25 pages inside the `/api/site-check` request. Seofonic's own crawler (`src/lib/crawler/deep.ts`, built on Crawlee) reads up to 100 pages, respects robots.txt, fetches pages over plain HTTP first and opens a headless Chromium (Playwright) only for pages that show their content with JavaScript. A browser can't run inside a Vercel function, so the crawler runs as a [Trigger.dev](https://trigger.dev) task (`src/trigger/crawl-site.ts`) and saves its result to the workspace with the Supabase secret key.

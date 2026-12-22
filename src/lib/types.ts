@@ -142,14 +142,90 @@ export interface KeywordRecord {
   refreshedAt: string;
 }
 
-export interface CompetitorGap {
+/**
+ * A competitor the user named (business) or one found in search results
+ * (serp), with the latest comparison of its pages against this website.
+ * Everything in it was read from the competitor's public pages or a
+ * licensed search source; nothing is estimated.
+ */
+export interface Competitor {
   id: string;
+  /** Host name without www, such as "rival.com". */
   domain: string;
+  /** The name to look for in AI answers. The domain when the user gave none. */
+  name: string;
+  /** "business": competes for the sale. "serp": competes for the click in search results. */
   type: "business" | "serp";
-  overlapPercent: number;
-  topicGapCount: number;
-  topMissingTopics: string[];
-  observableSchema: string[];
+  /** How it got on the list: typed in by the user, or taken from a search results check. */
+  source: "user" | "serp_check";
+  addedAt: string;
+  addedBy?: string;
+  comparison?: CompetitorComparison;
+}
+
+/** Older name, kept so earlier imports still compile. */
+export type CompetitorGap = Competitor;
+
+export interface CompetitorPage {
+  url: string;
+  title: string;
+  /** What the page is about, from its main heading or title. Empty for pages like Contact or Privacy. */
+  topic: string;
+  words: number;
+  schemaTypes: string[];
+  /** Whether one of this website's checked pages has a title or heading on the same topic. Null when none were checked. */
+  covered: boolean | null;
+  /** The page on this website that covers it, when one does. */
+  coveredBy?: string;
+}
+
+export interface SiteStructure {
+  pages: number;
+  medianWords: number | null;
+  /** Share of pages, in percent, with each of these. Null when no page was read. */
+  withSchema: number | null;
+  withMetaDescription: number | null;
+  withOneH1: number | null;
+  readableWithoutJs: number | null;
+  medianInternalLinks: number | null;
+  llmsTxt: "pass" | "fail" | "unknown";
+  schemaTypes: string[];
+}
+
+export interface CompetitorComparison {
+  checkedAt: string;
+  status: "done" | "failed";
+  /** Why the check failed, in plain words. */
+  message?: string;
+  startUrl?: string;
+  pagesFound?: number;
+  pagesSkipped?: number;
+  pages: CompetitorPage[];
+  /** Pages with a topic, and how many of those this website also covers. */
+  topics: { theirs: number; shared: number | null };
+  /** Share of their topics this website also covers, in percent. Null when nothing could be compared. */
+  overlapPercent: number | null;
+  them: SiteStructure;
+  /** This website's figures from its own latest check, for the same measures. Null when it has none. */
+  you: SiteStructure | null;
+  /** Schema types on their pages and not on any checked page of this website. */
+  schemaTheyHave: string[];
+}
+
+/** Who ranks in Google's top 10 for this website's saved keywords, from a licensed search source. */
+export interface SerpCheck {
+  checkedAt: string;
+  provider: "dataforseo";
+  country: string;
+  keywords: string[];
+  /** Keywords whose lookup failed, each with the reason. */
+  failed: { keyword: string; reason: string }[];
+  /** Your own best position for each keyword, null when not in the top 10. */
+  you: { keyword: string; position: number | null; url: string | null }[];
+  domains: {
+    domain: string;
+    results: { keyword: string; position: number; url: string; title: string }[];
+  }[];
 }
 
 export interface QaBreakdown {
@@ -431,7 +507,9 @@ export interface WorkspaceState {
   latestAudit: AuditReport;
   keywords: KeywordRecord[];
   discovery?: { items: KeywordRecord[]; note: string; createdAt: string; country: string };
-  competitors: CompetitorGap[];
+  competitors: Competitor[];
+  /** The latest check of who ranks for the saved keywords. Absent until the user runs one. */
+  serpCheck?: SerpCheck;
   articles: ArticleRecord[];
   /** The 30-day content plan. Absent until the user builds one. */
   contentPlan?: ContentPlan;

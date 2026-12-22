@@ -5,8 +5,9 @@ import { KeywordDiscovery } from "./KeywordDiscovery";
 import { AnswerReview } from "./AnswerReview";
 import { Dashboard } from "./Dashboard";
 import { ActionsModule } from "./ActionsModule";
-import { ComingLater, ConnectionsModule, PerformanceModule, SitePages } from "./EngineModules";
+import { ConnectionsModule, PerformanceModule, SitePages } from "./EngineModules";
 import { CalendarModule, ContentModule } from "./ContentModules";
+import { CompetitorsModule } from "./CompetitorsModule";
 import type { SourceState } from "@/lib/engine/model";
 import { dueForRerun } from "@/lib/engine/schedule";
 import React, { useEffect, useState } from "react";
@@ -43,12 +44,12 @@ const NAV_ITEMS = [
   { id: "audit", label: "Website check", icon: Search, group: "Research" },
   { id: "answers", label: "AI SEO", icon: MessagesSquare },
   { id: "keywords", label: "Keywords", icon: Globe },
+  { id: "competitors", label: "Competitors", icon: Users },
   { id: "content", label: "Content", icon: FileText, group: "Write" },
   { id: "calendar", label: "Calendar", icon: Calendar },
   { id: "analytics", label: "Performance", icon: BarChart3, group: "Measure" },
   { id: "integrations", label: "Connections", icon: Plug },
   { id: "settings", label: "Settings", icon: Settings },
-  { id: "competitors", label: "Competitors", icon: Users, group: "Coming later", later: true },
 ] as const;
 
 /** Older links: the task list is now part of the Action list. */
@@ -73,9 +74,12 @@ export function WorkspaceShell({
   hostname = "",
   aiProvider = null,
   isOwner = false,
+  serpEnabled = false,
 }: {
   /** Only the owner may change what Seofonic does on its own. */
   isOwner?: boolean;
+  /** Whether a licensed search results source (DataForSEO) is set up. */
+  serpEnabled?: boolean;
   /** The AI model that writes briefs and drafts, or null when no AI key is set. */
   aiProvider?: string | null;
   /** Source states read from the server's settings, shown until the first analysis. */
@@ -382,7 +386,8 @@ export function WorkspaceShell({
       "Check one page now, or see the pages the latest whole-site check read. The Action list updates after each check.",
     keywords:
       "Choose your target market and find phrases your customers search for.",
-    competitors: "Competitor tracking isn’t built yet.",
+    competitors:
+      "Compare your pages with the competitors you name, and see who ranks for your keywords.",
     content:
       "Plan articles from your own data, write and check them, approve them, and publish to any kind of site.",
     calendar: "Planned topics and articles by week, with their publishing dates.",
@@ -555,7 +560,22 @@ export function WorkspaceShell({
               </>
             )}
             {activeTab === "competitors" && (
-              <ComingLater what="Seofonic will compare your pages with the competitors you name. Until then nothing is shown here, so no figures are made up." />
+              <CompetitorsModule
+                state={state}
+                workspaceId={workspaceId}
+                readOnly={!canRun}
+                serpEnabled={serpEnabled}
+                busy={busy}
+                onState={(patch) => setState((prev) => ({ ...prev, ...patch }))}
+                onAddKeyword={(topic) =>
+                  void handleAddKeyword({
+                    keyword: topic.slice(0, 160),
+                    avgMonthlySearches: null,
+                    organicDifficultyEstimate: null,
+                    cluster: "Competitor topics",
+                  })
+                }
+              />
             )}
             {activeTab === "content" && (
               <ContentModule

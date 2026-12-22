@@ -28,6 +28,7 @@ import { selectSite } from "./account/actions";
 import { ROLE_LABELS } from "@/lib/store/roles";
 import { Submit } from "./Submit";
 import { sourceStatesFromEnv } from "@/lib/engine/sources/env";
+import { serpConfigured } from "@/lib/competitors/serp";
 import { aiProvider } from "@/lib/llm/gateway";
 import { publicState } from "@/lib/content/publish";
 import { consoleConfig, connection } from "@/lib/seo/console";
@@ -199,6 +200,7 @@ export default async function AppPage({
         )}
         view={view}
         aiProvider={aiProvider()}
+        serpEnabled={serpConfigured()}
         initialState={publicState(row.state)}
       />
     );

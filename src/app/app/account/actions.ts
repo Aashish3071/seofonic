@@ -198,3 +198,25 @@ export async function deleteAccount(form: FormData) {
       jar.delete(c.name);
   redirect("/app?sent=deleted");
 }
+
+export async function saveEmails(form: FormData) {
+  const ctx = await signedIn();
+  const choice = (name: string) => form.get(name) === "on";
+  const values = {
+    weekly: choice("weekly"),
+    monthly: choice("monthly"),
+    alerts: choice("alerts"),
+  };
+  // Row policies keep each person to their own row; user_id fills itself in.
+  const settings = (await account()).from("seofonic_email_settings");
+  const changed = await settings
+    .update(values)
+    .eq("user_id", ctx.user.id)
+    .select("user_id");
+  const { error } =
+    !changed.error && !changed.data?.length
+      ? await settings.insert(values)
+      : changed;
+  if (error) back("error=emails");
+  back("done=emails");
+}

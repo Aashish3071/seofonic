@@ -5,9 +5,10 @@
  * - Business details the first website check filled with stand-in text,
  *   such as "Organic demo requests / free trial signups (verify with owner)",
  *   become empty, so the workspace asks for them.
- * - Competitor gaps, search rows, suggested updates and connection toggles
- *   come only from the sample data of the first version: nothing in Seofonic
- *   fills them now, so whatever is left in them is emptied.
+ * - Search rows, suggested updates and connection toggles come only from
+ *   the sample data of the first version: nothing in Seofonic fills them
+ *   now, so whatever is left in them is emptied. Competitors keep only the
+ *   ones the user added in this version; the sample rows are dropped.
  * - Tasks that didn't come from a website check (the sample approval queue)
  *   are dropped. Tasks from checks are kept as they are.
  * - Keyword scores are worked out again, so a phrase without monthly searches
@@ -20,6 +21,7 @@ import type { BusinessProfileField, WorkspaceState } from "@/lib/types";
 import { pagesFor } from "@/lib/engine/collect";
 import { rescoreKeyword } from "@/lib/keywords/engine";
 import { modeOf } from "@/lib/agent/modes";
+import { isCompetitor } from "@/lib/competitors/compare";
 
 /** Stand-in text that older website checks saved as business details. */
 export const STAND_IN_DETAILS = new Set([
@@ -47,7 +49,7 @@ export function tidyState<T extends WorkspaceState>(state: T, hostname = hostNam
     businessProfile: (state.businessProfile ?? []).map(tidyDetail),
     keywords: (state.keywords ?? []).map((k) => rescoreKeyword(k, pages)),
     tasks: (state.tasks ?? []).filter((t) => !!t.sourceIssueId),
-    competitors: [],
+    competitors: (state.competitors ?? []).filter(isCompetitor),
     gscMetrics: [],
     recommendations: [],
     integrations: [],

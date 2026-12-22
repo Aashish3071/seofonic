@@ -6,6 +6,7 @@ export const caps = {
   crawl: [8, 200], analysis: [20, 400], keywords: [40, 800],
   assistant: [30, 600], content: [12, 200], visibility: [4, 60],
   audit: [30, 1000], onboarding: [12, 300],
+  competitors: [12, 300],
 } as const;
 export type Operation = keyof typeof caps;
 function limit(key: string, fallback: number, env: Record<string, string | undefined> = process.env) {
