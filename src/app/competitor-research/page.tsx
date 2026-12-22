@@ -82,7 +82,7 @@ export default function CompetitorResearchPage() {
             ],
             [
               "Hand you a spreadsheet.",
-              "Turns each gap into a task with a suggested first edit.",
+              "Lets you save each gap as a keyword, so it goes into your 30-day plan.",
             ],
           ],
         },
@@ -102,8 +102,8 @@ export default function CompetitorResearchPage() {
               body: "See whether a page competes for the sale or only for the click, because each needs a different response.",
             },
             {
-              name: "First edit.",
-              body: "A suggested change for each gap, written for your page and checked by someone who knows the facts.",
+              name: "Into your plan.",
+              body: "Save any gap as a keyword and it joins your 30-day content plan, where you can brief and draft the page.",
             },
           ],
         },
@@ -134,8 +134,8 @@ export default function CompetitorResearchPage() {
           ],
         },
         also: [
-          "A sample comparison to explore in the trial",
-          "Any gap turned into a task with an owner",
+          "Compare up to five competitors in the trial",
+          "Any gap saved as a keyword for your 30-day plan",
           "Works with keyword research to pick the search first",
         ],
         faq: {
