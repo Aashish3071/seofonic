@@ -38,7 +38,7 @@ export function siteFrom(state: WorkspaceState): Site {
   const brand = state.businessProfile.find((f) => f.key === "brand_name")?.value?.trim() || state.organizationName;
   const scanCompetitors = (state.scans ?? []).flatMap((s) => s.project.competitors.split(","));
   const competitors = [
-    ...state.competitors.filter((c) => c.type === "business").map((c) => ({ name: hostOf(c.domain), domain: hostOf(c.domain) })),
+    ...(state.competitors ?? []).filter((c) => c.type === "business").map((c) => ({ name: c.name?.trim() || hostOf(c.domain), domain: hostOf(c.domain) })),
     ...scanCompetitors.map((n) => n.trim()).filter(Boolean).map((name) => ({ name })),
   ];
   return {
