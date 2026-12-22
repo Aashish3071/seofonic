@@ -77,6 +77,12 @@ export interface Recommendation {
   severity: Severity;
   /** Stops search engines or AI search from reading the site. */
   blocker: boolean;
+  /**
+   * Set when the fix changes robots rules, canonical tags, indexing or
+   * redirects (PRD FR-017): never done by Seofonic, in any agent mode, and
+   * worth a separate review before anyone changes the site.
+   */
+  highRisk?: string;
   owner: string;
   fixBy: string;
   checkAfter: CheckWindow;
@@ -241,6 +247,15 @@ function stakeShareFor(f: Finding, data: Dataset, period: Period | null): number
   }
 }
 
+/** Why a fix is a high-risk change to the site, or undefined when it isn't one. */
+export function highRiskOf(actionType: string, issueId?: string): string | undefined {
+  if (actionType === "allow_ai_crawlers" || issueId === "iss-ai-crawlers") return "It changes your robots rules.";
+  if (actionType === "merge_pages") return "It usually means a redirect or a canonical tag.";
+  if (issueId === "iss-canonical") return "It changes a canonical tag.";
+  if (issueId === "iss-indexability") return "It changes whether search engines may list a page.";
+  return undefined;
+}
+
 /** Turns findings into recommendations, before ordering. */
 export function buildRecommendations(
   findings: Finding[],
@@ -278,9 +293,15 @@ export function buildRecommendations(
       query: f.subject.query,
       status: "open",
       stakeShare: stakeShareFor(f, data, window),
+      ...withHighRisk(rule.action.type, f.data.issueId as string | undefined),
     };
   });
   return mergeOverlaps(recs, findings);
+}
+
+function withHighRisk(actionType: string, issueId?: string) {
+  const reason = highRiskOf(actionType, issueId);
+  return reason ? { highRisk: reason } : {};
 }
 
 /** A title or description problem on a page that T1 already covers joins T1's action. */

@@ -3,8 +3,15 @@ import { publicState } from "@/lib/content/publish";
 import { z } from "zod";
 import { access, saveWorkspaceState } from "@/lib/store/workspace";
 import type { TaskLifecycleState } from "@/lib/types";
+import { agentSettingsFor } from "@/lib/agent/modes";
+import { applyModeToArticles } from "@/lib/content/workflow";
 
 const PatchWorkspaceSchema = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("set_agent_mode"),
+    mode: z.enum(["advisory", "supervised", "autonomous"]),
+    autoPublish: z.boolean().optional(),
+  }),
   z.object({
     action: z.literal("update_profile_field"),
     key: z.string().max(100),
@@ -60,7 +67,15 @@ export async function PATCH(request: Request) {
   const state = row.state;
   const payload = parsed.data;
 
-  if (payload.action === "update_profile_field") {
+  if (payload.action === "set_agent_mode") {
+    // What Seofonic may do on its own is the owner's decision alone.
+    if (row.role !== "owner")
+      return NextResponse.json({ error: "Only the website’s owner can change what Seofonic may do on its own." }, { status: 403 });
+    const now = new Date();
+    state.agentMode = payload.mode;
+    state.agentSettings = agentSettingsFor(payload.mode, { autoPublish: payload.autoPublish }, row.actor, now);
+    applyModeToArticles(state, now);
+  } else if (payload.action === "update_profile_field") {
     if (payload.key === "brand_name") state.organizationName = payload.value;
     if (payload.key === "geography") state.marketLocale = payload.value;
     state.businessProfile = state.businessProfile.map((field) =>

@@ -155,6 +155,7 @@ export default async function AppPage({
         key={row.id}
         workspaceId={row.id}
         readOnly={row.role === "viewer"}
+        isOwner={row.role === "owner"}
         sources={sources}
         searchOAuth={oauth}
         serviceAccount={serviceAccountEmail(process.env.GOOGLE_SERVICE_ACCOUNT_JSON)}

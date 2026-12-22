@@ -19,6 +19,7 @@ import { hostName } from "@/lib/answers";
 import type { BusinessProfileField, WorkspaceState } from "@/lib/types";
 import { pagesFor } from "@/lib/engine/collect";
 import { rescoreKeyword } from "@/lib/keywords/engine";
+import { modeOf } from "@/lib/agent/modes";
 
 /** Stand-in text that older website checks saved as business details. */
 export const STAND_IN_DETAILS = new Set([
@@ -40,6 +41,8 @@ export function tidyState<T extends WorkspaceState>(state: T, hostname = hostNam
     ...state,
     websiteDomain: hostname ? workspaceOrigin(hostname, state.websiteDomain) : state.websiteDomain,
     crawl: visibleCrawl(state.crawl),
+    // A missing or unknown mode reads as the default, supervised.
+    agentMode: modeOf(state),
     scans: state.scans?.filter((scan) => hostname && hostName(scan.project.domain) === hostname),
     businessProfile: (state.businessProfile ?? []).map(tidyDetail),
     keywords: (state.keywords ?? []).map((k) => rescoreKeyword(k, pages)),

@@ -11,6 +11,7 @@ import type { ArticleRecord, ArticleState, PlanItem, WorkspaceState } from "@/li
 import { reviewArticle, slugify, withVersion } from "./articles";
 import { addDays, buildPlan, day, intentOf } from "./plan";
 import { briefFromData } from "./ai";
+import { autoPublishBlocker, decide } from "@/lib/agent/modes";
 
 export { articleStatus } from "./labels";
 
@@ -312,7 +313,56 @@ export function applyContentAction(state: WorkspaceState, a: ContentAction, ctx:
  */
 export function scheduledOrReady(state: WorkspaceState, a: ArticleRecord, now: Date): ArticleState {
   const webhook = state.publishing?.kind === "webhook" && !!state.publishing.webhookUrl;
+  // In advisory mode nothing is sent, so an approved article waits for a person.
+  if (!decide(state, "publish_scheduled", { article: a }).allowed) return "pending approval";
   return webhook && a.scheduledDate && a.scheduledDate > day(now) ? "scheduled" : "pending approval";
+}
+
+/**
+ * After the mode changes: approved articles that are not live move between
+ * scheduled and waiting, so nothing stays queued that the new mode forbids.
+ */
+export function applyModeToArticles(state: WorkspaceState, now: Date): void {
+  const at = now.toISOString();
+  for (const a of state.articles) {
+    if (!a.approval || (a.state !== "scheduled" && a.state !== "pending approval")) continue;
+    // An approval Seofonic gave under a pre-authorization ends with that pre-authorization.
+    if (a.approval.auto && !decide(state, "auto_publish").allowed) {
+      putArticle(state, { ...a, approval: undefined, state: "pending approval", updatedAt: at });
+      continue;
+    }
+    if (a.state === "scheduled" && !decide(state, "publish_scheduled", { article: a }).allowed)
+      putArticle(state, { ...a, state: "pending approval", updatedAt: at });
+    else if (a.state === "pending approval" && scheduledOrReady(state, a, now) === "scheduled")
+      putArticle(state, { ...a, state: "scheduled", updatedAt: at });
+  }
+}
+
+/** The articles a pre-authorized publish may send today. */
+export function autoPublishable(state: WorkspaceState, today: string): ArticleRecord[] {
+  if (!decide(state, "auto_publish").allowed) return [];
+  return state.articles.filter((a) => {
+    if (autoPublishBlocker(a, today)) return false;
+    // Re-checked now, in case the checks changed since the article was saved.
+    return reviewArticle(state, a).qa.passed;
+  });
+}
+
+/**
+ * Approves an article on the owner's standing pre-authorization, so the
+ * record shows who allowed it. Marked scheduled, so a failed send shows as
+ * failed for a person to see.
+ */
+export function autoApprove(state: WorkspaceState, articleId: string, now: Date, today: string): ArticleRecord {
+  const a = findArticle(state, articleId);
+  const d = decide(state, "auto_publish", { article: a, today });
+  if (!d.allowed) throw new WorkflowError(d.reason);
+  const by = `Seofonic, pre-authorized by ${state.agentSettings?.setBy ?? "the owner"}`;
+  // updatedAt stays as it was, so a send repeated after a lost save carries
+  // the same delivery id and the site can ignore it.
+  const next: ArticleRecord = { ...a, approval: { by, at: now.toISOString(), auto: true }, state: "scheduled" };
+  putArticle(state, next);
+  return next;
 }
 
 function buildEmptyPlan(now: Date) {

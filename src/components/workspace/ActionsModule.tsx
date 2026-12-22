@@ -98,6 +98,9 @@ function ActionCard({
           {CONFIDENCE[r.confidence]}
         </span>
         <span className="pill pill--neutral inline-flex rounded-full border px-2 py-0.5 text-xs font-medium">{EFFORT[r.effort]}</span>
+        {r.highRisk && (
+          <span className="pill pill--warn inline-flex rounded-full border px-2 py-0.5 text-xs font-medium">High-risk change</span>
+        )}
         {r.check && (
           <span className="pill pill--neutral inline-flex rounded-full border px-2 py-0.5 text-xs font-medium">{CHECK_LABEL[r.check.status]}</span>
         )}
@@ -105,6 +108,11 @@ function ActionCard({
       <h3>{r.title}</h3>
       <p className="taskCard__fix">{r.why}</p>
       <p className="actionCard__gain">{gainLine(r)}</p>
+      {r.highRisk && (
+        <p className="actionCard__note">
+          {r.highRisk} Seofonic never makes this change itself, in any mode. Review it separately before changing your site.
+        </p>
+      )}
       <details className="actionCard__evidence">
         <summary>Evidence ({r.evidence.length})</summary>
         <ul>

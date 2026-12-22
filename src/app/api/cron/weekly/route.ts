@@ -2,7 +2,7 @@ import { reserve } from "@/lib/store/limits";
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { publishByWebhook } from "@/lib/content/publish";
-import { markPublishFailed, WorkflowError } from "@/lib/content/workflow";
+import { applyModeToArticles, autoApprove, autoPublishable, markPublishFailed, WorkflowError } from "@/lib/content/workflow";
 import { pickDue, rerun } from "@/lib/engine/weekly";
 import { crawlInFlight, fullCrawlOn, startFullCrawl } from "@/lib/crawler/background";
 import { visibleCrawl } from "@/lib/crawler/lifecycle";
@@ -24,8 +24,8 @@ function authorised(request: Request) {
 }
 
 /**
- * Runs once a day from Vercel Cron. First it sends approved articles whose
- * date has come to the user's webhook. Then it re-checks the websites whose
+ * Runs once a day from Vercel Cron. First it sends articles whose date has
+ * come to the user's webhook, as each workspace's agent mode allows. Then it re-checks the websites whose
  * analysis is a week old or more, oldest first, for as long as the time
  * allows; the rest wait for the next day.
  */
@@ -127,35 +127,53 @@ async function queueFullCrawls(db: NonNullable<ReturnType<typeof adminClient>>, 
 }
 
 /**
- * Sends scheduled articles whose date has come. If saving loses to a change
- * made meanwhile, the next run sends the same delivery id again, so the
- * site can ignore the repeat.
+ * Sends scheduled articles whose date has come, and, for workspaces in
+ * autonomous mode whose owner pre-authorized it, passing articles whose date
+ * has come. The agent mode is read again at send time, so a scheduled article
+ * in a workspace switched to advisory waits for a person instead. If saving
+ * loses to a change made meanwhile, the next run sends the same delivery id
+ * again, so the site can ignore the repeat.
  */
 async function publishDue(db: NonNullable<ReturnType<typeof adminClient>>, today: string, started: number) {
-  const { data } = await db
-    .from("seofonic_workspaces")
-    .select("id")
-    .gt("trial_end", new Date().toISOString())
-    .filter("state->articles", "cs", JSON.stringify([{ state: "scheduled" }]));
+  const active = new Date().toISOString();
+  const [scheduled, autonomous] = await Promise.all([
+    db
+      .from("seofonic_workspaces")
+      .select("id")
+      .gt("trial_end", active)
+      .filter("state->articles", "cs", JSON.stringify([{ state: "scheduled" }])),
+    db
+      .from("seofonic_workspaces")
+      .select("id")
+      .gt("trial_end", active)
+      .eq("state->>agentMode", "autonomous")
+      .eq("state->agentSettings->>autoPublish", "true"),
+  ]);
+  const ids = [...new Set([...(scheduled.data ?? []), ...(autonomous.data ?? [])].map((r) => (r as { id: string }).id))];
   let sent = 0;
-  for (const { id } of (data ?? []) as { id: string }[]) {
+  for (const id of ids) {
     if (Date.now() - started > PUBLISH_BUDGET_MS) break;
     const { data: row } = await db.from("seofonic_workspaces").select("state, revision").eq("id", id).single();
     if (!row) continue;
     const state = row.state as WorkspaceState;
-    const due = state.articles.filter((a) => a.state === "scheduled" && a.scheduledDate && a.scheduledDate <= today);
-    if (!due.length) continue;
     const now = new Date();
+    const before = JSON.stringify(state.articles);
+    // Anything the current mode no longer allows stops waiting to be sent.
+    applyModeToArticles(state, now);
+    for (const a of autoPublishable(state, today)) autoApprove(state, a.id, now, today);
+    const due = state.articles.filter((a) => a.state === "scheduled" && a.scheduledDate && a.scheduledDate <= today);
     for (const article of due) {
       if (Date.now() - started > PUBLISH_BUDGET_MS) break;
       try {
-        const result = await publishByWebhook(state, article.id, `Scheduled, approved by ${article.approval?.by ?? "a person"}`, now);
+        const by = article.approval?.auto ? article.approval.by : `Scheduled, approved by ${article.approval?.by ?? "a person"}`;
+        const result = await publishByWebhook(state, article.id, by, now, { via: "schedule" });
         if (result.ok) sent += 1;
       } catch (e) {
         if (!(e instanceof WorkflowError)) throw e;
         markPublishFailed(state, article.id, e.message, now.toISOString());
       }
     }
+    if (JSON.stringify(state.articles) === before) continue;
     await db
       .from("seofonic_workspaces")
       .update({ state, revision: row.revision + 1 })

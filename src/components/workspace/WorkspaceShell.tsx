@@ -72,7 +72,10 @@ export function WorkspaceShell({
   ownershipVerified = false,
   hostname = "",
   aiProvider = null,
+  isOwner = false,
 }: {
+  /** Only the owner may change what Seofonic does on its own. */
+  isOwner?: boolean;
   /** The AI model that writes briefs and drafts, or null when no AI key is set. */
   aiProvider?: string | null;
   /** Source states read from the server's settings, shown until the first analysis. */
@@ -386,7 +389,7 @@ export function WorkspaceShell({
     analytics: "Clicks, impressions and positions measured in Google Search Console.",
     integrations:
       "Which data sources are on for this website, and how to switch on the rest.",
-    settings: "Your trial, your team and your account.",
+    settings: "What Seofonic may do on its own, your trial, your team and your account.",
   };
   const openActions = (state.analysis?.actions.length ?? 0) + (state.analysis?.worthALook.length ?? 0);
   return (
@@ -583,7 +586,9 @@ export function WorkspaceShell({
                 running={running}
               />
             )}
-            {activeTab === "settings" && <SettingsModule state={state} expires={expires} />}
+            {activeTab === "settings" && (
+              <SettingsModule state={state} expires={expires} isOwner={isOwner} busy={busy} onPatch={handlePatch} />
+            )}
           </fieldset>
         </main>
       </div>
