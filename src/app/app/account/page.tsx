@@ -9,6 +9,7 @@ import { account } from "@/lib/account";
 import { session } from "@/lib/store/workspace";
 import { ROLE_LABELS } from "@/lib/store/roles";
 import { activeTrial } from "@/lib/trial";
+import { isAdmin } from "@/lib/admin/access";
 import { Submit } from "../Submit";
 import { logout, saveProfile } from "../actions";
 import { ProfileFields } from "../ProfileFields";
@@ -130,6 +131,14 @@ export default async function AccountPage({
             <Link className="account__link" href="/app">
               Back to your workspace
             </Link>
+            {isAdmin(ctx.user) && (
+              <>
+                {" · "}
+                <Link className="account__link" href="/app/admin">
+                  Admin panel
+                </Link>
+              </>
+            )}
           </div>
           {error && Object.hasOwn(errors, error) && (
             <p role="alert" className="account__alert">
