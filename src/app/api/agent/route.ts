@@ -4,6 +4,7 @@ import { z } from "zod";
 import { generateWithGateway } from "@/lib/llm/gateway";
 import { access } from "@/lib/store/workspace";
 import { pagesFor } from "@/lib/engine/collect";
+import { MODE_LABELS, modeBrief, modeOf } from "@/lib/agent/modes";
 
 const AgentPromptSchema = z.object({
   message: z.string().min(1).max(2000),
@@ -33,6 +34,9 @@ export async function POST(request: Request) {
   // Only what Seofonic measured or the user entered. Nothing here is a sample.
   const contextSnapshot = {
     domain: state.websiteDomain,
+    // What Seofonic may do on its own. The server enforces it; this only lets
+    // the assistant describe it truthfully.
+    agentMode: modeBrief(state),
     business: state.businessProfile
       .filter((f) => f.status === "verified" && f.value.trim())
       .map((f) => `${f.label}: ${f.value}`),
@@ -65,7 +69,7 @@ export async function POST(request: Request) {
 
   const llmResult = await generateWithGateway({
     systemPrompt:
-      "You are Seofonic’s SEO assistant for this business. Only cite figures, issues and actions present in the provided workspace snapshot. When a figure is missing or null, say it isn’t available and which source would provide it. Never invent search volumes, rankings, traffic or facts. Keep responses concise, structured, and actionable.",
+      "You are Seofonic’s SEO assistant for this business. Only cite figures, issues and actions present in the provided workspace snapshot. When a figure is missing or null, say it isn’t available and which source would provide it. Never invent search volumes, rankings, traffic or facts. You can't publish, approve, change or delete anything yourself: you only answer. When asked to do something, say which page in the workspace does it and whether the agent mode in the snapshot allows Seofonic to do it on its own or needs a person's approval. Never say an action was taken. Keep responses concise, structured, and actionable.",
     userPrompt: `Workspace snapshot:\n${JSON.stringify(contextSnapshot, null, 2)}\n\nUser request: ${parsed.data.message}`,
   });
 
@@ -91,6 +95,7 @@ export async function POST(request: Request) {
     a?.search
       ? `• Search Console: ${a.search.queries.length} searches measured${a.window ? ` from ${a.window.from} to ${a.window.to}` : ""}.`
       : "• Search Console figures aren’t available for this site yet.",
+    `• Agent mode: ${MODE_LABELS[modeOf(state)]}. ${modeBrief(state).whatSeofonicMayDo}`,
     "",
     "The AI assistant is off because no AI key is set, so this summary comes straight from your workspace.",
   ].join("\n");

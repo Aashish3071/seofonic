@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import type { AuditReport, KeywordRecord, WorkspaceState } from "@/lib/types";
 import type { SourceState } from "@/lib/engine/model";
+import { AGENT_MODES, MODE_LABELS, MODE_SUMMARY, modeOf } from "@/lib/agent/modes";
+import type { AgentMode } from "@/lib/types";
 
 interface ModuleProps {
   state: WorkspaceState;
@@ -189,6 +191,7 @@ export function AgentModule({
         <div className="flex items-center gap-2">
           <h2 className="text-sm font-semibold">Ask about this project</h2>
         </div>
+        <StatusPill label={`${MODE_LABELS[modeOf(state)]} mode`} tone="neutral" />
       </div>
 
       <div className="flex-1 overflow-y-auto p-5 space-y-4">
@@ -568,7 +571,107 @@ export function KeywordsModule({
   );
 }
 
-export function SettingsModule({ state, expires }: { state: WorkspaceState; expires: number }) {
+/** PRD FR-017: the owner picks what Seofonic may do on its own. */
+function AgentModeSettings({
+  state,
+  isOwner,
+  busy,
+  onPatch,
+}: {
+  state: WorkspaceState;
+  isOwner: boolean;
+  busy: boolean;
+  onPatch: (payload: Record<string, unknown>) => Promise<void>;
+}) {
+  const saved = modeOf(state);
+  const savedAuto = saved === "autonomous" && !!state.agentSettings?.autoPublish;
+  const [mode, setMode] = useState<AgentMode>(saved);
+  const [autoPublish, setAutoPublish] = useState(savedAuto);
+  const changed = mode !== saved || (mode === "autonomous" && autoPublish !== savedAuto);
+  const webhook = state.publishing?.kind === "webhook" && !!state.publishing.webhookUrl;
+  const locked = !isOwner || busy;
+  return (
+    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6">
+      <h2 className="text-sm font-semibold">What Seofonic may do on its own</h2>
+      <p className="mt-1 text-xs text-[var(--ink-muted)]">
+        {isOwner
+          ? "Only you, as the owner, can change this. Seofonic checks it each time it is about to act."
+          : "Only the website’s owner can change this."}
+        {state.agentSettings ? ` Last set by ${state.agentSettings.setBy}.` : ""}
+      </p>
+      <div className="mt-4 space-y-3">
+        {AGENT_MODES.map((m) => (
+          <label key={m} className="flex items-start gap-2 text-sm">
+            <input
+              type="radio"
+              name="agentMode"
+              className="mt-1"
+              checked={mode === m}
+              disabled={locked}
+              onChange={() => setMode(m)}
+            />
+            <span>
+              <span className="font-medium">
+                {MODE_LABELS[m]}
+                {m === "supervised" ? " (default)" : ""}
+              </span>
+              <span className="block text-xs text-[var(--ink-muted)]">{MODE_SUMMARY[m]}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+      {mode === "autonomous" && (
+        <label className="mt-4 flex items-start gap-2 rounded-lg border border-[var(--line)] p-3 text-sm">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={autoPublish}
+            disabled={locked}
+            onChange={(e) => setAutoPublish(e.target.checked)}
+          />
+          <span>
+            <span className="font-medium">Publish articles that pass every check on their planned date, without waiting for approval</span>
+            <span className="block text-xs text-[var(--ink-muted)]">
+              Never for articles about health, legal or money topics, articles with sentences a person had to check, or
+              articles taken down before. Needs a webhook under Content.
+              {!webhook ? " No webhook is set yet, so nothing goes out until one is." : ""}
+            </span>
+          </span>
+        </label>
+      )}
+      <p className="mt-4 text-xs text-[var(--ink-faint)]">
+        In every mode, taking an article down needs its own confirmation, and Seofonic never changes redirects, canonical
+        tags or robots rules, or deletes pages. The assistant only answers questions; it can’t change anything.
+      </p>
+      {isOwner && (
+        <button
+          className="wsBtn wsBtn--primary mt-4"
+          disabled={locked || !changed}
+          onClick={() =>
+            void onPatch({ action: "set_agent_mode", mode, autoPublish: mode === "autonomous" && autoPublish })
+          }
+        >
+          {busy && <Loader2 size={14} className="animate-spin" />}
+          Save
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function SettingsModule({
+  state,
+  expires,
+  isOwner = false,
+  busy = false,
+  onPatch,
+}: {
+  state: WorkspaceState;
+  expires: number;
+  isOwner?: boolean;
+  busy?: boolean;
+  onPatch?: (payload: Record<string, unknown>) => Promise<void>;
+}) {
   const ends = new Date(expires).toLocaleDateString("en-GB", {
     day: "numeric",
     month: "long",
@@ -598,11 +701,11 @@ export function SettingsModule({ state, expires }: { state: WorkspaceState; expi
           Your trial ends automatically. No payment is taken.
         </div>
       </div>
+      {onPatch && <AgentModeSettings state={state} isOwner={isOwner} busy={busy} onPatch={onPatch} />}
       <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6">
         <h2 className="text-sm font-semibold">Team, sign-in and your data</h2>
         <p className="mt-1 text-xs text-[var(--ink-muted)]">
-          Invite people, change their roles, export or delete your account on the account page. Articles always need a
-          person’s approval before they’re published.
+          Invite people, change their roles, export or delete your account on the account page.
         </p>
         <a
           href="/app/account"

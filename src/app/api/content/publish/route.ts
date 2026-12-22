@@ -12,7 +12,9 @@ const id = z.string().min(1).max(100);
 const Schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("publish"), articleId: id }),
   z.object({ action: z.literal("mark_live"), articleId: id, url: z.string().url().max(2000) }),
-  z.object({ action: z.literal("unpublish"), articleId: id }),
+  // Taking a post down is a deletion on the user's site: the request has to
+  // carry its own confirmation, given in a separate step on the page.
+  z.object({ action: z.literal("unpublish"), articleId: id, confirm: z.literal(true).optional() }),
   z.object({ action: z.literal("mark_taken_down"), articleId: id }),
 ]);
 
@@ -46,7 +48,7 @@ export async function POST(request: Request) {
       });
       result = { ok: true, message: `Live at ${live.url}` };
     } else if (p.action === "unpublish") {
-      result = await unpublishByWebhook(row.state, p.articleId, now);
+      result = await unpublishByWebhook(row.state, p.articleId, now, { confirmed: p.confirm === true });
     } else {
       // Taken down by hand: confirmed only when the page no longer opens.
       const article = findArticle(row.state, p.articleId);

@@ -2,6 +2,14 @@ export type PlanTier = "free" | "starter" | "growth" | "agency";
 
 export type AgentMode = "advisory" | "supervised" | "autonomous";
 
+/** Who set the agent mode, and what the owner pre-authorized (autonomous only). */
+export interface AgentSettings {
+  /** Publish articles that pass every check on their date without a person's approval. */
+  autoPublish: boolean;
+  setBy: string;
+  setAt: string;
+}
+
 export type ArticleState =
   | "discovered"
   | "researched"
@@ -270,7 +278,7 @@ export interface ArticleRecord {
   /** Who confirmed the claims to check, and when. */
   claimsCheckedBy?: { by: string; at: string };
   /** Who approved the article for publishing, and when. Cleared by any edit. */
-  approval?: { by: string; at: string };
+  approval?: { by: string; at: string; /** Set when Seofonic approved it under a pre-authorization. */ auto?: true };
   /** Who wrote the current body: a person, or an AI model (named). */
   draftedBy?: string;
   /** What happened when it was published. Never set without proof. */
@@ -491,6 +499,8 @@ export interface WorkspaceState {
   marketLocale: string;
   plan: PlanTier;
   agentMode: AgentMode;
+  /** Absent until an owner first saves the mode. */
+  agentSettings?: AgentSettings;
   monthlyArticlesUsed: number;
   monthlyArticlesLimit: number;
   businessProfile: BusinessProfileField[];

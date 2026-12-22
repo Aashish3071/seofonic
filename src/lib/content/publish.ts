@@ -17,7 +17,8 @@ import { validatePublicCrawlUrl } from "@/lib/crawler/ssrf";
 import { sameSite } from "@/lib/engine/text";
 import type { ArticleRecord, PublishingDestination, WorkspaceState } from "@/lib/types";
 import { markdownToHtml } from "./markdown";
-import { assertPublishable, findArticle, markPublished, markPublishFailed, markWithdrawn } from "./workflow";
+import { assertPublishable, findArticle, markPublished, markPublishFailed, markWithdrawn, WorkflowError } from "./workflow";
+import { decide } from "@/lib/agent/modes";
 
 export const WEBHOOK_TIMEOUT_MS = 15_000;
 const MAX_RESPONSE_BYTES = 64 * 1024;
@@ -190,9 +191,18 @@ export async function publishByWebhook(
   articleId: string,
   actor: string,
   now: Date,
-  deps: { fetcher?: typeof fetch; fetchPage?: typeof safeFetchHtml } = {},
+  deps: {
+    fetcher?: typeof fetch;
+    fetchPage?: typeof safeFetchHtml;
+    /** Why it is being sent: a person pressed Publish (default), or its date came. */
+    via?: "person" | "schedule";
+  } = {},
 ): Promise<{ ok: boolean; message: string }> {
   const article = assertPublishable(state, articleId);
+  // The agent mode is checked here, where the article leaves Seofonic, so no
+  // route or job can send what the mode forbids.
+  const allowed = decide(state, deps.via === "schedule" ? "publish_scheduled" : "publish_now", { article });
+  if (!allowed.allowed) throw new WorkflowError(allowed.reason, 403);
   const destination = state.publishing;
   const at = now.toISOString();
   if (destination?.kind !== "webhook" || !destination.webhookUrl)
@@ -227,10 +237,12 @@ export async function unpublishByWebhook(
   state: WorkspaceState,
   articleId: string,
   now: Date,
-  fetcher?: typeof fetch,
+  { fetcher, confirmed = false }: { fetcher?: typeof fetch; confirmed?: boolean } = {},
 ): Promise<{ ok: boolean; message: string }> {
   const article = findArticle(state, articleId);
   if (article.state !== "published" || !article.publication) return { ok: false, message: "This article isn’t live." };
+  const allowed = decide(state, "unpublish", { article, confirmed });
+  if (!allowed.allowed) throw new WorkflowError(allowed.reason, 403);
   const destination = state.publishing;
   if (destination?.kind !== "webhook" || !destination.webhookUrl)
     return { ok: false, message: "No webhook address is set. Take the post down on your site, then mark it as taken down." };

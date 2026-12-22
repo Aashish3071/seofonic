@@ -14,6 +14,7 @@ import { AI_KEYS_NOTE, PLAN_SOURCE_LABEL, articleStatus } from "@/lib/content/la
 import { NOT_MEASURED } from "@/lib/content/qa";
 import { exportArticle } from "@/lib/content/exportFile";
 import { markdownToHtml } from "@/lib/content/markdown";
+import { modeOf, preauthorized } from "@/lib/agent/modes";
 
 /** The same limits the checks use (src/lib/engine/drafts.ts). */
 const TITLE = { min: 25, max: 65 };
@@ -377,7 +378,11 @@ function ArticleEditor({
   const used = state.articlesMonth === month ? state.monthlyArticlesUsed : 0;
   const brief = article.brief;
   const qa = article.qa;
-  const webhook = state.publishing?.kind === "webhook" && !!state.publishing.webhookUrl;
+  const webhookSet = state.publishing?.kind === "webhook" && !!state.publishing.webhookUrl;
+  // In advisory mode Seofonic sends nothing, so articles go out by hand.
+  const advisory = modeOf(state) === "advisory";
+  const webhook = webhookSet && !advisory;
+  const autoPublish = webhook && preauthorized(state).autoPublish;
 
   return (
     <section className="contentSection articleEditor">
@@ -580,6 +585,12 @@ function ArticleEditor({
         {article.state === "scheduled" && (
           <p className="wsMuted">Seofonic sends it to your site on {dateLabel(article.scheduledDate)}, at its daily run (02:30 UTC). Withdraw approval to stop it.</p>
         )}
+        {advisory && webhookSet && !isLive && !archived && (
+          <p className="wsMuted">Seofonic is in advisory mode, so it won’t send this to your site. Post it yourself, then confirm the live page. The owner can change the mode in Settings.</p>
+        )}
+        {autoPublish && !article.approval && !isLive && !archived && (
+          <p className="wsMuted">Autonomous mode: if it passes every check and doesn’t cover health, legal or money topics, Seofonic publishes it on its date without waiting for approval.</p>
+        )}
         {article.approval && !webhook && !isLive && <ManualPublish article={article} api={api} disabled={disabled} />}
         {article.publishError && !isLive && (
           <p className="actionError">
@@ -598,8 +609,16 @@ function ArticleEditor({
               .
             </p>
             {article.publication.note && <p className="wsMuted">{article.publication.note}</p>}
-            {article.publication.method === "webhook" ? (
-              <button className="wsBtn wsBtn--quiet" disabled={disabled} onClick={() => void api.call("/api/content/publish", { action: "unpublish", articleId: article.id }, "down")}>
+            {article.publication.method === "webhook" && !advisory ? (
+              <button
+                className="wsBtn wsBtn--quiet"
+                disabled={disabled}
+                onClick={() => {
+                  // Taking a post down always needs its own yes, in every mode.
+                  if (!window.confirm(`Ask your site to take “${article.title}” down? Visitors and search engines will no longer find it there.`)) return;
+                  void api.call("/api/content/publish", { action: "unpublish", articleId: article.id, confirm: true }, "down");
+                }}
+              >
                 Ask my site to take it down
               </button>
             ) : (
