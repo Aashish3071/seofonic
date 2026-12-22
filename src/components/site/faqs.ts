@@ -96,11 +96,11 @@ export const faqs = {
     },
     {
       q: "Does it track competitor rankings?",
-      a: "No. It compares what pages cover. Search reports for your own pages need Google Search Console, which is coming soon.",
+      a: "It shows which sites are in Google’s top 10 for up to five of your saved keywords, when that check is switched on for your workspace. It looks when you ask and doesn’t follow positions over time. The main comparison is of what pages cover.",
     },
     {
       q: "What can I try in the trial?",
-      a: "The workspace opens with a sample project, so you can see a full comparison before you work on your own site.",
+      a: "Add your website and up to five competitors. Seofonic reads their public pages and lists the topics they cover that you don’t. Nothing is made up: anything it couldn’t read shows as unknown.",
     },
   ],
   contentReview: [
