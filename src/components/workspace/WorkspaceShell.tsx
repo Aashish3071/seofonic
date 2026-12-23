@@ -2,6 +2,7 @@
 
 import { visibleCrawl } from "@/lib/crawler/lifecycle";
 import { KeywordDiscovery } from "./KeywordDiscovery";
+import { KeywordGroups } from "./KeywordGroups";
 import { AnswerReview } from "./AnswerReview";
 import { Dashboard } from "./Dashboard";
 import { ActionsModule } from "./ActionsModule";
@@ -553,6 +554,8 @@ export function WorkspaceShell({
               <>
               {canRun && <KeywordDiscovery workspaceId={workspaceId} state={state} disabled={busy}
                 onChange={result => setState(prev => ({ ...prev, ...result }))} />}
+              <KeywordGroups workspaceId={workspaceId} state={state} readOnly={!canRun}
+                onKeywords={keywords => setState(prev => ({ ...prev, keywords }))} />
               <KeywordsModule
                 {...moduleProps}
                 googleAds={sources.find((s) => s.source === "google_ads" || s.source === "dataforseo")}

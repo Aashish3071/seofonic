@@ -114,6 +114,11 @@ export function pageCovers(keyword: string, pages: AuditReport[]): boolean | nul
   );
 }
 
+/** The page a keyword is mapped to: the user's pick when there is one, else the one found with it. */
+export function mappedPage(k: Pick<KeywordRecord, "mappedUrl" | "pageChoice">): string | null {
+  return k.pageChoice ? k.pageChoice.url : k.mappedUrl;
+}
+
 /** The score of a saved keyword, worked out again from its figures and the pages checked now. */
 export function rescoreKeyword(k: KeywordRecord, pages: AuditReport[]): KeywordRecord {
   const { score, confidence } = computeOpportunityScore({
@@ -121,7 +126,11 @@ export function rescoreKeyword(k: KeywordRecord, pages: AuditReport[]): KeywordR
     businessRelevance: null,
     intent: k.intent,
     organicDifficultyEstimate: k.organicDifficultyEstimate,
-    hasExistingPage: k.mappedUrl ? true : pageCovers(k.keyword, pages),
+    hasExistingPage: mappedPage(k)
+      ? true
+      : k.pageChoice
+        ? false // The user said no page covers it yet.
+        : pageCovers(k.keyword, pages),
   });
   return { ...k, opportunityScore: score, confidence };
 }
