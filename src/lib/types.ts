@@ -126,6 +126,12 @@ export interface KeywordRecord {
   branded: boolean;
   cluster: string;
   mappedUrl: string | null;
+  /**
+   * The page the user picked for this keyword's topic group: a checked page,
+   * or null when they said no page covers it yet. Wins over mappedUrl.
+   * Absent until they pick.
+   */
+  pageChoice?: { url: string | null; at: string };
   currentGscPosition: number | null;
   /** Null until the phrase has monthly searches, from Google or typed in. */
   opportunityScore: number | null;
