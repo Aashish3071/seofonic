@@ -481,12 +481,71 @@ export interface SearchConsoleSettings {
   message?: string;
 }
 
+/** Visits to one landing page, or one channel, as Google Analytics measured them. */
+export interface AnalyticsRow {
+  /** The landing page path ("/pricing"), or the channel name in `channels`. */
+  name: string;
+  sessions: number;
+  engagedSessions: number;
+  /** What the property marks as key events (Google's new name for conversions). */
+  keyEvents: number;
+  /** Total revenue in the property's currency. 0 when the site records none. */
+  revenue: number;
+}
+
+/** A Google Analytics 4 report for one website, read with the owner's Google grant. */
+export interface AnalyticsReport {
+  /** "properties/123456789" */
+  property: string;
+  propertyName: string;
+  /** First and last day read, YYYY-MM-DD. The last day is yesterday. */
+  from: string;
+  to: string;
+  fetchedAt: string;
+  /** The property's currency code, or null when Google didn't say. */
+  currency: string | null;
+  /** Hosts counted: only this website's own domain and its subdomains. */
+  hostPattern: string;
+  /** Every channel, most sessions first. */
+  channels: AnalyticsRow[];
+  /** Top landing pages for visits from organic search, most sessions first. */
+  organicPages: AnalyticsRow[];
+  /** Top landing pages for every channel, most sessions first. */
+  allPages: AnalyticsRow[];
+  /** True when Google sampled any of the reports. */
+  sampled: boolean;
+}
+
+/** A Google Analytics property with a web stream on this website's domain. */
+export interface AnalyticsChoice {
+  property: string;
+  name: string;
+  /** The web stream's address, such as https://www.example.com. */
+  stream: string;
+}
+
+/** Per-website Google Analytics settings. The Google grant itself is stored encrypted on the server. */
+export interface GoogleAnalyticsSettings {
+  /** The property Seofonic reads. Absent until one is chosen. */
+  property?: string;
+  propertyName?: string;
+  /** Properties the connected Google account can read that measure this website. */
+  choices?: AnalyticsChoice[];
+  /** The last time Seofonic read Analytics, and how it went. */
+  checkedAt?: string;
+  ok?: boolean;
+  message?: string;
+  report?: AnalyticsReport;
+}
+
 export interface WorkspaceState {
   /** The latest whole-site check. Older workspaces lack it until the next check. */
   siteCheck?: SiteCheck;
   /** The full crawl in the background, when Seofonic's crawler is switched on. */
   crawl?: CrawlRun;
   searchConsole?: SearchConsoleSettings;
+  /** Google Analytics traffic and key events. Absent until the owner connects it. */
+  googleAnalytics?: GoogleAnalyticsSettings;
   scans?: import("./visibility").Scan[];
   /** The latest run of the analysis engine. */
   analysis?: import("./engine/run").Analysis;

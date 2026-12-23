@@ -31,15 +31,20 @@ export function open(value: string, key: Buffer, context: string) {
   return Buffer.concat([decipher.update(data.subarray(28)), decipher.final()]).toString("utf8");
 }
 
-export async function exchange(config: NonNullable<ReturnType<typeof consoleConfig>>, fields: Record<string,string>) {
+/**
+ * Swap a code or refresh token for an access token. The grant must include
+ * `scope`, so consent given for one Google product never stands in for another.
+ */
+export async function exchange(config: NonNullable<ReturnType<typeof consoleConfig>>, fields: Record<string,string>,
+  scope = consoleScope, product = "Search Console") {
   const res = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST", body: new URLSearchParams({...fields, client_id: config.id, client_secret: config.secret}),
     cache: "no-store", signal: AbortSignal.timeout(10000),
   });
-  if (!res.ok) throw Error("Reconnect Google Search Console to refresh access.");
+  if (!res.ok) throw Error(`Reconnect Google ${product} to refresh access.`);
   const result = await res.json();
-  if (!result.access_token || (result.scope && !result.scope.split(" ").includes(consoleScope)))
-    throw Error("Google did not grant read access to Search Console.");
+  if (!result.access_token || (result.scope && !result.scope.split(" ").includes(scope)))
+    throw Error(`Google did not grant read access to ${product}.`);
   return result as {access_token: string; refresh_token?: string};
 }
 

@@ -5,7 +5,7 @@
  * the pages a website check read, and the honest page for tools that aren't
  * built yet. Nothing here shows a figure the engine didn't measure.
  */
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Loader2, RefreshCw } from "lucide-react";
 import type { SearchConsoleSettings, WorkspaceState } from "@/lib/types";
 import type { SourceState } from "@/lib/engine/model";
@@ -183,6 +183,7 @@ export function ConnectionsModule({
   onState,
   onCheckSite,
   running,
+  extra,
 }: {
   state: WorkspaceState;
   /** Source states from the server, used until the first analysis. */
@@ -197,6 +198,8 @@ export function ConnectionsModule({
   onState: (fn: (prev: WorkspaceState) => WorkspaceState) => void;
   onCheckSite: () => void;
   running: string | null;
+  /** More connection cards, shown after Search Console (Google Analytics). */
+  extra?: ReactNode;
 }) {
   const list = state.analysis?.sources ?? sources;
   const byId = new Map(list.map((s) => [s.source, s]));
@@ -245,6 +248,7 @@ export function ConnectionsModule({
         readOnly={readOnly}
         onSaved={(searchConsole) => onState((prev) => ({ ...prev, searchConsole }))}
       />
+      {extra}
       {others.map((s) => (
         <article key={s.source} className="connCard" data-status={s.status}>
           <header>
@@ -257,7 +261,7 @@ export function ConnectionsModule({
         </article>
       ))}
       <p className="wsMuted connNote">
-        Connect Search Console separately for each website. Other research sources are managed by Seofonic.
+        Connect Search Console and Google Analytics separately for each website. Other research sources are managed by Seofonic.
       </p>
     </div>
   );
