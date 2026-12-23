@@ -78,6 +78,10 @@ describe("Seofonic's own crawler: plain HTTP", () => {
     expect(check.rendered).toBe(0);
     expect(check.renderNote).toContain("without a browser");
     expect(check.pages.find((p) => p.url.endsWith("/js-page"))?.checks.find((c) => c.id === "chk-ai-nojs")?.status).toBe("fail");
+    // Every page found was read, so the checks across pages ran, and the link lists weren't kept.
+    expect(check.complete).toBe(true);
+    expect(check.crossPage?.map((c) => c.id)).toContain("xp-broken-links");
+    expect(check.pages.every((p) => p.linkFacts && p.linkFacts.links === undefined)).toBe(true);
   });
 
   it("stops at the page limit but still counts the pages it found", async () => {
@@ -86,6 +90,9 @@ describe("Seofonic's own crawler: plain HTTP", () => {
     // Shallowest first: the two top-level sitemap pages after the home page.
     expect(paths(check.pages.map((p) => p.url))).toEqual(["/", "/about", "/js-page"]);
     expect(check.found).toBeGreaterThan(3);
+    // Pages were left out, so "no page links here" can't be said.
+    expect(check.complete).toBe(false);
+    expect(check.crossPage?.find((c) => c.id === "xp-orphans")?.status).toBe("unknown");
   });
 });
 

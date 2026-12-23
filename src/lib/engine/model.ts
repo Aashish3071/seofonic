@@ -3,7 +3,7 @@
  * pipeline). Rules read only these shapes, never a source's raw answer.
  */
 import type { FieldData } from "@/lib/crawler/fieldData";
-import type { AuditReport, BusinessProfileField } from "@/lib/types";
+import type { AuditReport, BusinessProfileField, CrossPageCheck } from "@/lib/types";
 import type { Metric, Period, SourceId } from "./metric";
 
 export interface Site {
@@ -126,6 +126,10 @@ export interface Dataset {
   sources: SourceState[];
   /** One audit per crawled page. */
   pages: AuditReport[];
+  /** Checks that compare the crawled pages with each other, from the latest whole-site check. */
+  crossPage?: CrossPageCheck[];
+  /** When the whole-site check behind crossPage ran. */
+  crossPageCheckedAt?: string;
   searchProperty?: string;
   queryDays: QueryDay[];
   keywords: KeywordIdea[];

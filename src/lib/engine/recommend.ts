@@ -142,6 +142,8 @@ function titleFor(f: Finding, data: Dataset): string {
     }
     case "T7":
       return "Speed up the site for real visitors";
+    case "T9":
+      return String(d.title);
     case "T8":
       return `Speed up ${page} (slow in a lab test)`;
     case "A1":
@@ -233,7 +235,8 @@ function stakeShareFor(f: Finding, data: Dataset, period: Period | null): number
       return answers ? (d.answers as number) / answers : 0;
     case "A5":
       return answers ? (d.cited as number) / answers : 0;
-    case "T6": {
+    case "T6":
+    case "T9": {
       if (!f.subject.page || !impressions) return 0;
       const urls = (Array.isArray(d.pages) ? (d.pages as string[]) : [f.subject.page]).map(pathOf);
       const earned = [...pageTotals(data.queryDays, period!)]
@@ -251,7 +254,9 @@ function stakeShareFor(f: Finding, data: Dataset, period: Period | null): number
 export function highRiskOf(actionType: string, issueId?: string): string | undefined {
   if (actionType === "allow_ai_crawlers" || issueId === "iss-ai-crawlers") return "It changes your robots rules.";
   if (actionType === "merge_pages") return "It usually means a redirect or a canonical tag.";
-  if (issueId === "iss-canonical") return "It changes a canonical tag.";
+  if (issueId === "iss-canonical" || issueId === "xp-canonical-targets") return "It changes a canonical tag.";
+  if (issueId === "xp-dup-content") return "It usually means a redirect or a canonical tag.";
+  if (issueId === "xp-hreflang") return "It changes which page search engines show for each language or country.";
   if (issueId === "iss-indexability") return "It changes whether search engines may list a page.";
   return undefined;
 }
@@ -267,7 +272,7 @@ export function buildRecommendations(
   const byRule = new Map(rules.map((r) => [r.id, r]));
   const recs = findings.map((f): Recommendation => {
     const rule = byRule.get(f.ruleId)!;
-    const effort = f.ruleId === "T6" ? effortFromIssue(f.data.effort) : rule.action.effort;
+    const effort = f.ruleId === "T6" || f.ruleId === "T9" ? effortFromIssue(f.data.effort) : rule.action.effort;
     const gainPeriod =
       f.ruleId === "T5" && window ? { from: window.from, to: window.to } : window;
     return {

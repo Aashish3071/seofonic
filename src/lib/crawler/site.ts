@@ -12,6 +12,7 @@ import type { AuditReport, SiteCheck } from "@/lib/types";
 import { siteHost } from "@/lib/site";
 import { parseRobotsTxt, robotsAllows, type FetchedTextFile } from "./ai-readiness";
 import { analyzeHtmlForAudit, auditUrl, safeFetchHtml, safeFetchText } from "./audit";
+import { keepRedirects, withCrossPage } from "./crossPage";
 
 export const SITE_PAGE_LIMIT = 25;
 const CONCURRENCY = 4;
@@ -178,7 +179,9 @@ export async function crawlSite(homeUrl: string, opts: CrawlOptions = {}): Promi
 
   const pages: AuditReport[] = [home.report];
   const keys = new Set([normalise(home.report.url)]);
+  const redirects: { from: string; to: string }[] = [];
   results.forEach((r, i) => {
+    if (r && "report" in r && r.report) redirects.push({ from: chosen[i], to: normalise(r.report.url) ?? r.report.url });
     if (!r) skipped.push({ url: chosen[i], reason: "Not reached in the time one check allows. It is next in line for the following check." });
     else if ("error" in r) skipped.push({ url: r.url, reason: r.error! });
     else if (!keys.has(normalise(r.report!.url))) {
@@ -187,7 +190,7 @@ export async function crawlSite(homeUrl: string, opts: CrawlOptions = {}): Promi
     }
   });
 
-  return {
+  return withCrossPage({
     home,
     checkedAt: new Date().toISOString(),
     startUrl: home.page.finalUrl,
@@ -196,6 +199,9 @@ export async function crawlSite(homeUrl: string, opts: CrawlOptions = {}): Promi
     limit,
     pages,
     skipped,
-    mode: "quick",
-  };
+    mode: "quick" as const,
+    // Every page found was read: none over the limit, none out of time.
+    complete: allowed.length <= chosen.length && results.every(Boolean),
+    redirects: keepRedirects(redirects),
+  });
 }

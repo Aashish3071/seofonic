@@ -33,6 +33,7 @@ import { parseRobotsTxt, robotsAllows } from "./ai-readiness";
 import { analyzeHtmlForAudit, safeFetchHtml, safeFetchText } from "./audit";
 import { fetchFieldData, type FieldDataResult } from "./fieldData";
 import { SKIP_EXTENSIONS, choosePages, internalLinks, normalise, sitemapPages } from "./site";
+import { keepRedirects, withCrossPage } from "./crossPage";
 import { isPrivateOrReservedIp, validatePublicCrawlUrl } from "./ssrf";
 
 /** The most pages one full crawl reads, home page included (PRD FR-003). */
@@ -77,6 +78,10 @@ export interface Checkpoint {
   seen: string[];
   skipped: SiteCheck["skipped"];
   accepted: number;
+  /** Addresses that redirected to another page of the site. Older checkpoints lack it. */
+  redirects?: { from: string; to: string }[];
+  /** True once a page was found but left out because of the page limit. */
+  overLimit?: boolean;
 }
 
 export interface DeepCrawlOptions {
@@ -172,11 +177,22 @@ export async function deepCrawl(homeUrl: string, opts: DeepCrawlOptions = {}): P
   const read = new Map<string, ReadPage>(); // by path
   let order = 0;
   let accepted = 0; // pages handed to a crawler, home page excluded
+  let overLimit = false; // a page was found but not read because of the limits
+  const redirects: { from: string; to: string }[] = [];
+  const noteRedirect = (from: string, to: string) => {
+    const a = normalise(from);
+    const b = normalise(to);
+    if (a && b && pathKey(a) !== pathKey(b)) redirects.push({ from: a, to: b });
+  };
 
   /** A new page worth reading: same site, a real page, not seen, allowed by robots.txt. */
   function accept(raw: string): string | null {
     const url = normalise(raw);
-    if (!url || url.length > 4096 || seen.size >= 5000) return null;
+    if (!url || url.length > 4096) return null;
+    if (seen.size >= 5000) {
+      overLimit = true;
+      return null;
+    }
     const u = new URL(url);
     if (siteHost(url) !== host || u.search || SKIP_EXTENSIONS.test(u.pathname) || seen.has(pathKey(url))) return null;
     seen.add(pathKey(url));
@@ -184,7 +200,10 @@ export async function deepCrawl(homeUrl: string, opts: DeepCrawlOptions = {}): P
       skipped.push({ url, reason: "robots.txt asks crawlers not to read this page." });
       return null;
     }
-    if (accepted >= limit - 1) return null; // found, but over the page limit
+    if (accepted >= limit - 1) {
+      overLimit = true; // found, but over the page limit
+      return null;
+    }
     accepted += 1;
     return url;
   }
@@ -208,6 +227,8 @@ export async function deepCrawl(homeUrl: string, opts: DeepCrawlOptions = {}): P
     seen.clear();
     for (const key of resume.seen) seen.add(key);
     accepted = resume.accepted;
+    overLimit = resume.overLimit ?? false;
+    redirects.push(...(resume.redirects ?? []));
     for (const item of resume.read) {
       if (siteHost(item.url) === host && robotsAllows(groups, "seofonicbot", new URL(item.url).pathname)) {
         read.set(pathKey(normalise(item.url) ?? item.url), item);
@@ -223,7 +244,7 @@ export async function deepCrawl(homeUrl: string, opts: DeepCrawlOptions = {}): P
 
   const save = async () => opts.checkpoint?.({
     origin: finalHome, read: Array.from(read.values()), pending: [...pending],
-    seen: [...seen], skipped: [...skipped], accepted,
+    seen: [...seen], skipped: [...skipped], accepted, redirects: [...redirects], overLimit,
   });
   const visit = async (url: string, index: number) => {
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -233,6 +254,7 @@ export async function deepCrawl(homeUrl: string, opts: DeepCrawlOptions = {}): P
           skipped.push({ url, reason: "It redirects to another website." });
           return;
         }
+        noteRedirect(url, page.finalUrl);
         const key = pathKey(normalise(page.finalUrl) ?? page.finalUrl);
         if (read.has(key) || key === pathKey(normalise(finalHome) ?? finalHome)) return;
         const { report } = audit(page.finalUrl, page);
@@ -340,6 +362,7 @@ export async function deepCrawl(homeUrl: string, opts: DeepCrawlOptions = {}): P
           if (!request.userData.known) skipped.push({ url: request.url, reason: "It redirects to another website." });
           return;
         }
+        noteRedirect(request.url, finalUrl);
         if (await page.evaluate(() => document.documentElement.outerHTML.length) > HTML_LIMIT)
           throw new Error("Rendered page exceeds the HTML limit.");
         const html = await page.content();
@@ -402,7 +425,8 @@ export async function deepCrawl(homeUrl: string, opts: DeepCrawlOptions = {}): P
       pages.push({ ...report, id: report.id + "-" + pages.length });
     });
 
-  return {
+  const complete = !overLimit && !skipped.some((s) => s.reason === NOT_REACHED);
+  return withCrossPage({
     home: { ...home, page: homePage },
     checkedAt: new Date().toISOString(),
     startUrl: finalHome,
@@ -414,7 +438,9 @@ export async function deepCrawl(homeUrl: string, opts: DeepCrawlOptions = {}): P
     mode: "full",
     rendered,
     ...(renderNote ? { renderNote } : {}),
-  };
+    complete,
+    redirects: keepRedirects(redirects),
+  });
 }
 
 function dedupeSkipped(list: SiteCheck["skipped"]) {

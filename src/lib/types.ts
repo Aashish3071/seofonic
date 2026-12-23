@@ -70,6 +70,8 @@ export interface AuditReport {
   signals?: PageSignals;
   /** True when the page was read with a browser that ran its JavaScript. */
   rendered?: boolean;
+  /** Facts the checks across pages compare. Older reports lack it. */
+  linkFacts?: PageLinkFacts;
   pageSummary: {
     title: string;
     metaDescription: string;
@@ -85,6 +87,50 @@ export interface AuditReport {
     https: boolean;
     loadTimeMs: number;
   };
+}
+
+/**
+ * What the checks across pages need from one page. The link lists are only
+ * kept while a crawl runs: once the checks across pages have read them they
+ * are dropped, so a saved check stays small.
+ */
+export interface PageLinkFacts {
+  /** The HTTP status the page answered with. */
+  statusCode: number;
+  /** Same-site links on the page, by path ("/about"), without query strings. At most 300. */
+  links?: string[];
+  /** hreflang alternates in the page: language code and full address. At most 50. */
+  hreflang?: { lang: string; href: string }[];
+  /** A fingerprint of the page's readable text, to spot word-for-word copies. Null for short pages. */
+  textHash: string | null;
+}
+
+/** One check that compares pages with each other, read from one whole-site check. */
+export interface CrossPageCheck {
+  id:
+    | "xp-broken-links"
+    | "xp-redirect-links"
+    | "xp-orphans"
+    | "xp-dup-titles"
+    | "xp-dup-descriptions"
+    | "xp-dup-content"
+    | "xp-canonical-targets"
+    | "xp-hreflang";
+  label: string;
+  /**
+   * "unknown": the crawl didn't give enough to check it, and evidence says why.
+   * "not_applicable": nothing on the site uses what it checks (hreflang).
+   */
+  status: "pass" | "fail" | "unknown" | "not_applicable";
+  severity: IssueSeverity;
+  /** What was found, in plain words, with what the check could and couldn't see. */
+  evidence: string;
+  fix: string;
+  effort: "low" | "medium" | "high";
+  /** How many problems were found (pages, links or groups, as the evidence says). */
+  count: number;
+  /** Up to 20 examples: the page the problem is about, what is wrong, and the pages involved. */
+  items: { url: string; detail: string; related: string[] }[];
 }
 
 export interface PageSignals {
@@ -465,6 +511,12 @@ export interface SiteCheck {
   rendered?: number;
   /** Why pages that need JavaScript were read without a browser, when that happened. */
   renderNote?: string;
+  /** True when the crawl read every page it found: none left over the page limit or out of time. Older checks lack it. */
+  complete?: boolean;
+  /** Addresses that redirected to another page of the site while the crawl read them. Older checks lack it. */
+  redirects?: { from: string; to: string }[];
+  /** Checks that compare pages with each other: links, copies, canonical tags, hreflang. Older checks lack it. */
+  crossPage?: CrossPageCheck[];
 }
 
 /** The latest run of the full crawl in the background. */

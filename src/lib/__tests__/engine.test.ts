@@ -385,7 +385,7 @@ describe("the owner's list for Maple Crumb Bakery", () => {
   it("lists the rules that couldn't run and why", async () => {
     const a = await analyse(bakery(), { today: TODAY });
     const skipped = a.ruleRuns.filter((r) => r.status === "not_enough_data").map((r) => r.ruleId);
-    expect(skipped).toEqual(["T7", "T8", "A6"]);
+    expect(skipped).toEqual(["T7", "T8", "T9", "A6"]);
   });
 
   it("gives the same list for the same data", async () => {

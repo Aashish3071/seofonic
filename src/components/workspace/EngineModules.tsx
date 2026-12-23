@@ -7,7 +7,7 @@
  */
 import { useState } from "react";
 import { Loader2, RefreshCw } from "lucide-react";
-import type { SearchConsoleSettings, WorkspaceState } from "@/lib/types";
+import type { CrossPageCheck, SearchConsoleSettings, WorkspaceState } from "@/lib/types";
 import type { SourceState } from "@/lib/engine/model";
 import { SOURCE_ENV } from "@/lib/engine/sources/env";
 import { SOURCE_NAMES, formatDate, type SourceId } from "@/lib/engine/metric";
@@ -414,6 +414,7 @@ export function SitePages({ state }: { state: WorkspaceState }) {
         </tbody>
       </table>
       </div>
+      <CrossPageChecks checks={check.crossPage} />
       {check.skipped.length > 0 && (
         <details>
           <summary>Pages not read ({check.skipped.length})</summary>
@@ -427,6 +428,68 @@ export function SitePages({ state }: { state: WorkspaceState }) {
         </details>
       )}
     </section>
+  );
+}
+
+const CROSS_STATUS: Record<CrossPageCheck["status"], string> = {
+  pass: "Pass",
+  fail: "Problem",
+  unknown: "Not checked",
+  not_applicable: "Not used",
+};
+
+/** Checks that compare the pages of the whole-site check with each other. */
+export function CrossPageChecks({ checks }: { checks: CrossPageCheck[] | undefined }) {
+  if (!checks)
+    return (
+      <div className="crossPage">
+        <h3>Checks across pages</h3>
+        <p className="wsMuted">
+          Run “Check the whole site again” to compare pages with each other: broken internal links, copied titles and
+          text, canonical tags and hreflang.
+        </p>
+      </div>
+    );
+  const failing = checks.filter((c) => c.status === "fail").length;
+  return (
+    <div className="crossPage">
+      <h3>
+        Checks across pages <span>{failing ? `${failing} with problems` : "no problems found"}</span>
+      </h3>
+      <p className="wsMuted">
+        These compare the pages this check read with each other. Pages it didn’t read aren’t judged. Problems also show
+        in Actions.
+      </p>
+      <ul>
+        {checks.map((c) => (
+          <li key={c.id} data-status={c.status}>
+            <div className="crossHead">
+              <strong>{c.label}</strong>
+              <span className="crossStatus">{CROSS_STATUS[c.status]}</span>
+            </div>
+            <p className="wsMuted">{c.evidence}</p>
+            {c.status === "fail" && c.items.length > 0 && (
+              <details>
+                <summary>
+                  {c.count > c.items.length ? `First ${c.items.length} of ${c.count}` : `Show ${c.items.length}`} · how to fix
+                </summary>
+                <p>{c.fix}</p>
+                <ul>
+                  {c.items.map((i) => (
+                    <li key={i.url + i.detail}>
+                      <span>{path(i.url)}</span>: {i.detail}
+                      {i.related.length > 0 && (
+                        <small className="wsMuted"> Pages involved: {i.related.map(path).join(", ")}</small>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
