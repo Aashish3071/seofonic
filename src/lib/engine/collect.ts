@@ -16,6 +16,7 @@ import { connection, consoleConfig } from "@/lib/seo/console";
 import { fetchQueryDays } from "./sources/searchConsole";
 import { addDays } from "./stats";
 import { hostOf } from "./text";
+import { mappedPage } from "@/lib/keywords/engine";
 
 type Env = Record<string, string | undefined>;
 
@@ -214,7 +215,7 @@ export async function collectDataset(state: WorkspaceState, opts: CollectOptions
       const ideas = await research(provider, { exact: true, seeds: [...chosen.values()].map((k) => k.keyword), country: market, language: site.language, env, today: opts.today });
       keywords = ideas.map((i) => {
         const mine = chosen.get(i.keyword.toLowerCase().trim());
-        return mine ? { ...i, relevant: true, mappedPage: mine.mappedUrl } : i;
+        return mine ? { ...i, relevant: true, mappedPage: mappedPage(mine) } : i;
       });
       sources.push(ideas.length ? { source, status: "connected", fetchedAt: now } :
         { source, status: "not_enough_data", reason: "No estimates for these phrases in this market." });

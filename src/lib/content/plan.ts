@@ -10,6 +10,7 @@
 import { pagesFor } from "@/lib/engine/collect";
 import type { Recommendation } from "@/lib/engine/recommend";
 import { contentWords, coverage, jaccard } from "@/lib/engine/text";
+import { mappedPage } from "@/lib/keywords/engine";
 import type { ContentPlan, KeywordRecord, PlanItem, WorkspaceState } from "@/lib/types";
 
 export const PLAN_DAYS = 30;
@@ -78,10 +79,11 @@ function uncoveredKeywords(state: WorkspaceState): Candidate[] {
     contentWords(`${p.pageSummary.title} ${p.signals?.h1 ?? ""}`),
   );
   return [...state.keywords]
-    .filter((k) => !k.mappedUrl && !k.branded && k.keyword.trim())
+    .filter((k) => !mappedPage(k) && !k.branded && k.keyword.trim())
     .filter((k) => {
       const words = contentWords(k.keyword);
-      return words.length > 0 && !pages.some((p) => coverage(words, p) >= COVERED);
+      // When the user said no page covers the topic yet, take their word for it.
+      return words.length > 0 && (!!k.pageChoice || !pages.some((p) => coverage(words, p) >= COVERED));
     })
     .sort((a, b) => (b.opportunityScore ?? -1) - (a.opportunityScore ?? -1) || a.keyword.localeCompare(b.keyword))
     .map((k) => ({
