@@ -37,6 +37,7 @@ import {
   SettingsModule,
 } from "@/components/workspace/WorkspaceModules";
 import type { WorkspaceState } from "@/lib/types";
+import { AnalyticsCard, TrafficModule, type AnalyticsOAuth } from "@/components/workspace/AnalyticsModules";
 
 const NAV_ITEMS = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
@@ -70,6 +71,7 @@ export function WorkspaceShell({
   readOnly = false,
   sources = [],
   searchOAuth,
+  analyticsOAuth,
   serviceAccount = null,
   ownershipVerified = false,
   hostname = "",
@@ -87,6 +89,8 @@ export function WorkspaceShell({
   sources?: SourceState[];
   /** The Search Console service account email users add, or null when it isn't set up. */
   searchOAuth?: "linked" | "ready" | "error";
+  /** The owner's Google Analytics connection, or undefined when it isn't switched on or for other roles. */
+  analyticsOAuth?: AnalyticsOAuth;
   serviceAccount?: string | null;
   ownershipVerified?: boolean;
   hostname?: string;
@@ -392,7 +396,7 @@ export function WorkspaceShell({
     content:
       "Plan articles from your own data, write and check them, approve them, and publish to any kind of site.",
     calendar: "Planned topics and articles by week, with their publishing dates.",
-    analytics: "Clicks, impressions and positions measured in Google Search Console.",
+    analytics: "Clicks and positions from Google Search Console, and visits and key events from Google Analytics.",
     integrations:
       "Which data sources are on for this website, and how to switch on the rest.",
     settings: "What Seofonic may do on its own, your trial, your team and your account.",
@@ -487,6 +491,9 @@ export function WorkspaceShell({
                   ? <>Google Search Console · {state.analysis.window.from} to {state.analysis.window.to}</>
                   : state.analysis?.previousSearch ? "Import failed. The previous report is available in Performance."
                   : "No confirmed Google search figures yet."}
+                {state.googleAnalytics?.report
+                  ? <> · Google Analytics · {state.googleAnalytics.report.from} to {state.googleAnalytics.report.to}</>
+                  : ""}
               </p>
               <p>{state.siteCheck?.pages.length ?? 1} pages checked · {state.siteCheck?.skipped.length ?? 0} skipped.{" "}
                 {state.latestAudit.unknownChecksCount} checks were inconclusive on the latest audited page.</p>
@@ -591,7 +598,10 @@ export function WorkspaceShell({
             )}
             {activeTab === "calendar" && <CalendarModule state={state} open={navigate} />}
             {activeTab === "analytics" && (
-              <PerformanceModule state={state} open={navigate} />
+              <>
+                <PerformanceModule state={state} open={navigate} />
+                <TrafficModule state={state} open={navigate} />
+              </>
             )}
             {activeTab === "integrations" && (
               <ConnectionsModule
@@ -607,6 +617,18 @@ export function WorkspaceShell({
                 onState={setState}
                 onCheckSite={() => void checkSiteAndAnalyse()}
                 running={running}
+                extra={
+                  <AnalyticsCard
+                    state={state}
+                    workspaceId={workspaceId}
+                    oauth={analyticsOAuth}
+                    isOwner={isOwner}
+                    ownershipVerified={ownershipVerified}
+                    hostname={hostname}
+                    readOnly={!canRun}
+                    onSaved={(googleAnalytics) => setState((prev) => ({ ...prev, googleAnalytics }))}
+                  />
+                }
               />
             )}
             {activeTab === "settings" && (

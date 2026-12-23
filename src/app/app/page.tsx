@@ -32,6 +32,7 @@ import { serpConfigured } from "@/lib/competitors/serp";
 import { aiProvider } from "@/lib/llm/gateway";
 import { publicState } from "@/lib/content/publish";
 import { consoleConfig, connection } from "@/lib/seo/console";
+import { analyticsConfig, analyticsGrant } from "@/lib/seo/analytics";
 import { serviceAccountEmail } from "@/lib/engine/sources/searchConsole";
 import { pagesFor } from "@/lib/engine/collect";
 import type { SourceState } from "@/lib/engine/model";
@@ -130,6 +131,9 @@ export default async function AppPage({
     const oauth = consoleConfig() && row.role === "owner"
       ? await connection(row.id,"",true).then(p => p ? "linked" as const : "ready" as const).catch(() => "error" as const)
       : undefined;
+    const analyticsOAuth = analyticsConfig() && row.role === "owner"
+      ? await analyticsGrant(row.id, true).then(g => g ? "linked" as const : "ready" as const).catch(() => "error" as const)
+      : undefined;
     const ownership = owned ? (
       <span>Domain verified</span>
     ) : row.role !== "owner" ? null : (
@@ -159,6 +163,7 @@ export default async function AppPage({
         isOwner={row.role === "owner"}
         sources={sources}
         searchOAuth={oauth}
+        analyticsOAuth={analyticsOAuth}
         serviceAccount={serviceAccountEmail(process.env.GOOGLE_SERVICE_ACCOUNT_JSON)}
         ownershipVerified={owned}
         hostname={row.hostname}

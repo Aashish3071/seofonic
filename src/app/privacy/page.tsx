@@ -61,6 +61,12 @@ const sections: LegalSection[] = [
           position and the searches and pages they relate to.
         </li>
         <li>
+          <strong>Google Analytics data.</strong> Only if you connect Google
+          Analytics for your website: visits, engaged visits, key events
+          (conversions) and revenue by landing page and by channel, for your
+          website&rsquo;s own domain.
+        </li>
+        <li>
           <strong>Messages.</strong> What you write when you email us, with
           your address.
         </li>
@@ -107,11 +113,12 @@ const sections: LegalSection[] = [
       <p>
         Seofonic&rsquo;s use and transfer of information received from Google
         APIs to any other app will adhere to the Google API Services User Data
-        Policy, including the Limited Use requirements. Search Console data is
-        used only to show you reports and recommendations inside Seofonic. People
+        Policy, including the Limited Use requirements. Search Console and
+        Google Analytics data are used only to show you reports and
+        recommendations inside Seofonic. People
         at Seofonic do not read it unless you ask for help, security requires
-        it or the law does. You can remove access in your Search Console
-        settings or your Google Account at any time.
+        it or the law does. You can disconnect in Seofonic, or remove access in
+        your Search Console settings or your Google Account, at any time.
       </p>
     ),
   },
@@ -130,7 +137,8 @@ const sections: LegalSection[] = [
           <strong>Google</strong> provides sign-in with Google (its button
           loads from Google on our sign-in page), Tag Manager, PageSpeed
           Insights,
-          Chrome UX Report data, Search Console, Keyword Planner and, when
+          Chrome UX Report data, Search Console, Google Analytics, Keyword
+          Planner and, when
           used, Gemini. Page addresses and keywords you check may be sent to
           these services.
         </li>
