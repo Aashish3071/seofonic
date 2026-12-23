@@ -12,6 +12,7 @@ import {
 import type { AuditReport, KeywordRecord, WorkspaceState } from "@/lib/types";
 import type { SourceState } from "@/lib/engine/model";
 import { AGENT_MODES, MODE_LABELS, MODE_SUMMARY, modeOf } from "@/lib/agent/modes";
+import { sendsToSite } from "@/lib/content/destination";
 import type { AgentMode } from "@/lib/types";
 
 interface ModuleProps {
@@ -588,7 +589,7 @@ function AgentModeSettings({
   const [mode, setMode] = useState<AgentMode>(saved);
   const [autoPublish, setAutoPublish] = useState(savedAuto);
   const changed = mode !== saved || (mode === "autonomous" && autoPublish !== savedAuto);
-  const webhook = state.publishing?.kind === "webhook" && !!state.publishing.webhookUrl;
+  const sends = sendsToSite(state.publishing);
   const locked = !isOwner || busy;
   return (
     <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-6">
@@ -633,8 +634,8 @@ function AgentModeSettings({
             <span className="font-medium">Publish articles that pass every check on their planned date, without waiting for approval</span>
             <span className="block text-xs text-[var(--ink-muted)]">
               Never for articles about health, legal or money topics, articles with sentences a person had to check, or
-              articles taken down before. Needs a webhook under Content.
-              {!webhook ? " No webhook is set yet, so nothing goes out until one is." : ""}
+              articles taken down before. Needs a connected site or a webhook under Content.
+              {!sends ? " Neither is set up yet, so nothing goes out until one is." : ""}
             </span>
           </span>
         </label>

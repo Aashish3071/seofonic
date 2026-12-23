@@ -14,10 +14,10 @@ import { exportArticle } from "@/lib/content/exportFile";
 import {
   confirmLive,
   publicState,
-  publishByWebhook,
+  publishToSite,
   sendWebhook,
   signature,
-  unpublishByWebhook,
+  unpublishFromSite,
   webhookPayload,
 } from "@/lib/content/publish";
 import { applyContentAction, WorkflowError, type Ctx } from "@/lib/content/workflow";
@@ -358,7 +358,7 @@ describe("publishing to any site", () => {
       return new Response(JSON.stringify({ url: `${SITE}/blog/eggless`, id: 42 }), { status: 201 });
     }) as unknown as typeof fetch;
     const fetchPage = (async (url: string) => ({ finalUrl: url, html: "", statusCode: 200, loadTimeMs: 1, robotsHeader: "" })) as never;
-    const result = await publishByWebhook(state, id, "Asha", NOW, { fetcher, fetchPage });
+    const result = await publishToSite(state, id, "Asha", NOW, { fetcher, fetchPage });
     expect(result.ok).toBe(true);
     const [sent] = calls;
     expect(sent.headers["X-Seofonic-Signature"]).toBe(signature("whsec_test", sent.headers["X-Seofonic-Timestamp"], sent.body));
@@ -371,10 +371,10 @@ describe("publishing to any site", () => {
 
   it("never publishes without approval, and records a failed send", async () => {
     const { state, id } = await approved();
-    await expect(publishByWebhook(state, id, "Asha", NOW)).rejects.toThrow(/Approve/);
+    await expect(publishToSite(state, id, "Asha", NOW)).rejects.toThrow(/Approve/);
     applyContentAction(state, { action: "approve", articleId: id }, ctx());
     const fetcher = (async () => new Response("nope", { status: 500 })) as unknown as typeof fetch;
-    const result = await publishByWebhook(state, id, "Asha", NOW, { fetcher });
+    const result = await publishToSite(state, id, "Asha", NOW, { fetcher });
     expect(result).toEqual({ ok: false, message: "Your site answered with an error (500)." });
     expect(state.articles[0].state).not.toBe("published");
     expect(state.articles[0].publishError?.message).toMatch(/500/);
@@ -384,13 +384,13 @@ describe("publishing to any site", () => {
     const { state, id } = await approved();
     applyContentAction(state, { action: "approve", articleId: id }, ctx());
     const fetcher = (async () => new Response(JSON.stringify({ url: "https://elsewhere.example/p" }), { status: 200 })) as unknown as typeof fetch;
-    await publishByWebhook(state, id, "Asha", NOW, { fetcher });
+    await publishToSite(state, id, "Asha", NOW, { fetcher });
     expect(state.articles[0].publication?.url).toBeNull();
     expect(state.articles[0].publication?.note).toMatch(/isn’t on sweetcrumb.example/);
     const accepts = (async () => new Response(null, { status: 204 })) as unknown as typeof fetch;
     // Taking a post down needs its own confirmation.
-    await expect(unpublishByWebhook(state, id, NOW, { fetcher: accepts })).rejects.toThrow(/separate confirmation/);
-    const down = await unpublishByWebhook(state, id, NOW, { fetcher: accepts, confirmed: true });
+    await expect(unpublishFromSite(state, id, NOW, { fetcher: accepts })).rejects.toThrow(/separate confirmation/);
+    const down = await unpublishFromSite(state, id, NOW, { fetcher: accepts, confirmed: true });
     expect(down.ok).toBe(true);
     expect(state.articles[0].state).not.toBe("published");
     expect(state.articles[0].approval).toBeUndefined();

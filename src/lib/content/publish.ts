@@ -7,6 +7,10 @@
  *   function). It counts as published only when the site answers 2xx, and
  *   the live address is shown only after Seofonic opens it on the user's
  *   own domain.
+ * - A ready-made connection to a site builder (WordPress, Webflow, Shopify,
+ *   Ghost; see ./sites): Seofonic posts through the builder's own API with
+ *   sign-in details the user made there, kept encrypted. Published only when
+ *   the builder accepts it, and the live address is checked the same way.
  * - Manual: the user copies or downloads the article, posts it themselves,
  *   and gives Seofonic the address, which is opened and checked the same way.
  * No post id or address is ever made up.
@@ -19,6 +23,11 @@ import type { ArticleRecord, PublishingDestination, WorkspaceState } from "@/lib
 import { markdownToHtml } from "./markdown";
 import { assertPublishable, findArticle, markPublished, markPublishFailed, markWithdrawn, WorkflowError } from "./workflow";
 import { decide } from "@/lib/agent/modes";
+import { isSiteBuilder } from "./destination";
+import { CONNECTORS, SiteError } from "./sites";
+import { bodyWithoutTitle } from "./sites/http";
+import type { SiteArticle } from "./sites/types";
+import { openCredential } from "./sites/vault";
 
 export const WEBHOOK_TIMEOUT_MS = 15_000;
 const MAX_RESPONSE_BYTES = 64 * 1024;
@@ -170,23 +179,62 @@ export async function confirmLive(
   }
 }
 
-/** The state as a browser may see it: the webhook secret is never sent to the page. */
+/**
+ * The state as a browser may see it: the webhook secret and a site builder's
+ * sign-in details are never sent to the page.
+ */
 export function publicState<T extends WorkspaceState>(state: T): T {
   if (state.crawl && "checkpoint" in state.crawl) {
     const crawl = { ...state.crawl };
     delete crawl.checkpoint;
     state = { ...state, crawl };
   }
-  if (!state.publishing?.secret) return state;
-  return { ...state, publishing: { ...state.publishing, secret: undefined } };
+  if (!state.publishing?.secret && !state.publishing?.credential) return state;
+  return { ...state, publishing: { ...state.publishing, secret: undefined, credential: undefined } };
+}
+
+/** The article as a site builder takes it: HTML from the checked Markdown, without a repeated title. */
+export function siteArticle(article: ArticleRecord): SiteArticle {
+  return {
+    title: article.title,
+    seoTitle: article.seoTitle,
+    metaDescription: article.metaDescription,
+    slug: article.slug,
+    html: markdownToHtml(bodyWithoutTitle(article.bodyMarkdown)),
+  };
+}
+
+/** The connected builder and its opened sign-in details, or why there isn't one. */
+function builderFor(state: WorkspaceState, workspaceId: string | undefined) {
+  const d = state.publishing;
+  if (!d || !isSiteBuilder(d.kind) || !d.builder || !d.credential) return null;
+  if (!workspaceId) throw new SiteError("Seofonic couldn’t tell which website this is.");
+  return { kind: d.kind, connector: CONNECTORS[d.kind], settings: d.builder, secret: openCredential(d.credential, workspaceId, d.kind) };
+}
+
+/** Checks the saved connection still works, by webhook test or by asking the builder. */
+export async function testDestination(
+  state: WorkspaceState,
+  workspaceId: string,
+  fetcher: typeof fetch = fetch,
+): Promise<{ ok: boolean; message: string }> {
+  try {
+    const b = builderFor(state, workspaceId);
+    if (!b) return { ok: false, message: "No site is connected." };
+    return { ok: true, message: await b.connector.test(b.settings, b.secret, fetcher) };
+  } catch (e) {
+    if (e instanceof SiteError) return { ok: false, message: e.message };
+    throw e;
+  }
 }
 
 /**
- * Sends an approved article to the user's webhook and records what happened.
- * Published only on a 2xx answer; the live address is kept only once it
- * opens on the user's own site.
+ * Sends an approved article to the user's site, by webhook or through the
+ * connected site builder, and records what happened. Published only when the
+ * site accepts it; the live address is kept only once it opens on the user's
+ * own site.
  */
-export async function publishByWebhook(
+export async function publishToSite(
   state: WorkspaceState,
   articleId: string,
   actor: string,
@@ -196,6 +244,8 @@ export async function publishByWebhook(
     fetchPage?: typeof safeFetchHtml;
     /** Why it is being sent: a person pressed Publish (default), or its date came. */
     via?: "person" | "schedule";
+    /** Needed to open a site builder's sign-in details. */
+    workspaceId?: string;
   } = {},
 ): Promise<{ ok: boolean; message: string }> {
   const article = assertPublishable(state, articleId);
@@ -205,8 +255,9 @@ export async function publishByWebhook(
   if (!allowed.allowed) throw new WorkflowError(allowed.reason, 403);
   const destination = state.publishing;
   const at = now.toISOString();
+  if (destination && isSiteBuilder(destination.kind)) return publishThroughBuilder(state, article, actor, at, deps);
   if (destination?.kind !== "webhook" || !destination.webhookUrl)
-    return { ok: false, message: "Set a webhook address under “Where articles go” first." };
+    return { ok: false, message: "Connect your site or set a webhook address under “Where articles go” first." };
   const id = deliveryId(article, "publish");
   const result = await sendWebhook(destination, webhookPayload(state, article, "article.publish", id, at), deps.fetcher);
   if (!result.ok) {
@@ -232,20 +283,77 @@ export async function publishByWebhook(
   return { ok: true, message: url ? `Live at ${url}` : result.message };
 }
 
-/** Asks the user's site to take an article down. Recorded only on a 2xx answer. */
-export async function unpublishByWebhook(
+async function publishThroughBuilder(
+  state: WorkspaceState,
+  article: ArticleRecord,
+  actor: string,
+  at: string,
+  deps: { fetcher?: typeof fetch; fetchPage?: typeof safeFetchHtml; workspaceId?: string },
+): Promise<{ ok: boolean; message: string }> {
+  let kind: string;
+  let result: { externalId: string; url: string | null };
+  try {
+    const b = builderFor(state, deps.workspaceId);
+    if (!b) return { ok: false, message: "Connect your site again under “Where articles go” first." };
+    kind = b.kind;
+    // Put back up after being taken down: update the same post rather than make a second one.
+    const earlier = article.publication?.method === b.kind ? article.publication.externalId : null;
+    result = await b.connector.publish(b.settings, b.secret, siteArticle(article), deps.fetcher ?? fetch, earlier);
+  } catch (e) {
+    if (!(e instanceof SiteError)) throw e;
+    markPublishFailed(state, article.id, e.message, at);
+    return { ok: false, message: e.message };
+  }
+  const name = CONNECTORS[kind as keyof typeof CONNECTORS].name;
+  let url: string | null = null;
+  let note: string | undefined;
+  if (result.url) {
+    const live = await confirmLive(state, result.url, deps.fetchPage);
+    if (live.ok) url = live.url;
+    else note = `${name} says it is at ${result.url}, but Seofonic couldn’t confirm it: ${live.message}`;
+  } else note = `${name} accepted the article but didn’t say where it is.`;
+  markPublished(state, article.id, {
+    method: kind as NonNullable<ArticleRecord["publication"]>["method"],
+    url,
+    externalId: result.externalId,
+    deliveryId: `${article.id}:${kind}:${at}`,
+    at,
+    by: actor,
+    ...(note ? { note } : {}),
+  });
+  return { ok: true, message: url ? `Live at ${url}` : `${name} accepted it.` };
+}
+
+/** Asks the user's site to take an article down. Recorded only once the site accepts it. */
+export async function unpublishFromSite(
   state: WorkspaceState,
   articleId: string,
   now: Date,
-  { fetcher, confirmed = false }: { fetcher?: typeof fetch; confirmed?: boolean } = {},
+  { fetcher, confirmed = false, workspaceId }: { fetcher?: typeof fetch; confirmed?: boolean; workspaceId?: string } = {},
 ): Promise<{ ok: boolean; message: string }> {
   const article = findArticle(state, articleId);
   if (article.state !== "published" || !article.publication) return { ok: false, message: "This article isn’t live." };
   const allowed = decide(state, "unpublish", { article, confirmed });
   if (!allowed.allowed) throw new WorkflowError(allowed.reason, 403);
   const destination = state.publishing;
+  if (destination && isSiteBuilder(destination.kind)) {
+    const at = now.toISOString();
+    try {
+      const b = builderFor(state, workspaceId);
+      const externalId = article.publication.externalId;
+      if (!b || article.publication.method !== b.kind || !externalId)
+        return { ok: false, message: "This article went out another way. Take the post down on your site, then mark it as taken down." };
+      // Builders keep the post as a draft: nothing is deleted.
+      await b.connector.unpublish(b.settings, b.secret, externalId, fetcher ?? fetch);
+      markWithdrawn(state, articleId, at);
+      return { ok: true, message: `${b.connector.name} took it off your site and kept it as a draft.` };
+    } catch (e) {
+      if (e instanceof SiteError) return { ok: false, message: e.message };
+      throw e;
+    }
+  }
   if (destination?.kind !== "webhook" || !destination.webhookUrl)
-    return { ok: false, message: "No webhook address is set. Take the post down on your site, then mark it as taken down." };
+    return { ok: false, message: "Nothing is connected to send this. Take the post down on your site, then mark it as taken down." };
   const at = now.toISOString();
   const result = await sendWebhook(
     destination,

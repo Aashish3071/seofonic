@@ -6,7 +6,7 @@
  *   People post articles by hand and confirm the live page.
  * - Supervised (the default): every write to the website follows a person's
  *   approval. An approved article goes out when a person presses Publish, or
- *   on its date by webhook.
+ *   on its date, by webhook or through the connected site builder.
  * - Autonomous: as supervised, plus the low-risk actions the owner has
  *   pre-authorized by name. Today that is one: publishing an article that
  *   passes every check on its planned date without a per-article approval.
@@ -16,6 +16,7 @@
  * Those stay tasks for a person. The rules are enforced here, on the server,
  * at the point each action happens, never by the assistant's prompt.
  */
+import { sendsToSite } from "@/lib/content/destination";
 import type { AgentMode, AgentSettings, ArticleRecord, WorkspaceState } from "@/lib/types";
 
 export const AGENT_MODES: AgentMode[] = ["advisory", "supervised", "autonomous"];
@@ -104,8 +105,8 @@ export function decide(
     case "auto_publish": {
       if (mode !== "autonomous") return deny("Only autonomous mode publishes without a person’s approval.");
       if (!state.agentSettings?.autoPublish) return deny("The owner hasn’t pre-authorized publishing without approval.");
-      if (state.publishing?.kind !== "webhook" || !state.publishing.webhookUrl)
-        return deny("Publishing on its own needs a webhook address under “Where articles go”.");
+      if (!sendsToSite(state.publishing))
+        return deny("Publishing on its own needs a connected site or a webhook address under “Where articles go”.");
       if (ctx.article) {
         const blocker = autoPublishBlocker(ctx.article, ctx.today ?? new Date().toISOString().slice(0, 10));
         if (blocker) return deny(blocker);

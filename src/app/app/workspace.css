@@ -1534,6 +1534,14 @@ html:has(.desk) body {
   gap: 8px;
   align-items: flex-start;
 }
+.desk .contentConnect {
+  display: grid;
+  gap: 10px;
+  max-width: 560px;
+}
+.desk .contentInline--stack {
+  justify-items: stretch;
+}
 .desk .contentLive {
   display: grid;
   gap: 6px;

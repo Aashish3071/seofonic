@@ -7,6 +7,7 @@
  * webhook on its date) or published. Any edit clears approval. Only the
  * publish route marks an article published, and only with proof.
  */
+import { sendsToSite } from "./destination";
 import type { ArticleRecord, ArticleState, PlanItem, WorkspaceState } from "@/lib/types";
 import { reviewArticle, slugify, withVersion } from "./articles";
 import { addDays, buildPlan, day, intentOf } from "./plan";
@@ -308,11 +309,12 @@ export function applyContentAction(state: WorkspaceState, a: ContentAction, ctx:
 }
 
 /**
- * Approved articles with a future date go out by webhook on that date.
- * Without a webhook, or with no date, they wait for a person to publish.
+ * Approved articles with a future date go out on that date, by webhook or
+ * through the connected site builder. Without either, or with no date, they
+ * wait for a person to publish.
  */
 export function scheduledOrReady(state: WorkspaceState, a: ArticleRecord, now: Date): ArticleState {
-  const webhook = state.publishing?.kind === "webhook" && !!state.publishing.webhookUrl;
+  const webhook = sendsToSite(state.publishing);
   // In advisory mode nothing is sent, so an approved article waits for a person.
   if (!decide(state, "publish_scheduled", { article: a }).allowed) return "pending approval";
   return webhook && a.scheduledDate && a.scheduledDate > day(now) ? "scheduled" : "pending approval";

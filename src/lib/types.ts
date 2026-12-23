@@ -318,7 +318,7 @@ export interface ArticleVersion {
 }
 
 export interface PublicationRecord {
-  method: "webhook" | "manual";
+  method: "webhook" | "manual" | SiteBuilder;
   /** The live address, opened and read back from the site before it's shown. */
   url: string | null;
   /** The site's own id for the post, when its webhook returned one. */
@@ -333,9 +333,39 @@ export interface PublicationRecord {
   note?: string;
 }
 
+/** Site builders Seofonic can publish to directly, with sign-in details the user gives. */
+export type SiteBuilder = "wordpress" | "webflow" | "shopify" | "ghost";
+
+/**
+ * Where a connected site builder keeps the user's blog. None of it is secret:
+ * the sign-in details are kept apart, sealed, in PublishingDestination.credential.
+ */
+export interface SiteBuilderSettings {
+  /** What the user sees, for example "WordPress at example.com, as asha". */
+  label: string;
+  /** WordPress or Ghost: the site's https address the API lives under. */
+  apiBase?: string;
+  /** Shopify: the store's myshopify.com name, without the domain. */
+  shop?: string;
+  /** Shopify: which blog articles go into. Webflow: which site. */
+  blogId?: string;
+  blogHandle?: string;
+  siteId?: string;
+  /** Webflow: the CMS collection articles go into, and its fields. */
+  collectionId?: string;
+  collectionSlug?: string;
+  fields?: { body: string; summary?: string };
+  /** Shopify: the name articles are signed with (the store's name). */
+  authorName?: string;
+  /** Shopify and Webflow: the public address posts are shown under. */
+  publicBase?: string;
+  connectedAt: string;
+  connectedBy: string;
+}
+
 /** Where approved articles go. Works with any kind of site. */
 export interface PublishingDestination {
-  kind: "webhook" | "manual";
+  kind: "webhook" | "manual" | SiteBuilder;
   /** An https address on the user's side that accepts the article. */
   webhookUrl?: string;
   /**
@@ -345,6 +375,13 @@ export interface PublishingDestination {
   secret?: string;
   /** The last test send. */
   test?: { at: string; ok: boolean; message: string };
+  /** A connected site builder: where the blog is. */
+  builder?: SiteBuilderSettings;
+  /**
+   * The site builder's sign-in details, encrypted with
+   * PUBLISHING_ENCRYPTION_KEY. Never sent to a browser (see publicState).
+   */
+  credential?: string;
 }
 
 export interface PlanItem {
