@@ -16,6 +16,7 @@ import {
   summarizeSchema,
   type FetchedTextFile,
 } from "./ai-readiness";
+import { readLinkFacts } from "./crossPage";
 
 const MAX_REDIRECTS = 4;
 
@@ -663,6 +664,7 @@ export function analyzeHtmlForAudit(params: {
       checks,
       issues,
       ...(rendered ? { rendered: true } : {}),
+      linkFacts: readLinkFacts($, url, statusCode),
       signals: {
         blockedSearchCrawlers: crawlers.blockedSearch,
         blockedTrainingCrawlers: crawlers.blockedTraining,

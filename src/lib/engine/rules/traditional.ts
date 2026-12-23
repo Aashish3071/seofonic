@@ -17,6 +17,7 @@ import {
 import { addDays } from "../stats";
 import { contentWords, coverage, jaccard, pathOf } from "../text";
 import { NEEDS_GSC, findingId, ran, skip, type Rule, type RuleContext } from "./rule";
+import type { CrossPageCheck } from "@/lib/types";
 
 const gsc = (value: number | null, unit: string, period: Period, extra = {}) =>
   metric(value, unit, "measured", "search_console", period, extra);
@@ -572,4 +573,80 @@ export const T8: Rule = {
   },
 };
 
-export const TRADITIONAL_RULES = [T1, T2, T3, T4, T5, T6, T7, T8];
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** The action's title for each check across pages. */
+function crossPageTitle(id: CrossPageCheck["id"], n: number): string {
+  switch (id) {
+    case "xp-broken-links":
+      return `Fix links to ${plural(n, "page that answers", "pages that answer")} with an error`;
+    case "xp-redirect-links":
+      return `Update links that go through ${plural(n, "redirect", "redirects")}`;
+    case "xp-orphans":
+      return `Link to ${plural(n, "page", "pages")} that no other page links to`;
+    case "xp-dup-titles":
+      return `Give ${n} pages a title of their own`;
+    case "xp-dup-descriptions":
+      return `Give ${n} pages a description of their own`;
+    case "xp-dup-content":
+      return `Merge or rewrite ${n} pages that have the same text`;
+    case "xp-canonical-targets":
+      return `Fix the canonical tag on ${plural(n, "page", "pages")}`;
+    case "xp-hreflang":
+      return `Fix hreflang tags on ${plural(n, "page", "pages")}`;
+  }
+}
+
+/**
+ * Problems found by comparing pages with each other in the latest whole-site
+ * check (see src/lib/crawler/crossPage.ts): one finding per check that
+ * failed, listing the pages involved. Only pages the crawl read are judged.
+ */
+export const T9: Rule = {
+  id: "T9",
+  version: 1,
+  kind: "traditional",
+  name: "Problem across pages",
+  thresholds: {},
+  action: { type: "fix_cross_page", effort: "small", severity: "medium" },
+  checkAfter: { days: null, label: "next whole-site check" },
+  run(ctx) {
+    const checks = ctx.data.crossPage;
+    if (!checks) return skip("Run the whole-site check again to compare pages with each other.");
+    const date = (ctx.data.crossPageCheckedAt ?? ctx.data.asOf).slice(0, 10);
+    const findings: Finding[] = checks
+      .filter((c) => c.status === "fail" && c.items.length)
+      .map((c) => {
+        const pages = [...new Set(c.items.flatMap((i) => [i.url, ...i.related]))];
+        return {
+          id: findingId("T9", 1, c.id),
+          ruleId: "T9",
+          ruleVersion: 1,
+          subject: { page: c.items[0].url },
+          severity: c.severity,
+          why: c.evidence,
+          evidence: c.items.slice(0, 10).map((i) => ({
+            what: pathOf(i.url) || "/",
+            fact: i.related.length
+              ? `${i.detail} Pages involved: ${i.related.slice(0, 5).map((u) => pathOf(u) || "/").join(", ")}${i.related.length > 5 ? ` and ${i.related.length - 5} more` : ""}.`
+              : i.detail,
+            source: "crawl" as const,
+            date,
+          })),
+          margins: [2],
+          usesEstimates: false,
+          data: {
+            issueId: c.id,
+            title: crossPageTitle(c.id, c.count),
+            fix: c.fix,
+            effort: c.effort,
+            category: "links",
+            pages,
+          },
+        };
+      });
+    return ran(findings);
+  },
+};
+
+export const TRADITIONAL_RULES = [T1, T2, T3, T4, T5, T6, T7, T8, T9];

@@ -279,6 +279,9 @@ export async function collectDataset(state: WorkspaceState, opts: CollectOptions
     asOf: opts.today,
     sources,
     pages,
+    ...(state.siteCheck?.crossPage
+      ? { crossPage: state.siteCheck.crossPage, crossPageCheckedAt: state.siteCheck.checkedAt }
+      : {}),
     searchProperty,
     queryDays,
     keywords,

@@ -18,7 +18,7 @@ const CTR_RULES = new Set(["T1", "A6"]);
 /** Rules measured by clicks to one page. */
 const CLICK_RULES = new Set(["T2", "T5"]);
 /** Rules checked by crawling the page again. */
-const CRAWL_RULES = new Set(["T6", "A1", "A2", "A3", "A7"]);
+const CRAWL_RULES = new Set(["T6", "T9", "A1", "A2", "A3", "A7"]);
 /** A change smaller than this, after removing the control's move, counts as no change. */
 export const MIN_CTR_CHANGE = 0.005;
 export const MIN_CLICK_CHANGE = 0.1;

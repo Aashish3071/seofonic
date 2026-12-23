@@ -1243,6 +1243,24 @@ html:has(.desk) body {
   color: var(--ink-faint);
   font-weight: 600;
 }
+.desk .crossPage { display: grid; gap: 10px; }
+.desk .crossPage h3 { font-size: 16px; font-weight: 600; }
+.desk .crossPage h3 span { margin-left: 8px; font-size: 13px; font-weight: 500; color: var(--ink-faint); }
+.desk .crossPage > ul { display: grid; gap: 8px; }
+.desk .crossPage > ul > li {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+.desk .crossPage .crossHead { display: flex; justify-content: space-between; gap: 10px; }
+.desk .crossPage .crossStatus { font-size: 12px; font-weight: 600; color: var(--ink-faint); white-space: nowrap; }
+.desk .crossPage li[data-status="pass"] .crossStatus { color: var(--good); }
+.desk .crossPage li[data-status="fail"] .crossStatus { color: var(--bad); }
+.desk .crossPage details ul { display: grid; gap: 4px; margin-top: 6px; padding-left: 16px; list-style: disc; overflow-wrap: anywhere; }
+.desk .crossPage details summary { cursor: pointer; font-size: 13px; }
 .desk .actionAssign {
   display: flex;
   flex-wrap: wrap;
