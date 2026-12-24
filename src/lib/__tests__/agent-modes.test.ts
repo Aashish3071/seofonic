@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { auditPage } from "@/lib/engine/__fixtures__/bakery";
 import type { AgentMode, WorkspaceState } from "@/lib/types";
-import { publishByWebhook, unpublishByWebhook } from "@/lib/content/publish";
+import { publishToSite, unpublishFromSite } from "@/lib/content/publish";
 import {
   applyContentAction,
   applyModeToArticles,
@@ -98,8 +98,8 @@ describe("advisory mode", () => {
     applyContentAction(state, { action: "approve", articleId: id }, ctx());
     // Approved, but not queued: nothing goes out on its date.
     expect(state.articles[0].state).toBe("pending approval");
-    await expect(publishByWebhook(state, id, "Asha", NOW, { fetcher: ok })).rejects.toThrow(/advisory mode/);
-    await expect(publishByWebhook(state, id, "cron", NOW, { fetcher: ok, via: "schedule" })).rejects.toThrow(/advisory mode/);
+    await expect(publishToSite(state, id, "Asha", NOW, { fetcher: ok })).rejects.toThrow(/advisory mode/);
+    await expect(publishToSite(state, id, "cron", NOW, { fetcher: ok, via: "schedule" })).rejects.toThrow(/advisory mode/);
     expect(state.articles[0].state).not.toBe("published");
   });
 
@@ -128,11 +128,11 @@ describe("supervised mode", () => {
   it("publishes only what a person approved", async () => {
     const state = baseState("supervised");
     const id = ready(state);
-    await expect(publishByWebhook(state, id, "Asha", NOW, { fetcher: ok })).rejects.toThrow(/Approve/);
+    await expect(publishToSite(state, id, "Asha", NOW, { fetcher: ok })).rejects.toThrow(/Approve/);
     expect(autoPublishable(state, TODAY)).toEqual([]);
     expect(() => autoApprove(state, id, NOW, TODAY)).toThrow(WorkflowError);
     applyContentAction(state, { action: "approve", articleId: id }, ctx());
-    const result = await publishByWebhook(state, id, "Asha", NOW, { fetcher: ok });
+    const result = await publishToSite(state, id, "Asha", NOW, { fetcher: ok });
     expect(result.ok).toBe(true);
     expect(state.articles[0].state).toBe("published");
   });
@@ -141,10 +141,10 @@ describe("supervised mode", () => {
     const state = baseState("supervised");
     const id = ready(state);
     applyContentAction(state, { action: "approve", articleId: id }, ctx());
-    await publishByWebhook(state, id, "Asha", NOW, { fetcher: ok });
-    await expect(unpublishByWebhook(state, id, NOW, { fetcher: ok })).rejects.toThrow(/separate confirmation/);
+    await publishToSite(state, id, "Asha", NOW, { fetcher: ok });
+    await expect(unpublishFromSite(state, id, NOW, { fetcher: ok })).rejects.toThrow(/separate confirmation/);
     expect(state.articles[0].state).toBe("published");
-    expect((await unpublishByWebhook(state, id, NOW, { fetcher: ok, confirmed: true })).ok).toBe(true);
+    expect((await unpublishFromSite(state, id, NOW, { fetcher: ok, confirmed: true })).ok).toBe(true);
   });
 });
 
@@ -160,7 +160,7 @@ describe("autonomous mode", () => {
     const a = autoApprove(state, id, NOW, TODAY);
     expect(a.approval).toMatchObject({ by: "Seofonic, pre-authorized by Asha", auto: true });
     expect(a.state).toBe("scheduled");
-    const result = await publishByWebhook(state, id, a.approval!.by, NOW, { fetcher: ok, via: "schedule" });
+    const result = await publishToSite(state, id, a.approval!.by, NOW, { fetcher: ok, via: "schedule" });
     expect(result.ok).toBe(true);
     expect(state.articles[0].state).toBe("published");
   });

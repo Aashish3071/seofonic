@@ -9,12 +9,13 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { Download, Loader2, Plus, Sparkles } from "lucide-react";
-import type { ArticleRecord, PlanItem, PublishingDestination, WorkspaceState } from "@/lib/types";
+import type { ArticleRecord, PlanItem, PublishingDestination, SiteBuilder, WorkspaceState } from "@/lib/types";
 import { AI_KEYS_NOTE, PLAN_SOURCE_LABEL, articleStatus } from "@/lib/content/labels";
 import { NOT_MEASURED } from "@/lib/content/qa";
 import { exportArticle } from "@/lib/content/exportFile";
 import { markdownToHtml } from "@/lib/content/markdown";
 import { modeOf, preauthorized } from "@/lib/agent/modes";
+import { BUILDER_NAMES, CONNECT_FORMS, SITE_BUILDERS, builderShown, isSiteBuilder, sendsToSite } from "@/lib/content/destination";
 
 /** The same limits the checks use (src/lib/engine/drafts.ts). */
 const TITLE = { min: 25, max: 65 };
@@ -378,7 +379,8 @@ function ArticleEditor({
   const used = state.articlesMonth === month ? state.monthlyArticlesUsed : 0;
   const brief = article.brief;
   const qa = article.qa;
-  const webhookSet = state.publishing?.kind === "webhook" && !!state.publishing.webhookUrl;
+  // Seofonic can send it itself: by webhook or through the connected site builder.
+  const webhookSet = sendsToSite(state.publishing);
   // In advisory mode Seofonic sends nothing, so articles go out by hand.
   const advisory = modeOf(state) === "advisory";
   const webhook = webhookSet && !advisory;
@@ -609,7 +611,7 @@ function ArticleEditor({
               .
             </p>
             {article.publication.note && <p className="wsMuted">{article.publication.note}</p>}
-            {article.publication.method === "webhook" && !advisory ? (
+            {article.publication.method !== "manual" && article.publication.method === state.publishing?.kind && !advisory ? (
               <button
                 className="wsBtn wsBtn--quiet"
                 disabled={disabled}
@@ -702,6 +704,8 @@ function ManualPublish({ article, api, disabled }: { article: ArticleRecord; api
   );
 }
 
+type DestinationChoice = PublishingDestination["kind"];
+
 function DestinationSection({
   state,
   api,
@@ -714,29 +718,102 @@ function DestinationSection({
   workspaceId: string;
 }) {
   const current: PublishingDestination = state.publishing ?? { kind: "manual" };
-  const [kind, setKind] = useState<"webhook" | "manual">(current.kind);
+  const [kind, setKind] = useState<DestinationChoice>(current.kind);
   const [url, setUrl] = useState(current.webhookUrl ?? "");
   const [secret, setSecret] = useState<string | null>(null);
+  const [fields, setFields] = useState<Record<string, string>>({});
+  const [reconnect, setReconnect] = useState(false);
   const disabled = readOnly || !!api.busy;
+  const builder = isSiteBuilder(kind) ? kind : null;
+  const connectedHere = !!builder && current.kind === builder && builderShown(current);
   async function showSecret() {
     const res = await fetch("/api/content/publishing", { headers: { "x-workspace": workspaceId } });
     const data = await res.json().catch(() => ({}));
     setSecret(typeof data.secret === "string" ? data.secret : null);
   }
+  async function connect(b: SiteBuilder) {
+    const done = await api.call("/api/content/publishing", { action: "connect", kind: b, fields }, "connect");
+    // The sign-in details leave the page once they're saved; they're never shown again.
+    if (done) {
+      setFields({});
+      setReconnect(false);
+    }
+  }
+  const choice = (value: DestinationChoice, label: string) => (
+    <label key={value}>
+      <input type="radio" name="publishKind" checked={kind === value} onChange={() => setKind(value)} disabled={disabled} />
+      {label}
+    </label>
+  );
   return (
     <section className="contentSection">
       <h2>Where articles go</h2>
-      <p className="wsMuted">Works with any kind of site. Nothing is sent until an article is approved.</p>
+      <p className="wsMuted">
+        Ready-made for WordPress, Webflow, Shopify and Ghost. Any other site works by webhook or by posting it yourself. Nothing is sent until an
+        article is approved.
+      </p>
       <div className="contentChoice" role="radiogroup" aria-label="How to publish">
-        <label>
-          <input type="radio" name="publishKind" checked={kind === "manual"} onChange={() => setKind("manual")} disabled={disabled} />
-          I post articles myself (download or copy, then give Seofonic the address)
-        </label>
-        <label>
-          <input type="radio" name="publishKind" checked={kind === "webhook"} onChange={() => setKind("webhook")} disabled={disabled} />
-          Send approved articles to my site by webhook (any CMS or site builder, or Zapier and Make)
-        </label>
+        {choice("manual", "I post articles myself (download or copy, then give Seofonic the address)")}
+        {SITE_BUILDERS.map((b) => choice(b, `Publish to my ${BUILDER_NAMES[b]} site`))}
+        {choice("webhook", "Send approved articles to my site by webhook (any other CMS or site builder, or Zapier and Make)")}
       </div>
+
+      {builder && connectedHere && !reconnect && (
+        <>
+          <p className="contentNotice">
+            Connected: {current.builder!.label}. Added by {current.builder!.connectedBy}, {when(current.builder!.connectedAt)}.
+          </p>
+          <div className="taskCard__actions">
+            <button className="wsBtn" disabled={disabled} onClick={() => void api.call("/api/content/publishing", { action: "test" }, "test")}>
+              {api.busy === "test" && <Loader2 size={14} className="animate-spin" />}
+              Check the connection
+            </button>
+            {!readOnly && (
+              <button className="wsBtn wsBtn--quiet" disabled={disabled} onClick={() => setReconnect(true)}>
+                Connect with new details
+              </button>
+            )}
+          </div>
+        </>
+      )}
+
+      {builder && (!connectedHere || reconnect) && (
+        <div className="contentConnect">
+          <p className="wsMuted">{CONNECT_FORMS[builder].help}</p>
+          {CONNECT_FORMS[builder].fields.map((f) => (
+            <label key={f.name} className="contentInline contentInline--stack">
+              {f.label}
+              {f.optional ? " (optional)" : ""}
+              <input
+                className="contentWideInput"
+                type={f.secret ? "password" : "text"}
+                autoComplete="off"
+                spellCheck={false}
+                placeholder={f.placeholder}
+                value={fields[f.name] ?? ""}
+                onChange={(e) => setFields((old) => ({ ...old, [f.name]: e.target.value }))}
+                disabled={disabled}
+              />
+            </label>
+          ))}
+          <p className="wsMuted">
+            Seofonic checks these with {BUILDER_NAMES[builder]} now, keeps them encrypted and never shows them again. You can revoke them in{" "}
+            {BUILDER_NAMES[builder]} at any time.
+          </p>
+          <div className="taskCard__actions">
+            <button className="wsBtn wsBtn--primary" disabled={disabled} onClick={() => void connect(builder)}>
+              {api.busy === "connect" && <Loader2 size={14} className="animate-spin" />}
+              Connect {BUILDER_NAMES[builder]}
+            </button>
+            {reconnect && (
+              <button className="wsBtn wsBtn--quiet" disabled={disabled} onClick={() => setReconnect(false)}>
+                Keep the current connection
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {kind === "webhook" && (
         <input
           className="contentWideInput"
@@ -747,46 +824,62 @@ function DestinationSection({
           disabled={disabled}
         />
       )}
-      <div className="taskCard__actions">
-        <button
-          className="wsBtn wsBtn--primary"
-          disabled={disabled || (kind === current.kind && (kind === "manual" || url.trim() === (current.webhookUrl ?? "")))}
-          onClick={() => void api.call("/api/content/publishing", { action: "set", kind, webhookUrl: kind === "webhook" ? url.trim() : undefined }, "dest")}
-        >
-          Save
-        </button>
-        {current.kind === "webhook" && current.webhookUrl && (
-          <>
-            <button className="wsBtn" disabled={disabled} onClick={() => void api.call("/api/content/publishing", { action: "test" }, "test")}>
-              {api.busy === "test" && <Loader2 size={14} className="animate-spin" />}
-              Send a test
-            </button>
-            {!readOnly && (
-              <button className="wsBtn wsBtn--quiet" onClick={() => void showSecret()}>
-                Show signing key
+      {!builder && (
+        <div className="taskCard__actions">
+          <button
+            className="wsBtn wsBtn--primary"
+            disabled={disabled || (kind === current.kind && (kind === "manual" || url.trim() === (current.webhookUrl ?? "")))}
+            onClick={() => void api.call("/api/content/publishing", { action: "set", kind, webhookUrl: kind === "webhook" ? url.trim() : undefined }, "dest")}
+          >
+            Save
+          </button>
+          {kind === "webhook" && current.kind === "webhook" && current.webhookUrl && (
+            <>
+              <button className="wsBtn" disabled={disabled} onClick={() => void api.call("/api/content/publishing", { action: "test" }, "test")}>
+                {api.busy === "test" && <Loader2 size={14} className="animate-spin" />}
+                Send a test
               </button>
-            )}
-            <button
-              className="wsBtn wsBtn--quiet"
-              disabled={disabled}
-              onClick={() => void api.call("/api/content/publishing", { action: "rotate_secret" }, "rotate").then(() => setSecret(null))}
-            >
-              New signing key
-            </button>
-          </>
-        )}
-      </div>
-      {current.test && (
+              {!readOnly && (
+                <button className="wsBtn wsBtn--quiet" onClick={() => void showSecret()}>
+                  Show signing key
+                </button>
+              )}
+              <button
+                className="wsBtn wsBtn--quiet"
+                disabled={disabled}
+                onClick={() => void api.call("/api/content/publishing", { action: "rotate_secret" }, "rotate").then(() => setSecret(null))}
+              >
+                New signing key
+              </button>
+            </>
+          )}
+        </div>
+      )}
+      {!builder && isSiteBuilder(current.kind) && (
+        <p className="wsMuted">Saving this disconnects {BUILDER_NAMES[current.kind]} and forgets its sign-in details.</p>
+      )}
+      {current.test && kind === current.kind && (
         <p className={current.test.ok ? "contentNotice" : "actionError"}>
-          Test, {when(current.test.at)}: {current.test.message}
+          {isSiteBuilder(current.kind) ? "Checked" : "Test"}, {when(current.test.at)}: {current.test.message}
         </p>
       )}
-      {secret && (
+      {secret && kind === "webhook" && (
         <p className="wsMuted">
           Signing key: <code>{secret}</code>. Keep it private; anyone with it can send your site articles that look like Seofonic’s.
         </p>
       )}
-      {current.kind === "webhook" && (
+      {builder && (
+        <details className="contentDetails">
+          <summary>What Seofonic does on {BUILDER_NAMES[builder]}</summary>
+          <ul>
+            <li>It publishes an approved article as a new post with its title, address (slug), body and description, and checks the live page opens on your site before showing it as live.</li>
+            <li>If an article that was taken down is approved again, it updates the same post instead of making a second one.</li>
+            <li>“Ask my site to take it down” turns the post back into a draft on {BUILDER_NAMES[builder]}. Seofonic never deletes posts or pages.</li>
+            <li>What it may do on its own follows the mode in Settings: nothing is sent in advisory mode.</li>
+          </ul>
+        </details>
+      )}
+      {kind === "webhook" && current.kind === "webhook" && (
         <details className="contentDetails">
           <summary>What your site receives</summary>
           <ul>

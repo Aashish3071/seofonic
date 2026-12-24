@@ -6,6 +6,7 @@
  * Only events from the last few days count, so an old failure doesn't
  * arrive as news the first time emails are switched on.
  */
+import { destinationName, sendsToSite } from "@/lib/content/destination";
 import { monthlyUsage } from "@/lib/content/articles";
 import { visibleCrawl } from "@/lib/crawler/lifecycle";
 import type { WorkspaceState } from "@/lib/types";
@@ -68,11 +69,14 @@ export function findAlerts(state: WorkspaceState, now: Date): Alert[] {
     });
   }
   const hook = state.publishing?.test;
-  if (state.publishing?.kind === "webhook" && hook && !hook.ok && recent(hook.at, now)) {
+  if (sendsToSite(state.publishing) && hook && !hook.ok && recent(hook.at, now)) {
     alerts.push({
       key: `webhook:${hook.at}`,
       kind: "disconnected",
-      title: "Your website’s publishing address didn’t answer",
+      title:
+        state.publishing?.kind === "webhook"
+          ? "Your website’s publishing address didn’t answer"
+          : `Seofonic can’t publish to ${destinationName(state.publishing)} any more`,
       detail: hook.message,
       path: "/app",
     });

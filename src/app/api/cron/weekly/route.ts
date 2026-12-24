@@ -1,7 +1,7 @@
 import { reserve } from "@/lib/store/limits";
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
-import { publishByWebhook } from "@/lib/content/publish";
+import { publishToSite } from "@/lib/content/publish";
 import { applyModeToArticles, autoApprove, autoPublishable, markPublishFailed, WorkflowError } from "@/lib/content/workflow";
 import { pickDue, rerun } from "@/lib/engine/weekly";
 import { crawlInFlight, fullCrawlOn, startFullCrawl } from "@/lib/crawler/background";
@@ -166,7 +166,7 @@ async function publishDue(db: NonNullable<ReturnType<typeof adminClient>>, today
       if (Date.now() - started > PUBLISH_BUDGET_MS) break;
       try {
         const by = article.approval?.auto ? article.approval.by : `Scheduled, approved by ${article.approval?.by ?? "a person"}`;
-        const result = await publishByWebhook(state, article.id, by, now, { via: "schedule" });
+        const result = await publishToSite(state, article.id, by, now, { via: "schedule", workspaceId: id });
         if (result.ok) sent += 1;
       } catch (e) {
         if (!(e instanceof WorkflowError)) throw e;

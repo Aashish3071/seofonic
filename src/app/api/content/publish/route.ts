@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { safeFetchHtml } from "@/lib/crawler/audit";
-import { confirmLive, publicState, publishByWebhook, unpublishByWebhook } from "@/lib/content/publish";
+import { confirmLive, publicState, publishToSite, unpublishFromSite } from "@/lib/content/publish";
 import { assertPublishable, findArticle, markPublished, markWithdrawn, WorkflowError } from "@/lib/content/workflow";
 import { sameSite } from "@/lib/engine/text";
 import { access, saveWorkspaceState } from "@/lib/store/workspace";
@@ -19,8 +19,8 @@ const Schema = z.discriminatedUnion("action", [
 ]);
 
 /**
- * Publishing to any kind of site (PRD FR-012): by signed webhook, or posted
- * by hand and confirmed by opening the live page. Nothing is marked live
+ * Publishing to any kind of site (PRD FR-012): by signed webhook, through a
+ * connected site builder, or posted by hand and confirmed by opening the live page. Nothing is marked live
  * without the site's answer or the page itself.
  */
 export async function POST(request: Request) {
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   let result: { ok: boolean; message: string };
   try {
     if (p.action === "publish") {
-      result = await publishByWebhook(row.state, p.articleId, row.actor, now);
+      result = await publishToSite(row.state, p.articleId, row.actor, now, { workspaceId: row.id });
     } else if (p.action === "mark_live") {
       const article = assertPublishable(row.state, p.articleId);
       const live = await confirmLive(row.state, p.url);
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
       });
       result = { ok: true, message: `Live at ${live.url}` };
     } else if (p.action === "unpublish") {
-      result = await unpublishByWebhook(row.state, p.articleId, now, { confirmed: p.confirm === true });
+      result = await unpublishFromSite(row.state, p.articleId, now, { confirmed: p.confirm === true, workspaceId: row.id });
     } else {
       // Taken down by hand: confirmed only when the page no longer opens.
       const article = findArticle(row.state, p.articleId);
