@@ -34,7 +34,7 @@ const principles: [string, string, string][] = [
   [
     "Who approves a change",
     "The person responsible for the business.",
-    "You confirm services, prices and claims. You can correct the details we read from your homepage, and the workspace has no permission to publish to your website.",
+    "You confirm services, prices and claims. You can correct the details we read from your homepage, and articles wait for your approval unless you turn on automatic publishing.",
   ],
   [
     "What counts as a result",
@@ -87,10 +87,11 @@ export default function AboutPage() {
               finalised.
             </p>
             <p>
-              Some connections are still on the way, including Google Search
-              Console, Google Keyword Planner and publishing to your website. We mark
-              those as coming soon wherever they appear, and we don’t describe
-              them as working until they do.
+              Seofonic can send approved articles to your website by webhook,
+              or check the page once you’ve posted one by hand. Some connections
+              are still on the way, including Google Search Console and Google
+              Keyword Planner. We mark those as coming soon wherever they
+              appear, and we don’t describe them as working until they do.
             </p>
           </div>
         </div>
@@ -104,7 +105,7 @@ export default function AboutPage() {
         ]}
         note={{
           title: "Nothing publishes without you",
-          body: "Seofonic suggests and drafts. You or your team make every change to your website.",
+          body: "Seofonic suggests and drafts. Your team approves what goes out, and automatic publishing is off until you choose it.",
         }}
       />
     </SiteShell>

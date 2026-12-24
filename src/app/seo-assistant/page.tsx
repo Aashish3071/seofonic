@@ -85,7 +85,7 @@ export default function SeoPlanningPage() {
             ],
             [
               "Change pages without asking.",
-              "Waits for your approval, and has no permission to publish.",
+              "Waits for your approval, and leaves the page edits to your team.",
             ],
             [
               "Stop once the change is made.",
@@ -151,7 +151,7 @@ export default function SeoPlanningPage() {
           lead: "Open the sample plan in the workspace and see how findings turn into a week of work.",
           note: {
             title: "Nothing changes without you",
-            body: "Seofonic has no permission to publish to your website. You or your team make each change you approve.",
+            body: "Seofonic doesn’t edit your pages. Each task says what to change, and your team makes the change.",
           },
         },
         related: [

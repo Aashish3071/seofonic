@@ -296,9 +296,9 @@ export default function HomePage() {
                 </span>
                 Your website
               </span>
-              <span className="sources__note">Publish approved changes</span>
+              <span className="sources__note">Send approved articles</span>
               <span>
-                <span className="tag tag--soon">Coming soon</span>
+                <span className="tag tag--live">Live</span>
               </span>
             </li>
             <li className="sources__item">
@@ -712,13 +712,11 @@ export default function HomePage() {
                 </p>
               </div>
               <div className="feature">
-                <h4>
-                  Nothing goes live without your yes.{" "}
-                  <span className="tag tag--soon">Publishing coming soon</span>
-                </h4>
+                <h4>Nothing goes live without your yes.</h4>
                 <p>
-                  You approve every change. Publishing straight to your website,
-                  whatever it runs on, is coming soon.
+                  Approve an article and Seofonic sends it to your site through
+                  a webhook, directly or with a tool like Zapier or Make. Or
+                  post it yourself, and Seofonic checks the page is live.
                 </p>
               </div>
               <Link className="text-link" href={routes.contentReview}>
@@ -993,7 +991,7 @@ export default function HomePage() {
                     <span className="mark mark--some">Not applicable</span>
                   </td>
                   <td className="is-us">
-                    <span className="mark mark--yes">Always</span>
+                    <span className="mark mark--yes">By default</span>
                   </td>
                 </tr>
                 <tr>
@@ -1206,7 +1204,8 @@ export default function HomePage() {
             <div className="principle">
               <h3>Nothing publishes without your approval.</h3>
               <p>
-                Every change waits in your approval queue until you say yes.
+                Articles wait until you say yes. Automatic publishing stays off
+                unless you turn it on.
               </p>
             </div>
             <div className="principle">
@@ -1228,8 +1227,8 @@ export default function HomePage() {
               <span className="tag tag--soon">Coming soon</span>
             </span>
             <span className="integrations__item">
-              Publishing to any website{" "}
-              <span className="tag tag--soon">Coming soon</span>
+              Publishing by webhook{" "}
+              <span className="tag tag--live">Live</span>
             </span>
           </div>
         </div>

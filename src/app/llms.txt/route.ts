@@ -11,7 +11,7 @@ const link = (path: string, name: string, note: string) =>
 export function GET() {
   const body = `# Seofonic
 
-> Seofonic is an AI SEO workspace for small businesses, marketing teams and agencies. It checks public pages for search problems, scores which searches are worth targeting, reviews drafts before they are published and checks whether AI answers mention a business. Nothing is published without the user's approval.
+> Seofonic is an AI SEO workspace for small businesses, marketing teams and agencies. It checks public pages for search problems, scores which searches are worth targeting, reviews drafts before they are published and checks whether AI answers mention a business. Articles are published only after the user approves them, unless the user turns on automatic publishing.
 
 Key facts:
 
@@ -19,7 +19,8 @@ Key facts:
 - Free website audit: scores one public page out of 100 across 14 checks, including four for AI search readiness, with no account needed. A check that has no data for the page, such as real-visitor speed on a page with little traffic, is left out of the score.
 - 7-day trial: the full workspace, free, with no card needed. It ends on its own after seven days.
 - Plans: Starter ($19 a month), Growth ($39 a month) and Agency ($99 a month) are proposed prices. Plans are not on sale yet.
-- Not available yet: Google Search Console reports, Google Keyword Planner data and publishing to a website. In the trial, keyword volumes are entered by the user; Seofonic does not fetch live search volumes yet.
+- Publishing: approved articles can be sent to a website through a signed webhook, received by the site itself or a tool such as Zapier or Make. Users can also post an article by hand and have Seofonic check that the page is live. There are no built-in connections to specific website builders.
+- Not available yet: Google Search Console reports and Google Keyword Planner data. In the trial, keyword volumes are entered by the user; Seofonic does not fetch live search volumes yet.
 
 ## Product
 

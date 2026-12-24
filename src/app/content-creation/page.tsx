@@ -101,9 +101,8 @@ export default function ContentReviewPage() {
             },
             {
               name: "Publish to your website.",
-              soon: true,
-              body: "Send an approved draft to your site, whatever it’s built on.",
-              note: "Until then, copy the approved draft into your site editor.",
+              body: "Send an approved draft to a webhook address on your site, or through a tool like Zapier or Make.",
+              note: "No webhook? Post it yourself and paste the address. Seofonic opens the page to confirm it’s live.",
             },
           ],
         },

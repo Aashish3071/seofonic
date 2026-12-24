@@ -16,7 +16,7 @@ export const faqs = {
     },
     {
       q: "Will Seofonic change my website without asking?",
-      a: "Never. You approve every change before it goes live.",
+      a: "No. It sends an article to your site only after you approve it, unless you turn on automatic publishing. You make every other change yourself.",
     },
     {
       q: "Does Seofonic guarantee rankings?",
@@ -122,7 +122,7 @@ export const faqs = {
     },
     {
       q: "Can it publish to my website?",
-      a: "Not yet. Publishing to any website is coming soon, and nothing will be published without your approval.",
+      a: "Yes, by webhook. Give Seofonic an address that your site, Zapier or Make listens on, and approved articles are sent there. You can also post an article by hand, and Seofonic checks that the page is live.",
     },
   ],
   seoPlanning: [
@@ -132,7 +132,7 @@ export const faqs = {
     },
     {
       q: "Will Seofonic change my website on its own?",
-      a: "Never. It has no permission to publish. You or your team make each change you approve.",
+      a: "No. You or your team make the page changes in each task. The one thing Seofonic can send to your site is an article, and only if you set up a webhook for it.",
     },
     {
       q: "Can I give tasks to my team?",
@@ -224,7 +224,7 @@ export const faqs = {
     },
     {
       q: "What’s included in the trial?",
-      a: "You can add one website, review its homepage, confirm your business details, score keywords and check AI answers you paste in. The trial doesn’t connect to your site or publish changes.",
+      a: "You can add one website, review its homepage, confirm your business details, score keywords and check AI answers you paste in. You can also send approved articles to your site by webhook, or post them by hand.",
     },
     {
       q: "Is the website audit part of the trial?",

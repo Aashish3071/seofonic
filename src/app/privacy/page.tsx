@@ -53,7 +53,8 @@ const sections: LegalSection[] = [
         <li>
           <strong>Your workspace.</strong> The websites you add, the record you
           publish in your domain&rsquo;s settings to prove you own a site,
-          keywords, audit results, tasks, drafts and notes.
+          keywords, audit results, tasks, drafts, notes and, if you set one up,
+          the webhook address your articles are sent to.
         </li>
         <li>
           <strong>Search Console data.</strong> Only if you give Seofonic
@@ -102,8 +103,10 @@ const sections: LegalSection[] = [
         Some features send page text, keywords, business details or drafts to
         an AI model provider (OpenAI or Google Gemini) to produce analysis and
         suggested wording. We send only what that feature needs. AI output can
-        be wrong, so suggestions are shown to you to review and nothing is
-        published to your website by Seofonic.
+        be wrong, so suggestions are shown to you to review. Seofonic sends an
+        article to your website only if you set up a webhook address for it,
+        and only after someone in your workspace approves the article or the
+        owner turns on automatic publishing.
       </p>
     ),
   },
