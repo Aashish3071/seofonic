@@ -93,6 +93,13 @@ export async function safeFetchHtml(targetUrl: string): Promise<{
           "User-Agent": "SeofonicBot/1.0 (+https://www.seofonic.com/website-health)",
           Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
         },
+      }).catch(() => {
+        const host = new URL(currentUrl).hostname;
+        throw new Error(
+          controller.signal.aborted
+            ? `${host} took too long to answer.`
+            : `We couldn’t connect to ${host}.`,
+        );
       });
 
       if (response.status >= 300 && response.status < 400) {

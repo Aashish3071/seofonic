@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { collectDataset, gatewayWriter } from "@/lib/engine/collect";
 import { analyse, assignAction, markAction } from "@/lib/engine/run";
-import { access, saveWorkspaceState, verified } from "@/lib/store/workspace";
+import { access, saveOntoLatest, saveWorkspaceState, verified } from "@/lib/store/workspace";
 
 // Search Console, Google Ads and the AI drafts can each take several seconds.
 export const maxDuration = 60;
@@ -47,17 +47,31 @@ export async function POST(req: NextRequest) {
     if (conflict) return conflict;
     return NextResponse.json({ analysis: row.state.analysis }, noStore);
   }
+  if (input.data.action === "mark" && !row.state.analysis)
+    return NextResponse.json({ error: "Run the analysis first." }, { status: 409 });
   const limited = await reserve(row.id, "analysis");
   if (limited) return limited;
   const data = await collectDataset(row.state, { workspaceId: row.id, today: day, ownershipVerified: await verified(row) });
+  let conflict;
   if (input.data.action === "run") {
-    if (data.keywords.length) row.state.keywords = refreshKeywords(row.state.keywords, data.keywords, new Date().toISOString()).map(k => rescoreKeyword(k, data.pages));
-    row.state.analysis = await analyse(data, { today: day, writer: gatewayWriter(), previous: row.state.analysis ?? null });
+    // What this analysis is built on. Edits elsewhere in the workspace are
+    // kept, but a decision on an action or a newer website check is not
+    // overwritten with an analysis that hasn't seen it.
+    const basis = () => JSON.stringify([row.state.analysis ?? null, row.state.siteCheck ?? null]);
+    const before = basis();
+    const analysis = await analyse(data, { today: day, writer: gatewayWriter(), previous: row.state.analysis ?? null });
+    conflict = await saveOntoLatest(row, ({ state }) => {
+      if (basis() !== before) return "The action list or website check changed while the analysis ran. Run it again.";
+      if (data.keywords.length) state.keywords = refreshKeywords(state.keywords, data.keywords, new Date().toISOString()).map(k => rescoreKeyword(k, data.pages));
+      state.analysis = analysis;
+    });
   } else {
-    if (!row.state.analysis) return NextResponse.json({ error: "Run the analysis first." }, { status: 409 });
-    row.state.analysis = markAction(row.state.analysis, data, input.data.id, input.data.status, day);
+    const { id, status } = input.data;
+    conflict = await saveOntoLatest(row, ({ state }) => {
+      if (!state.analysis) return "Run the analysis first.";
+      state.analysis = markAction(state.analysis, data, id, status, day);
+    });
   }
-  const conflict = await saveWorkspaceState(row);
   if (conflict) return conflict;
   return NextResponse.json({ analysis: row.state.analysis, keywords: row.state.keywords }, noStore);
 }

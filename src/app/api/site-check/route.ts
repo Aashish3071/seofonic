@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { crawlInFlight, fullCrawlOn, startFullCrawl } from "@/lib/crawler/background";
 import { crawlSite } from "@/lib/crawler/site";
 import { siteHost, workspaceOrigin } from "@/lib/site";
-import { access, saveWorkspaceState } from "@/lib/store/workspace";
+import { access, saveOntoLatest } from "@/lib/store/workspace";
 import { syncAuditTasks } from "@/lib/tasks/fromAudit";
 
 // Up to 25 pages, four at a time, each with its own 12-second limit.
@@ -31,26 +31,30 @@ export async function POST(request: Request) {
         { error: "The home page now redirects to another website, so it couldn’t be checked." },
         { status: 422 },
       );
-    row.state.siteCheck = check;
-    row.state.latestAudit = home.report;
-    row.state.tasks = syncAuditTasks(row.state.tasks ?? [], home.report);
-    const queue = fullCrawlOn() && !crawlInFlight(row.state.crawl);
-    if (queue) row.state.crawl = { status: "queued", requestedAt: new Date().toISOString() };
-    const conflict = await saveWorkspaceState(row);
+    let queue = false;
+    const conflict = await saveOntoLatest(row, ({ state }) => {
+      state.siteCheck = check;
+      state.latestAudit = home.report;
+      state.tasks = syncAuditTasks(state.tasks ?? [], home.report);
+      queue = fullCrawlOn() && !crawlInFlight(state.crawl);
+      if (queue) state.crawl = { status: "queued", requestedAt: new Date().toISOString() };
+    });
     if (conflict) return conflict;
     if (queue && row.state.crawl) {
-      row.revision += 1;
+      const { requestedAt } = row.state.crawl;
       try {
-        await startFullCrawl(row.id, row.state.crawl.requestedAt);
+        await startFullCrawl(row.id, requestedAt);
       } catch {
         console.error("seo.crawl_dispatch_failed", { workspaceId: row.id });
-        row.state.crawl = {
-          ...row.state.crawl,
-          status: "failed",
-          finishedAt: new Date().toISOString(),
-          message: "Seofonic’s crawler couldn’t be started just now. The quick check above still counts.",
-        };
-        await saveWorkspaceState(row);
+        await saveOntoLatest(row, ({ state }) => {
+          if (state.crawl?.requestedAt !== requestedAt) return "A newer website check has started.";
+          state.crawl = {
+            ...state.crawl,
+            status: "failed",
+            finishedAt: new Date().toISOString(),
+            message: "Seofonic’s crawler couldn’t be started just now. The quick check above still counts.",
+          };
+        });
       }
     }
     return NextResponse.json(

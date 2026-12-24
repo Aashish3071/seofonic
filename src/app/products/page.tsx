@@ -39,7 +39,7 @@ const steps: { name: string; heading: string; lead: string; tools: Tool[] }[] =
       tools: [
         {
           name: "Website audit",
-          line: "A free check of 10 things, scored out of 100, with the fix for every issue.",
+          line: "A free check of 14 things, scored out of 100, with the fix for every issue.",
           href: routes.websiteAudit,
           tag: "Free",
         },

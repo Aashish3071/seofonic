@@ -52,7 +52,7 @@ export const faqs = {
     },
     {
       q: "What does it check?",
-      a: "Ten things: a secure connection, whether the page loads and can be indexed, the title, the search description, the canonical address, the main heading, the mobile viewport, image descriptions, structured data and real-visitor speed data.",
+      a: "Fourteen things: a secure connection, whether the page loads and can be indexed, the title, the search description, the canonical address, the main heading, the mobile viewport, image descriptions, structured data, real-visitor speed data, whether AI search crawlers are allowed, whether the page reads without JavaScript, business details for AI tools, and an llms.txt file.",
     },
     {
       q: "Why is a check marked unavailable?",

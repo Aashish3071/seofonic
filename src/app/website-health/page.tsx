@@ -29,7 +29,7 @@ export default function WebsiteAuditPage() {
         label: "Website audit",
         title:
           "Find what’s stopping search engines from understanding your page.",
-        sub: "A free check of 10 things, scored out of 100.",
+        sub: "A free check of 14 things, scored out of 100.",
         primary: { label: "Check a page", href: "#check" },
         secondary: { label: "Try the workspace", href: routes.workspace },
         hero: <AuditHero />,

@@ -53,7 +53,7 @@ export function isPrivateOrReservedIp(ip: string): boolean {
 export async function validatePublicCrawlUrl(rawUrl: string): Promise<URL> {
   let parsed: URL;
   try {
-    const withScheme = /^https?:\/\//i.test(rawUrl.trim())
+    const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(rawUrl.trim())
       ? rawUrl.trim()
       : `https://${rawUrl.trim()}`;
     parsed = new URL(withScheme);
@@ -81,9 +81,13 @@ export async function validatePublicCrawlUrl(rawUrl: string): Promise<URL> {
     return parsed;
   }
 
-  const records = await dns.lookup(hostname, { all: true });
+  const records = await dns.lookup(hostname, { all: true }).catch((e: NodeJS.ErrnoException) => {
+    // Node's own wording ("getaddrinfo ENOTFOUND") means nothing to visitors.
+    if (e.code === "ENOTFOUND" || e.code === "ENODATA") return [];
+    throw new Error(`We couldn’t look up ${hostname} just now. Try again in a minute.`);
+  });
   if (!records.length) {
-    throw new Error(`Could not resolve DNS for ${hostname}.`);
+    throw new Error(`We couldn’t find a website at ${hostname}. Check the spelling.`);
   }
   for (const record of records) {
     if (isPrivateOrReservedIp(record.address)) {

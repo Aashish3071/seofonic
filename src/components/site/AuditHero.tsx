@@ -97,8 +97,8 @@ export function AuditHero() {
             Find what’s stopping search engines from understanding your page.
           </h1>
           <p className="hero__sub">
-            A free check of 10 things that decide how search engines read a
-            page. You get a score out of 100 and the exact fix for every issue.
+            A free check of 14 things that decide how search engines and AI
+            tools read a page. You get a score out of 100 and the exact fix for every issue.
           </p>
           <div className="hero__form">
             <UrlForm

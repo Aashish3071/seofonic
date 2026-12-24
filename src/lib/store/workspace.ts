@@ -158,6 +158,40 @@ export async function saveWorkspaceState(row: Row) {
       { status: 409 },
     );
 }
+const SAVE_TRIES = 5;
+/**
+ * Saves the result of slow work, such as a website check or an analysis. If
+ * the workspace was edited while the work ran, the change is applied again to
+ * the newest copy, so neither the edit nor the result is lost. `change` can
+ * return a message to stop when the newest copy no longer fits the result.
+ * On success `row` holds what was saved.
+ */
+export async function saveOntoLatest(
+  row: Row,
+  change: (row: Row) => string | void,
+) {
+  for (let attempt = 1; ; attempt += 1) {
+    const refused = change(row);
+    if (refused) return NextResponse.json({ error: refused }, { status: 409 });
+    const conflict = await saveWorkspaceState(row);
+    if (!conflict) {
+      row.revision += 1;
+      return;
+    }
+    if (attempt === SAVE_TRIES) return conflict;
+    const latest = (await session(row.id))?.row;
+    // Nobody else saved, or this person can no longer save: retrying won't help.
+    if (
+      !latest ||
+      latest.id !== row.id ||
+      latest.revision === row.revision ||
+      !canEdit(latest.role) ||
+      !activeTrial(latest.trial_end)
+    )
+      return conflict;
+    Object.assign(row, latest);
+  }
+}
 /**
  * Save the signed-in user's sign-up answers: a new row the first time, a
  * change after that. Row policies keep each person to their own row.

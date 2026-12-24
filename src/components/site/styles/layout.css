@@ -132,6 +132,8 @@
 }
 
 .sf .table-wrap {
+  /* Keeps visually hidden labels in the cells inside the scrolling area. */
+  position: relative;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
