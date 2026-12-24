@@ -59,6 +59,11 @@ const cards: Record<string, { name: string; summary: string }> = {
     summary:
       "Shift from broad tip lists to cost, comparison, timeline, and fit questions that help real buyers decide.",
   },
+  "blog/small-business-seo-checklist": {
+    name: "Website SEO checklist for small business",
+    summary:
+      "A plain-English, 5-phase checklist covering indexing, search listings, service pages, mobile parity, and verifiable facts.",
+  },
 };
 
 export default function BlogPage() {

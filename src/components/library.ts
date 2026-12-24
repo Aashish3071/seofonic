@@ -323,4 +323,37 @@ export const guides = [
       ],
     ],
   },
+  {
+    slug: "blog/small-business-seo-checklist",
+    description:
+      "A plain-English, 5-step website SEO checklist for small businesses. Check indexing, search listings, service pages, mobile parity, and verifiable facts on Google, Bing, and AI search.",
+    published: "2026-12-25",
+    updated: "2026-12-25",
+    name: "Website SEO checklist for small business (priority order)",
+    summary:
+      "Work through indexing, search listings, service pages, mobile parity, and verifiable facts in the order that matters most.",
+    tool: 0,
+    sections: [
+      [
+        "Confirm Google and Bing can find your pages",
+        "Verify Google Search Console and Bing Webmaster Tools, clear accidental noindex blocks, submit a clean XML sitemap, and stick to one HTTPS URL version.",
+      ],
+      [
+        "Make your search listing clear enough to click",
+        "Give every page a specific title, descriptive meta description, and one clear H1 matching the promise in the search result.",
+      ],
+      [
+        "Give every core service its own clear page",
+        "Create dedicated service pages with scope, service area, pricing factors, and timelines, supported by buyer-decision blog posts.",
+      ],
+      [
+        "Check the mobile version",
+        "Keep content, headings, and metadata equivalent on mobile and desktop, test your enquiry form on a phone, and add descriptive alt text.",
+      ],
+      [
+        "Make business details easy to verify",
+        "Match business details across your site and directories, replace vague slogans with concrete facts, and audit AI answers for missing citations.",
+      ],
+    ],
+  },
 ];

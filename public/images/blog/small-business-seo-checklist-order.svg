@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" role="img" aria-labelledby="title desc">
+  <title id="title">Small Business Website SEO Checklist Priority Order</title>
+  <desc id="desc">Five-phase priority order diagram for a small business website SEO checklist: indexing on Google and Bing, clear search listings, dedicated service pages, mobile parity and enquiry path, and verifiable business facts for buyers and AI search.</desc>
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8f7f4"/>
+      <stop offset="100%" stop-color="#eef3ef"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#14532d"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="440" rx="20" fill="url(#bgGrad)" stroke="#d6d3cb" stroke-width="1.5"/>
+
+  <text x="40" y="46" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="20" font-weight="700" fill="#111110">
+    Small Business Website SEO Checklist: Priority Order
+  </text>
+  <text x="40" y="70" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" fill="#57534e">
+    Fix foundations first—do not spend time on advanced tweaks until Phases 1 and 2 pass
+  </text>
+
+  <!-- Phase 1 -->
+  <rect x="40" y="96" width="880" height="54" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.4"/>
+  <text x="60" y="128" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#064e3b">PHASE 1</text>
+  <text x="150" y="128" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="14" font-weight="700" fill="#111110">Indexing &amp; Access</text>
+  <text x="380" y="128" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" fill="#047857">Verify GSC &amp; Bing Webmaster Tools, clear noindex, submit XML sitemap, one HTTPS URL</text>
+  <line x1="480" y1="150" x2="480" y2="162" stroke="#14532d" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- Phase 2 -->
+  <rect x="40" y="164" width="880" height="54" rx="12" fill="#ffffff" stroke="#86efac" stroke-width="1.4"/>
+  <text x="60" y="196" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#14532d">PHASE 2</text>
+  <text x="150" y="196" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="14" font-weight="700" fill="#111110">Clear Search Listings</text>
+  <text x="380" y="196" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" fill="#57534e">Unique specific title tags, descriptive meta descriptions, one clear H1 per page</text>
+  <line x1="480" y1="218" x2="480" y2="230" stroke="#14532d" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- Phase 3 -->
+  <rect x="40" y="232" width="880" height="54" rx="12" fill="#ffffff" stroke="#d6d3cb" stroke-width="1.2"/>
+  <text x="60" y="264" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#14532d">PHASE 3</text>
+  <text x="150" y="264" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="14" font-weight="700" fill="#111110">Dedicated Service Pages</text>
+  <text x="380" y="264" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" fill="#57534e">One page per offer, pricing factors, buyer-decision posts, one clear enquiry CTA</text>
+  <line x1="480" y1="286" x2="480" y2="298" stroke="#14532d" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- Phase 4 -->
+  <rect x="40" y="300" width="880" height="54" rx="12" fill="#ffffff" stroke="#d6d3cb" stroke-width="1.2"/>
+  <text x="60" y="332" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#14532d">PHASE 4</text>
+  <text x="150" y="332" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="14" font-weight="700" fill="#111110">Mobile Parity &amp; UX</text>
+  <text x="380" y="332" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" fill="#57534e">Match mobile &amp; desktop copy/metadata, test forms on a phone, descriptive alt text</text>
+  <line x1="480" y1="354" x2="480" y2="366" stroke="#14532d" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- Phase 5 -->
+  <rect x="40" y="368" width="880" height="54" rx="12" fill="#ffffff" stroke="#d6d3cb" stroke-width="1.2"/>
+  <text x="60" y="400" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" font-weight="700" fill="#14532d">PHASE 5</text>
+  <text x="150" y="400" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="14" font-weight="700" fill="#111110">Verifiable Facts &amp; AI</text>
+  <text x="380" y="400" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="13" fill="#57534e">Consistent NAP/hours across directories, concrete proof, audit cited AI answers</text>
+</svg>
