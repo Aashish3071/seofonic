@@ -714,9 +714,10 @@ export default function HomePage() {
               <div className="feature">
                 <h4>Nothing goes live without your yes.</h4>
                 <p>
-                  Approve an article and Seofonic sends it to your site through
-                  a webhook, directly or with a tool like Zapier or Make. Or
-                  post it yourself, and Seofonic checks the page is live.
+                  Approve an article and Seofonic sends it to your site:
+                  straight to WordPress, Webflow, Shopify or Ghost, or by
+                  webhook for any other site. Or post it yourself, and Seofonic
+                  checks the page is live.
                 </p>
               </div>
               <Link className="text-link" href={routes.contentReview}>
@@ -1227,7 +1228,7 @@ export default function HomePage() {
               <span className="tag tag--soon">Coming soon</span>
             </span>
             <span className="integrations__item">
-              Publishing by webhook{" "}
+              Publishing to your website{" "}
               <span className="tag tag--live">Live</span>
             </span>
           </div>

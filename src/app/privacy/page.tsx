@@ -57,6 +57,15 @@ const sections: LegalSection[] = [
           the webhook address your articles are sent to.
         </li>
         <li>
+          <strong>Website builder connection.</strong> Only if you connect
+          WordPress, Webflow, Shopify or Ghost: the key or password you make
+          there for Seofonic, and where your blog is. We keep the key
+          encrypted, never show it again, and use it only to publish, update or
+          take down articles you approved. It is removed from your workspace
+          when you disconnect, and you can revoke it in that builder at any
+          time.
+        </li>
+        <li>
           <strong>Search Console data.</strong> Only if you give Seofonic
           access to your Search Console property: clicks, impressions, average
           position and the searches and pages they relate to.
@@ -104,7 +113,8 @@ const sections: LegalSection[] = [
         an AI model provider (OpenAI or Google Gemini) to produce analysis and
         suggested wording. We send only what that feature needs. AI output can
         be wrong, so suggestions are shown to you to review. Seofonic sends an
-        article to your website only if you set up a webhook address for it,
+        article to your website only if you connect your site or set up a
+        webhook address for it,
         and only after someone in your workspace approves the article or the
         owner turns on automatic publishing.
       </p>
@@ -152,6 +162,12 @@ const sections: LegalSection[] = [
           <strong>Resend</strong>, when switched on, sends the weekly and
           monthly reports and alerts you choose on your account page, to the
           email address of each person with access to a website.
+        </li>
+        <li>
+          <strong>Your website builder</strong> (WordPress, Webflow, Shopify
+          or Ghost), if you connect one, receives the articles you approve and
+          the key you made there each time Seofonic publishes, updates or takes
+          down an article.
         </li>
       </ul>
     ),

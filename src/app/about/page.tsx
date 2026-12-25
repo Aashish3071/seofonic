@@ -87,8 +87,10 @@ export default function AboutPage() {
               finalised.
             </p>
             <p>
-              Seofonic can send approved articles to your website by webhook,
-              or check the page once you’ve posted one by hand. Some connections
+              Seofonic can publish the articles you approve. It connects to
+              WordPress, Webflow, Shopify and Ghost, other sites can receive
+              articles by webhook, and if you post one yourself it checks the
+              page once it’s up. Some connections
               are still on the way, including Google Search Console and Google
               Keyword Planner. We mark those as coming soon wherever they
               appear, and we don’t describe them as working until they do.

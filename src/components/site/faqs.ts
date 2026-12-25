@@ -122,7 +122,7 @@ export const faqs = {
     },
     {
       q: "Can it publish to my website?",
-      a: "Yes, by webhook. Give Seofonic an address that your site, Zapier or Make listens on, and approved articles are sent there. You can also post an article by hand, and Seofonic checks that the page is live.",
+      a: "Yes. Connect WordPress, Webflow, Shopify or Ghost with a key you make there, and approved articles go straight to your site. Any other site can take them by webhook, directly or through Zapier or Make. You can also post an article by hand, and Seofonic checks that the page is live.",
     },
   ],
   seoPlanning: [
@@ -132,7 +132,7 @@ export const faqs = {
     },
     {
       q: "Will Seofonic change my website on its own?",
-      a: "No. You or your team make the page changes in each task. The one thing Seofonic can send to your site is an article, and only if you set up a webhook for it.",
+      a: "No. You or your team make the page changes in each task. The one thing Seofonic can send to your site is an article, and only if you connect your site or set up a webhook for it.",
     },
     {
       q: "Can I give tasks to my team?",
@@ -224,7 +224,7 @@ export const faqs = {
     },
     {
       q: "What’s included in the trial?",
-      a: "You can add one website, review its homepage, confirm your business details, score keywords and check AI answers you paste in. You can also send approved articles to your site by webhook, or post them by hand.",
+      a: "You can add one website, review its homepage, confirm your business details, score keywords and check AI answers you paste in. You can also send approved articles to your site, or post them by hand.",
     },
     {
       q: "Is the website audit part of the trial?",
