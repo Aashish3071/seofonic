@@ -19,7 +19,7 @@ Key facts:
 - Free website audit: scores one public page out of 100 across 14 checks, including four for AI search readiness, with no account needed. A check that has no data for the page, such as real-visitor speed on a page with little traffic, is left out of the score.
 - 7-day trial: the full workspace, free, with no card needed. It ends on its own after seven days.
 - Plans: Starter ($19 a month), Growth ($39 a month) and Agency ($99 a month) are proposed prices. Plans are not on sale yet.
-- Publishing: approved articles can be sent to a website through a signed webhook, received by the site itself or a tool such as Zapier or Make. Users can also post an article by hand and have Seofonic check that the page is live. There are no built-in connections to specific website builders.
+- Publishing: approved articles can go straight to a WordPress, Webflow, Shopify or Ghost site, through a connection the user sets up with a key they make in that builder. Any other website can receive them through a signed webhook, on the site itself or through a tool such as Zapier or Make. Users can also post an article by hand and have Seofonic check that the page is live. Taking an article down turns it back into a draft on the site; Seofonic doesn't delete posts.
 - Not available yet: Google Search Console reports and Google Keyword Planner data. In the trial, keyword volumes are entered by the user; Seofonic does not fetch live search volumes yet.
 
 ## Product
